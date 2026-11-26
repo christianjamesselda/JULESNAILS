@@ -120,9 +120,11 @@
       });
       form.hidden = true;
       successPanel.hidden = false;
-      document.getElementById('success-message').textContent = result.notificationSent
-        ? 'Julia received your request. She will email you once she reviews and confirms the appointment.'
-        : 'Your request was saved, but Julia’s email alert could not be sent. Please email her directly as well.';
+      const messages = result.receiptSent
+        ? [`A request receipt was sent to ${form.elements.email.value.trim()}. This is not a confirmed appointment; Julia will send a separate email if she accepts it.`]
+        : ['Your request was saved, but the receipt email could not be sent. Check your email address and contact Julia directly if you need to make sure she received it.'];
+      if (!result.notificationSent) messages.push('Julia’s email alert could not be sent, so please contact her directly about your request.');
+      document.getElementById('success-message').textContent = messages.join(' ');
       const date = new Date(`${dateInput.value}T12:00:00+08:00`);
       document.getElementById('success-summary').textContent = `${date.toLocaleDateString(undefined, {
         weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila'

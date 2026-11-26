@@ -28,9 +28,11 @@ export async function onRequest({ request, env }) {
       try {
         const rows = await sql`INSERT INTO appointments(customer_name,customer_email,appointment_date,start_time,notes,reference_name,reference_data) VALUES (${name},${email},${date}::date,${time}::time,${notes},${String(b.photoName || '').slice(0,180)},${photo}) RETURNING id`;
         const id = rows[0].id, when = `${date} at ${time} (Philippine time, four hours)`;
+        const receipt = `Hi ${name},\n\nWe received your appointment request for ${when}.\n\nThis is a request, not a confirmed appointment. Julia will review it and send you a separate confirmation email if she can accept the time.\n\nThank you for choosing Jules Nail Studio.\nJulia`;
         const msg = `New nail appointment request\n\n${name} (${email})\n${when}\n\nNotes: ${notes || 'None'}\nReference photo: ${b.photoName || 'None'}\n\nOpen the Jules Nail Studio owner dashboard to confirm or decline.`;
+        const receiptSent = await sendEmail(env,email,'We received your Jules Nail Studio booking request',receipt);
         const notified = await sendEmail(env,env.JULIA_EMAIL || 'diegajuliamay@gmail.com','New Jules Nail Studio booking request',msg);
-        return json({ id, notificationSent: notified }, 201);
+        return json({ id, receiptSent, notificationSent: notified }, 201);
       } catch (err) { if (err?.code === '23505') return json({ error: 'Someone just booked that time. Please choose another.' }, 409); throw err; }
     }
     if (request.method === 'PATCH') {
