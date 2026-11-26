@@ -1,9 +1,10 @@
 (() => {
   const form = document.getElementById('booking-form');
   const dateInput = form.elements.date;
-  const timeSelect = form.elements.time;
+  const timeSlots = document.getElementById('time-slots');
   const successPanel = document.getElementById('booking-success');
   let settings = null;
+  let selectedTime = '';
   let adminKey = sessionStorage.getItem('jules-admin-key') || '';
 
   const api = async (path, options = {}) => {
@@ -37,30 +38,43 @@
 
   async function fillSlots() {
     const selectedDate = dateInput.value;
-    timeSelect.replaceChildren(new Option(selectedDate ? 'Loading times…' : 'Choose a date first', ''));
-    timeSelect.disabled = !selectedDate;
+    selectedTime = '';
+    timeSlots.replaceChildren();
     if (!selectedDate) {
       document.getElementById('slot-note').textContent = 'Choose a date to see available times.';
+      timeSlots.innerHTML = '<span class="slot-placeholder">Choose a date first</span>';
       return;
     }
 
+    timeSlots.innerHTML = '<span class="slot-placeholder">Loading available times…</span>';
     document.getElementById('slot-note').textContent = 'Checking availability…';
     try {
       const result = await api(`/api/bookings?date=${encodeURIComponent(selectedDate)}`);
-      timeSelect.replaceChildren(new Option('Choose a start time', ''));
-      result.slots.forEach(time => {
-        const [hour, minute] = time.split(':').map(Number);
-        const endMinutes = hour * 60 + minute + 240;
-        const end = `${String(Math.floor(endMinutes / 60)).padStart(2, '0')}:${String(endMinutes % 60).padStart(2, '0')}`;
-        timeSelect.add(new Option(`${time} – ${end}`, time));
-      });
-      timeSelect.disabled = result.slots.length === 0;
-      document.getElementById('slot-note').textContent = result.slots.length
-        ? `${result.slots.length} times available. Julia will confirm your request by email.`
-        : 'No times are available on this date. Please choose another.';
+      if (dateInput.value !== selectedDate) return;
+      if (!result.slots.length) {
+        timeSlots.innerHTML = '<span class="slot-placeholder">No open times on this date</span>';
+        document.getElementById('slot-note').textContent = 'Please choose another date.';
+        return;
+      }
+      timeSlots.replaceChildren(...result.slots.map(time => {
+        const button = document.createElement('button');
+        button.className = 'time-option';
+        button.type = 'button';
+        button.setAttribute('aria-pressed', 'false');
+        button.innerHTML = `${escapeHTML(time)} <small>4 hours</small>`;
+        button.addEventListener('click', () => {
+          selectedTime = time;
+          timeSlots.querySelectorAll('.time-option').forEach(option => {
+            option.setAttribute('aria-pressed', String(option === button));
+          });
+          document.getElementById('slot-note').textContent = `${time} selected. Julia will confirm your request by email.`;
+        });
+        return button;
+      }));
+      document.getElementById('slot-note').textContent = `${result.slots.length} start times available. All appointments are four hours.`;
     } catch (error) {
-      timeSelect.replaceChildren(new Option('Availability could not be loaded', ''));
-      timeSelect.disabled = true;
+      if (dateInput.value !== selectedDate) return;
+      timeSlots.innerHTML = `<span class="slot-placeholder">${escapeHTML(error.message)}</span>`;
       document.getElementById('slot-note').textContent = error.message;
     }
   }
@@ -76,6 +90,11 @@
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!form.reportValidity()) return;
+    if (!selectedTime) {
+      document.getElementById('slot-note').textContent = 'Choose one of the available start times to continue.';
+      timeSlots.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     const file = form.elements.reference.files[0];
     if (file && file.size > 8 * 1024 * 1024) {
       alert('That photo is over 8 MB. Please choose a smaller image.');
@@ -93,7 +112,7 @@
           name: form.elements.name.value.trim(),
           email: form.elements.email.value.trim(),
           date: dateInput.value,
-          time: timeSelect.value,
+          time: selectedTime,
           notes: form.elements.notes.value.trim(),
           photoName: file?.name || '',
           photoData
@@ -107,7 +126,7 @@
       const date = new Date(`${dateInput.value}T12:00:00+08:00`);
       document.getElementById('success-summary').textContent = `${date.toLocaleDateString(undefined, {
         weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila'
-      })} · ${timeSelect.value} · ${form.elements.email.value.trim()}`;
+      })} · ${selectedTime} · ${form.elements.email.value.trim()}`;
       successPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (error) {
       alert(error.message);

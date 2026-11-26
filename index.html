@@ -27,6 +27,15 @@
         <h1 id="page-title">Your next set,<br /><em>made personal.</em></h1>
         <p>Choose a time that works for you. Julia will review your request and email you once your appointment is confirmed.</p>
         <div class="appointment-note"><span class="note-mark" aria-hidden="true">✳</span><span><strong>One appointment, all yours</strong><small>Each visit is a four-hour booking.</small></span></div>
+        <div class="studio-art" aria-hidden="true">
+          <div class="art-glow"></div>
+          <svg class="art-flower" viewBox="0 0 100 100" fill="none"><path d="M50 8c8 19 8 25 0 42C42 33 42 27 50 8Zm42 42c-19 8-25 8-42 0 17-8 23-8 42 0ZM50 92c-8-19-8-25 0-42 8 17 8 23 0 42ZM8 50c19-8 25-8 42 0-17 8-23 8-42 0Z" fill="currentColor"/><circle cx="50" cy="50" r="7" fill="#f9f5f0"/></svg>
+          <span class="art-sparkle sparkle-one">✳</span><span class="art-sparkle sparkle-two">✦</span>
+          <div class="art-bottle"><span class="bottle-cap"></span><span class="bottle-neck"></span><span class="bottle-body"><b>J</b><small>NAIL STUDIO</small></span></div>
+          <div class="shade-card shade-one"><span></span><small>01 · rose</small></div>
+          <div class="shade-card shade-two"><span></span><small>02 · petal</small></div>
+          <span class="art-caption">A LITTLE COLOR, A LOT OF CARE</span>
+        </div>
       </div>
 
       <div class="booking-panel">
@@ -55,11 +64,7 @@
             <label class="field">Preferred date
               <input name="date" type="date" required />
             </label>
-            <label class="field">Available start time
-              <select name="time" required>
-                <option value="">Choose a date first</option>
-              </select>
-            </label>
+            <div class="field slot-field"><span class="field-title">Available start time</span><div class="time-slots" id="time-slots" role="group" aria-label="Available appointment start times" tabindex="-1"><span class="slot-placeholder">Choose a date first</span></div></div>
           </div>
           <p class="slot-note" id="slot-note" aria-live="polite">Choose a date to see available times.</p>
 
@@ -83,6 +88,7 @@
             <span class="submit-note">No payment is taken online.</span>
           </div>
         </form>
+        <div class="booking-flow" aria-label="How booking works"><span><b>01</b> Request</span><i></i><span><b>02</b> Julia reviews</span><i></i><span><b>03</b> Email confirmation</span></div>
 
         <section id="booking-success" class="success-panel" aria-live="polite" hidden>
           <span class="success-mark" aria-hidden="true">✓</span>
