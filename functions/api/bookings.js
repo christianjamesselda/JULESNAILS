@@ -28,8 +28,8 @@ export async function onRequest({ request, env }) {
       try {
         const rows = await sql`INSERT INTO appointments(customer_name,customer_email,appointment_date,start_time,notes,reference_name,reference_data) VALUES (${name},${email},${date}::date,${time}::time,${notes},${String(b.photoName || '').slice(0,180)},${photo}) RETURNING id`;
         const id = rows[0].id, when = `${date} at ${time} (Philippine time, four hours)`;
-        const msg = `New nail appointment request\n\n${name} (${email})\n${when}\n\nNotes: ${notes || 'None'}\nReference photo: ${b.photoName || 'None'}\n\nOpen your Julia’s Studio dashboard to confirm or decline.`;
-        const notified = await sendEmail(env,env.JULIA_EMAIL || 'diegajuliamay@gmail.com','New Jules & Nails booking request',msg);
+        const msg = `New nail appointment request\n\n${name} (${email})\n${when}\n\nNotes: ${notes || 'None'}\nReference photo: ${b.photoName || 'None'}\n\nOpen the Jules Nail Studio owner dashboard to confirm or decline.`;
+        const notified = await sendEmail(env,env.JULIA_EMAIL || 'diegajuliamay@gmail.com','New Jules Nail Studio booking request',msg);
         return json({ id, notificationSent: notified }, 201);
       } catch (err) { if (err?.code === '23505') return json({ error: 'Someone just booked that time. Please choose another.' }, 409); throw err; }
     }
@@ -40,7 +40,7 @@ export async function onRequest({ request, env }) {
       const rows = await sql`UPDATE appointments SET status=${status} WHERE id=${id}::uuid AND status IN ('pending','confirmed') RETURNING customer_name AS name,customer_email AS email,to_char(appointment_date,'YYYY-MM-DD') AS date,to_char(start_time,'HH24:MI') AS time`;
       if (!rows.length) return json({ error: 'Booking not found.' }, 404);
       let emailSent = false;
-      if (status === 'confirmed') { const b = rows[0]; emailSent = await sendEmail(env,b.email,'Your Jules & Nails appointment is confirmed',`Hi ${b.name},\n\nYour Jules & Nails appointment is confirmed for ${b.date} at ${b.time} (Philippine time). Your appointment is four hours.\n\nCan’t wait to see you!\nJulia · Jules & Nails`); }
+      if (status === 'confirmed') { const b = rows[0]; emailSent = await sendEmail(env,b.email,'Your Jules Nail Studio appointment is confirmed',`Hi ${b.name},\n\nYour Jules Nail Studio appointment is confirmed for ${b.date} at ${b.time} (Philippine time). Your appointment is four hours.\n\nJulia looks forward to seeing you!\nJules Nail Studio`); }
       return json({ status,emailSent });
     }
     return methodNotAllowed('GET, POST, PATCH');

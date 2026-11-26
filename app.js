@@ -1,32 +1,338 @@
 (() => {
-  const form=document.getElementById('booking-form'), dateInput=form.elements.date, timeSelect=form.elements.time;
-  const steps=[...document.querySelectorAll('.form-step')];let currentStep=1,settings=null,adminKey=sessionStorage.getItem('jules-admin-key')||'';
-  const api=async(path,options={})=>{const r=await fetch(path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});const body=await r.json().catch(()=>({error:'The server returned an invalid response.'}));if(!r.ok)throw new Error(body.error||'Something went wrong. Please try again.');return body;};
-  const auth=()=>({'x-admin-key':adminKey});
-  const dateString=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
-  document.getElementById('share-url').value=location.href.split('#')[0];
-  dateInput.min=dateString(new Date());
-  function setStep(n){currentStep=n;steps.forEach(s=>s.classList.toggle('active',Number(s.dataset.step)===n));document.querySelectorAll('[data-step-dot]').forEach(d=>{const x=Number(d.dataset.stepDot);d.classList.toggle('active',x===n);d.classList.toggle('done',x<n);});}
-  async function loadSettings(){try{settings=await api('/api/availability');document.getElementById('service-status').hidden=true;}catch(e){document.getElementById('service-status').hidden=false;document.getElementById('service-status').textContent='Online booking is still being connected. Please email Julia directly to request an appointment.';}}
-  async function fillSlots(){const date=dateInput.value;timeSelect.innerHTML='<option value="">Choose an available time</option>';if(!date){document.getElementById('slot-note').textContent='Choose a date to see available appointment times.';return;}document.getElementById('slot-note').textContent='Checking available times…';try{const data=await api(`/api/bookings?date=${encodeURIComponent(date)}`);for(const val of data.slots){const [h,m]=val.split(':').map(Number),end=(h*60+m+240),endText=`${String(Math.floor(end/60)).padStart(2,'0')}:${String(end%60).padStart(2,'0')}`;timeSelect.add(new Option(`${val} – ${endText}`,val));}document.getElementById('slot-note').textContent=data.slots.length?`${data.slots.length} four-hour appointments available. A request reserves its time while Julia reviews it.`:'No appointments are available on this date. Please choose another.';}catch(e){document.getElementById('slot-note').textContent=e.message;}}
-  dateInput.addEventListener('change',fillSlots);
-  document.querySelectorAll('.next-step').forEach(b=>b.addEventListener('click',async()=>{if(currentStep===1){if(!form.elements.name.reportValidity()||!form.elements.email.reportValidity())return;}if(currentStep===2){if(!dateInput.reportValidity())return;await fillSlots();if(!timeSelect.value||!timeSelect.reportValidity())return;}setStep(Math.min(3,currentStep+1));}));
-  document.querySelectorAll('.prev-step').forEach(b=>b.addEventListener('click',()=>setStep(Math.max(1,currentStep-1))));
-  form.elements.reference.addEventListener('change',()=>{const f=form.elements.reference.files[0];document.getElementById('file-name').textContent=f?`${f.name} · ${(f.size/1024/1024).toFixed(1)} MB`:'';});
-  form.addEventListener('submit',async e=>{e.preventDefault();if(!form.reportValidity())return;const f=form.elements.reference.files[0];if(f&&f.size>8*1024*1024){alert('That photo is over 8 MB. Please choose a smaller image.');return;}const submit=form.querySelector('button[type=submit]');submit.disabled=true;submit.textContent='Sending your request…';try{const photoData=f?await compressImage(f):'';const result=await api('/api/bookings',{method:'POST',body:JSON.stringify({name:form.elements.name.value.trim(),email:form.elements.email.value.trim(),date:dateInput.value,time:timeSelect.value,notes:form.elements.notes.value.trim(),photoName:f?.name||'',photoData})});form.hidden=true;document.getElementById('booking-success').hidden=false;document.querySelector('#booking-success .eyebrow').textContent='REQUEST SENT WITH LOVE';document.querySelector('#booking-success h3').textContent='Julia has your request!';document.querySelector('#booking-success > p').textContent=result.notificationSent?'Julia has been emailed. She’ll review your request and send you a confirmation email if the time works.':'Your request is saved. Julia’s email notification could not be sent, so please email her directly as well.';const d=new Date(`${dateInput.value}T12:00:00+08:00`);document.getElementById('success-summary').textContent=`${d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',timeZone:'Asia/Manila'})} · ${timeSelect.value} (4 hours) · ${form.elements.email.value.trim()}`;}catch(err){alert(err.message);if(/time|date|available|booked/i.test(err.message)){setStep(2);await fillSlots();}}finally{submit.disabled=false;submit.innerHTML='Send booking request <span>♡</span>';}});
-  document.getElementById('book-another').addEventListener('click',()=>{form.reset();form.hidden=false;document.getElementById('booking-success').hidden=true;document.getElementById('file-name').textContent='';setStep(1);fillSlots();});
-  const dialog=document.getElementById('admin-dialog');
-  document.getElementById('admin-open').addEventListener('click',async()=>{if(!adminKey){const input=window.prompt('Julia’s studio password');if(!input)return;adminKey=input;}try{await api('/api/bookings',{headers:auth()});sessionStorage.setItem('jules-admin-key',adminKey);await renderAdmin();dialog.showModal();}catch(e){adminKey='';sessionStorage.removeItem('jules-admin-key');alert(e.message);}});
-  document.getElementById('admin-close').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
-  document.querySelectorAll('.admin-tab').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('.admin-tab').forEach(t=>t.classList.toggle('active',t===tab));document.querySelectorAll('.admin-page').forEach(p=>p.classList.toggle('active',p.dataset.page===tab.dataset.tab));}));
-  async function renderAdmin(){await Promise.all([renderRequests(),renderAvailability()]);}
-  async function renderRequests(){const list=document.getElementById('request-list');try{const requests=await api('/api/bookings',{headers:auth()});document.getElementById('pending-count').textContent=requests.filter(r=>r.status==='pending').length;document.getElementById('confirmed-count').textContent=requests.filter(r=>r.status==='confirmed').length;if(!requests.length){list.innerHTML='<div class="empty-state">No booking requests yet.<br />New requests will appear here ♡</div>';return;}list.innerHTML=requests.map(r=>{const d=new Date(`${r.date}T12:00:00+08:00`);return `<article class="request-card"><div class="request-head"><strong>${esc(r.name)}</strong><span class="status-pill ${esc(r.status)}">${r.status==='pending'?'Needs your review':r.status==='confirmed'?'Confirmed':'Cancelled'}</span></div><p>${esc(d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'Asia/Manila'}))} · ${esc(r.time)}–${endTime(r.time)} (4 hours)<br /><a href="mailto:${encodeURIComponent(r.email)}">${esc(r.email)}</a>${r.photoName?`<br />Reference: ${esc(r.photoName)}`:''}${r.notes?`<br />“${esc(r.notes)}”`:''}</p>${r.photoData?`<img class="reference-thumb" src="${r.photoData}" alt="Nail reference from ${esc(r.name)}" />`:''}<div class="request-actions">${r.status==='pending'?`<button class="button primary" data-status="confirmed" data-id="${esc(r.id)}">Confirm & email</button><button class="button secondary" data-status="cancelled" data-id="${esc(r.id)}">Decline</button>`:r.status==='confirmed'?`<button class="button secondary" data-status="confirmed" data-id="${esc(r.id)}">Resend confirmation</button><button class="button secondary" data-status="cancelled" data-id="${esc(r.id)}">Cancel</button>`:''}</div></article>`;}).join('');list.querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click',async()=>{b.disabled=true;try{const out=await api('/api/bookings',{method:'PATCH',headers:auth(),body:JSON.stringify({id:b.dataset.id,status:b.dataset.status})});if(b.dataset.status==='confirmed'&&!out.emailSent)alert('The booking is confirmed, but the customer email could not be sent. Check the email service setup.');await renderRequests();await fillSlots();}catch(e){alert(e.message);}finally{b.disabled=false;}}));}catch(e){list.innerHTML=`<div class="empty-state">${esc(e.message)}</div>`;}}
-  async function renderAvailability(){try{settings=await api('/api/availability');const names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],grid=document.getElementById('weekday-grid');grid.innerHTML=names.map((n,i)=>`<button class="day-toggle ${settings.openDays.includes(i)?'on':''}" data-day="${i}">${n}</button>`).join('');grid.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{const d=Number(b.dataset.day);settings.openDays=settings.openDays.includes(d)?settings.openDays.filter(x=>x!==d):[...settings.openDays,d];b.classList.toggle('on',settings.openDays.includes(d));}));const select=document.getElementById('opening-time');select.innerHTML='';for(let h=8;h<=16;h++){const v=`${String(h).padStart(2,'0')}:00`;select.add(new Option(`${v} opening`,v));}select.value=settings.openingTime;const list=document.getElementById('blocked-dates');list.innerHTML=settings.blocked.length?settings.blocked.map((x,i)=>`<div class="blocked-item"><span>${esc(x.date)}${x.note?` · ${esc(x.note)}`:''}</span><button data-unblock="${i}">Remove</button></div>`).join(''):'<p class="muted small">No dates blocked.</p>';list.querySelectorAll('[data-unblock]').forEach(b=>b.addEventListener('click',()=>{settings.blocked.splice(Number(b.dataset.unblock),1);renderAvailability();}));}catch(e){document.querySelector('[data-page="availability"] .muted').textContent=e.message;}}
-  document.getElementById('save-availability').addEventListener('click',async()=>{try{settings.openingTime=document.getElementById('opening-time').value;settings=await api('/api/availability',{method:'PUT',headers:auth(),body:JSON.stringify(settings)});await fillSlots();alert('Availability saved ♡');}catch(e){alert(e.message);}});
-  document.getElementById('block-date-btn').addEventListener('click',async()=>{const date=document.getElementById('block-date').value;if(!date){document.getElementById('block-date').reportValidity();return;}if(!settings||settings.blocked.some(x=>x.date===date)){alert('Please choose a date that is not already blocked.');return;}settings.blocked.push({date,note:document.getElementById('block-reason').value.trim()});try{settings=await api('/api/availability',{method:'PUT',headers:auth(),body:JSON.stringify(settings)});document.getElementById('block-date').value='';document.getElementById('block-reason').value='';await renderAvailability();await fillSlots();}catch(e){settings.blocked=settings.blocked.filter(x=>x.date!==date);alert(e.message);}});
-  document.getElementById('make-qr').addEventListener('click',()=>{const input=document.getElementById('share-url');let value=input.value.trim()||location.href.split('#')[0];try{const url=new URL(value);if(!['http:','https:'].includes(url.protocol))throw 0;const img=`https://api.qrserver.com/v1/create-qr-code/?size=480x480&format=png&data=${encodeURIComponent(url.href)}`;document.getElementById('qr-image').src=img;document.getElementById('qr-download').href=img;document.getElementById('qr-caption').textContent=url.href;document.getElementById('qr-wrap').hidden=false;}catch{alert('Add the live website link first.');}});
-  function compressImage(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=reject;r.onload=()=>{const img=new Image();img.onerror=reject;img.onload=()=>{const scale=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.72));};img.src=r.result;};r.readAsDataURL(file);});}
-  function endTime(t){const[h,m]=t.split(':').map(Number),n=h*60+m+240;return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;}
-  function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  const form = document.getElementById('booking-form');
+  const dateInput = form.elements.date;
+  const timeSelect = form.elements.time;
+  const successPanel = document.getElementById('booking-success');
+  let settings = null;
+  let adminKey = sessionStorage.getItem('jules-admin-key') || '';
+
+  const api = async (path, options = {}) => {
+    const response = await fetch(path, {
+      ...options,
+      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
+    });
+    const body = await response.json().catch(() => ({ error: 'The server returned an invalid response.' }));
+    if (!response.ok) throw new Error(body.error || 'Something went wrong. Please try again.');
+    return body;
+  };
+  const auth = () => ({ 'x-admin-key': adminKey });
+  const manilaDate = date => new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(date);
+  const escapeHTML = value => String(value || '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+
+  dateInput.min = manilaDate(new Date());
+  document.getElementById('share-url').value = location.href.split('#')[0];
+
+  async function loadSettings() {
+    try {
+      settings = await api('/api/availability');
+      document.getElementById('service-status').hidden = true;
+    } catch {
+      document.getElementById('service-status').hidden = false;
+    }
+  }
+
+  async function fillSlots() {
+    const selectedDate = dateInput.value;
+    timeSelect.replaceChildren(new Option(selectedDate ? 'Loading times…' : 'Choose a date first', ''));
+    timeSelect.disabled = !selectedDate;
+    if (!selectedDate) {
+      document.getElementById('slot-note').textContent = 'Choose a date to see available times.';
+      return;
+    }
+
+    document.getElementById('slot-note').textContent = 'Checking availability…';
+    try {
+      const result = await api(`/api/bookings?date=${encodeURIComponent(selectedDate)}`);
+      timeSelect.replaceChildren(new Option('Choose a start time', ''));
+      result.slots.forEach(time => {
+        const [hour, minute] = time.split(':').map(Number);
+        const endMinutes = hour * 60 + minute + 240;
+        const end = `${String(Math.floor(endMinutes / 60)).padStart(2, '0')}:${String(endMinutes % 60).padStart(2, '0')}`;
+        timeSelect.add(new Option(`${time} – ${end}`, time));
+      });
+      timeSelect.disabled = result.slots.length === 0;
+      document.getElementById('slot-note').textContent = result.slots.length
+        ? `${result.slots.length} times available. Julia will confirm your request by email.`
+        : 'No times are available on this date. Please choose another.';
+    } catch (error) {
+      timeSelect.replaceChildren(new Option('Availability could not be loaded', ''));
+      timeSelect.disabled = true;
+      document.getElementById('slot-note').textContent = error.message;
+    }
+  }
+  dateInput.addEventListener('change', fillSlots);
+
+  form.elements.reference.addEventListener('change', () => {
+    const file = form.elements.reference.files[0];
+    document.getElementById('file-name').textContent = file
+      ? `${file.name} · ${(file.size / 1024 / 1024).toFixed(1)} MB selected`
+      : 'JPG, PNG, or WebP. Maximum 8 MB.';
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    const file = form.elements.reference.files[0];
+    if (file && file.size > 8 * 1024 * 1024) {
+      alert('That photo is over 8 MB. Please choose a smaller image.');
+      return;
+    }
+
+    const submit = form.querySelector('[type="submit"]');
+    submit.disabled = true;
+    submit.textContent = 'Sending request…';
+    try {
+      const photoData = file ? await compressImage(file) : '';
+      const result = await api('/api/bookings', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: form.elements.name.value.trim(),
+          email: form.elements.email.value.trim(),
+          date: dateInput.value,
+          time: timeSelect.value,
+          notes: form.elements.notes.value.trim(),
+          photoName: file?.name || '',
+          photoData
+        })
+      });
+      form.hidden = true;
+      successPanel.hidden = false;
+      document.getElementById('success-message').textContent = result.notificationSent
+        ? 'Julia received your request. She will email you once she reviews and confirms the appointment.'
+        : 'Your request was saved, but Julia’s email alert could not be sent. Please email her directly as well.';
+      const date = new Date(`${dateInput.value}T12:00:00+08:00`);
+      document.getElementById('success-summary').textContent = `${date.toLocaleDateString(undefined, {
+        weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila'
+      })} · ${timeSelect.value} · ${form.elements.email.value.trim()}`;
+      successPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (error) {
+      alert(error.message);
+      if (/time|date|available|booked/i.test(error.message)) await fillSlots();
+    } finally {
+      submit.disabled = false;
+      submit.innerHTML = 'Request appointment <span aria-hidden="true">→</span>';
+    }
+  });
+
+  document.getElementById('book-another').addEventListener('click', () => {
+    form.reset();
+    form.hidden = false;
+    successPanel.hidden = true;
+    document.getElementById('file-name').textContent = 'JPG, PNG, or WebP. Maximum 8 MB.';
+    fillSlots();
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  const dialog = document.getElementById('admin-dialog');
+  document.getElementById('admin-open').addEventListener('click', async () => {
+    if (!adminKey) {
+      const password = window.prompt('Owner dashboard password');
+      if (!password) return;
+      adminKey = password;
+    }
+    try {
+      await api('/api/bookings', { headers: auth() });
+      sessionStorage.setItem('jules-admin-key', adminKey);
+      await renderAdmin();
+      dialog.showModal();
+    } catch (error) {
+      adminKey = '';
+      sessionStorage.removeItem('jules-admin-key');
+      alert(error.message);
+    }
+  });
+  document.getElementById('admin-close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+
+  document.querySelectorAll('.admin-tab').forEach(tab => tab.addEventListener('click', () => {
+    document.querySelectorAll('.admin-tab').forEach(item => item.classList.toggle('active', item === tab));
+    document.querySelectorAll('.admin-page').forEach(page => page.classList.toggle('active', page.dataset.page === tab.dataset.tab));
+  }));
+
+  async function renderAdmin() {
+    await Promise.all([renderRequests(), renderAvailability()]);
+  }
+
+  async function renderRequests() {
+    const list = document.getElementById('request-list');
+    try {
+      const requests = await api('/api/bookings', { headers: auth() });
+      document.getElementById('pending-count').textContent = requests.filter(row => row.status === 'pending').length;
+      document.getElementById('confirmed-count').textContent = requests.filter(row => row.status === 'confirmed').length;
+      if (!requests.length) {
+        list.innerHTML = '<div class="empty-state">No booking requests yet.</div>';
+        return;
+      }
+      list.innerHTML = requests.map(row => {
+        const date = new Date(`${row.date}T12:00:00+08:00`);
+        const readableDate = date.toLocaleDateString(undefined, {
+          weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila'
+        });
+        const statusText = row.status === 'pending' ? 'Needs review' : row.status === 'confirmed' ? 'Confirmed' : 'Cancelled';
+        const actions = row.status === 'pending'
+          ? `<button class="button primary" data-status="confirmed" data-id="${escapeHTML(row.id)}" type="button">Confirm & email</button><button class="button secondary" data-status="cancelled" data-id="${escapeHTML(row.id)}" type="button">Decline</button>`
+          : row.status === 'confirmed'
+            ? `<button class="button secondary" data-status="confirmed" data-id="${escapeHTML(row.id)}" type="button">Resend confirmation</button><button class="button secondary" data-status="cancelled" data-id="${escapeHTML(row.id)}" type="button">Cancel</button>`
+            : '';
+        return `<article class="request-card">
+          <div class="request-head"><strong>${escapeHTML(row.name)}</strong><span class="status-pill ${escapeHTML(row.status)}">${statusText}</span></div>
+          <p>${escapeHTML(readableDate)} · ${escapeHTML(row.time)}–${endTime(row.time)}<br /><a href="mailto:${encodeURIComponent(row.email)}">${escapeHTML(row.email)}</a>${row.photoName ? `<br />Reference: ${escapeHTML(row.photoName)}` : ''}${row.notes ? `<br />“${escapeHTML(row.notes)}”` : ''}</p>
+          ${row.photoData ? `<img class="reference-thumb" src="${row.photoData}" alt="Reference photo from ${escapeHTML(row.name)}" />` : ''}
+          <div class="request-actions">${actions}</div>
+        </article>`;
+      }).join('');
+
+      list.querySelectorAll('[data-status]').forEach(button => button.addEventListener('click', async () => {
+        button.disabled = true;
+        try {
+          const result = await api('/api/bookings', {
+            method: 'PATCH', headers: auth(),
+            body: JSON.stringify({ id: button.dataset.id, status: button.dataset.status })
+          });
+          if (button.dataset.status === 'confirmed' && !result.emailSent) {
+            alert('The booking is confirmed, but the customer email could not be sent. Check the mailer setup.');
+          }
+          await renderRequests();
+          await fillSlots();
+        } catch (error) {
+          alert(error.message);
+        } finally {
+          button.disabled = false;
+        }
+      }));
+    } catch (error) {
+      list.innerHTML = `<div class="empty-state">${escapeHTML(error.message)}</div>`;
+    }
+  }
+
+  async function renderAvailability() {
+    try {
+      settings = await api('/api/availability');
+      const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const grid = document.getElementById('weekday-grid');
+      grid.innerHTML = weekdays.map((day, index) => `<button class="day-toggle ${settings.openDays.includes(index) ? 'on' : ''}" data-day="${index}" type="button" aria-pressed="${settings.openDays.includes(index)}">${day}</button>`).join('');
+      grid.querySelectorAll('[data-day]').forEach(button => button.addEventListener('click', () => {
+        const day = Number(button.dataset.day);
+        settings.openDays = settings.openDays.includes(day)
+          ? settings.openDays.filter(value => value !== day)
+          : [...settings.openDays, day];
+        button.classList.toggle('on', settings.openDays.includes(day));
+        button.setAttribute('aria-pressed', String(settings.openDays.includes(day)));
+      }));
+
+      const opening = document.getElementById('opening-time');
+      opening.replaceChildren();
+      for (let hour = 8; hour <= 16; hour++) {
+        const value = `${String(hour).padStart(2, '0')}:00`;
+        opening.add(new Option(`${value} opening`, value));
+      }
+      opening.value = settings.openingTime;
+      renderBlockedDates();
+    } catch (error) {
+      document.querySelector('[data-page="availability"] .muted').textContent = error.message;
+    }
+  }
+
+  function renderBlockedDates() {
+    const list = document.getElementById('blocked-dates');
+    list.innerHTML = settings.blocked.length
+      ? settings.blocked.map((item, index) => `<div class="blocked-item"><span>${escapeHTML(item.date)}${item.note ? ` · ${escapeHTML(item.note)}` : ''}</span><button data-unblock="${index}" type="button">Remove</button></div>`).join('')
+      : '<p class="muted small">No dates blocked.</p>';
+    list.querySelectorAll('[data-unblock]').forEach(button => button.addEventListener('click', async () => {
+      const index = Number(button.dataset.unblock);
+      const [removed] = settings.blocked.splice(index, 1);
+      try {
+        settings = await api('/api/availability', { method: 'PUT', headers: auth(), body: JSON.stringify(settings) });
+        renderBlockedDates();
+        await fillSlots();
+      } catch (error) {
+        settings.blocked.splice(index, 0, removed);
+        renderBlockedDates();
+        alert(error.message);
+      }
+    }));
+  }
+
+  document.getElementById('save-availability').addEventListener('click', async () => {
+    try {
+      settings.openingTime = document.getElementById('opening-time').value;
+      settings = await api('/api/availability', { method: 'PUT', headers: auth(), body: JSON.stringify(settings) });
+      await fillSlots();
+      alert('Availability saved.');
+    } catch (error) {
+      alert(error.message);
+    }
+  });
+
+  document.getElementById('block-date-btn').addEventListener('click', async () => {
+    const date = document.getElementById('block-date').value;
+    if (!date) {
+      document.getElementById('block-date').reportValidity();
+      return;
+    }
+    if (!settings || settings.blocked.some(item => item.date === date)) {
+      alert('Choose a date that is not already blocked.');
+      return;
+    }
+    settings.blocked.push({ date, note: document.getElementById('block-reason').value.trim() });
+    try {
+      settings = await api('/api/availability', { method: 'PUT', headers: auth(), body: JSON.stringify(settings) });
+      document.getElementById('block-date').value = '';
+      document.getElementById('block-reason').value = '';
+      renderBlockedDates();
+      await fillSlots();
+    } catch (error) {
+      settings.blocked = settings.blocked.filter(item => item.date !== date);
+      alert(error.message);
+    }
+  });
+
+  document.getElementById('make-qr').addEventListener('click', () => {
+    const input = document.getElementById('share-url');
+    const value = input.value.trim() || location.href.split('#')[0];
+    try {
+      const url = new URL(value);
+      if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Invalid URL');
+      const imageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=480x480&format=png&data=${encodeURIComponent(url.href)}`;
+      document.getElementById('qr-image').src = imageUrl;
+      document.getElementById('qr-download').href = imageUrl;
+      document.getElementById('qr-caption').textContent = url.href;
+      document.getElementById('qr-wrap').hidden = false;
+    } catch {
+      alert('Enter a valid website link first.');
+    }
+  });
+
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = () => {
+        const image = new Image();
+        image.onerror = reject;
+        image.onload = () => {
+          const scale = Math.min(1, 1200 / Math.max(image.width, image.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(image.width * scale);
+          canvas.height = Math.round(image.height * scale);
+          canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', 0.72));
+        };
+        image.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function endTime(time) {
+    const [hour, minute] = time.split(':').map(Number);
+    const total = hour * 60 + minute + 240;
+    return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+  }
+
   loadSettings();
 })();

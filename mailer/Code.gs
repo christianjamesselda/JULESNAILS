@@ -7,7 +7,7 @@ function doPost(e) {
     const subject = String(payload.subject || '').trim().slice(0, 200);
     const body = String(payload.text || '').slice(0, 8000);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to) || !subject || !body) return output({ ok: false });
-    MailApp.sendEmail({ to: to, subject: subject, body: body, name: 'Jules & Nails' });
+    MailApp.sendEmail({ to: to, subject: subject, body: body, name: 'Jules Nail Studio' });
     return output({ ok: true });
   } catch (err) {
     return output({ ok: false });

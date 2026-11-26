@@ -3,50 +3,148 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#fff8fa" />
-  <meta name="description" content="Book a little time for lovely nails at Jules & Nails." />
-  <title>Jules & Nails — Book your little moment</title>
+  <meta name="theme-color" content="#f8f7f4" />
+  <meta name="description" content="Request an appointment at Jules Nail Studio." />
+  <title>Jules Nail Studio | Book an appointment</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <style>.preview-notice{max-width:920px;margin:0 auto 13px;padding:14px 17px;border:1px solid #efd9ba;background:#fff8ec;border-radius:8px;display:flex;align-items:center;gap:13px;color:#876d45;font-size:10px;line-height:1.6}.preview-notice[hidden]{display:none}.preview-notice b{white-space:nowrap;color:#795a2c}.preview-notice a{white-space:nowrap;color:#c75e82;font-weight:700}.preview-notice span{flex:1}@media(max-width:600px){.preview-notice{margin:0 15px 12px;align-items:flex-start;flex-direction:column;gap:5px}}</style>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#home" aria-label="Jules and Nails home"><span class="brand-mark">♡</span><span>Jules <i>&</i> Nails<small>YOUR LITTLE NAIL ESCAPE</small></span></a>
-    <nav><a href="#booking">Book a visit</a><a href="#about">The studio</a><button class="admin-link" id="admin-open">Julia’s studio <span>↗</span></button></nav>
+    <a class="brand" href="#booking" aria-label="Jules Nail Studio home">
+      <span class="brand-mark" aria-hidden="true">J</span>
+      <span class="brand-name">Jules Nail Studio<small>NAIL CARE, WITH A LITTLE CARE</small></span>
+    </a>
+    <button class="owner-link" id="admin-open" type="button"><span class="owner-dot" aria-hidden="true"></span> Owner</button>
   </header>
-  <main id="home">
-    <section class="hero">
-      <div class="hero-copy">
-        <span class="eyebrow"><span class="sparkle">✳</span> A LITTLE TREAT, JUST FOR YOU</span>
-        <h1>Pretty nails.<br /><em>Lovely you.</em></h1>
-        <p>Your cozy corner for feel-good nails, thoughtful details, and a little time to yourself.</p>
-        <a class="button primary" href="#booking">Find your appointment <span>→</span></a>
-        <div class="hero-note"><span>♡</span> Made with love by Julia</div>
+
+  <main>
+    <section class="booking-layout" id="booking" aria-labelledby="page-title">
+      <div class="intro">
+        <span class="eyebrow">A CALMER KIND OF SELF-CARE</span>
+        <h1 id="page-title">Your next set,<br /><em>made personal.</em></h1>
+        <p>Choose a time that works for you. Julia will review your request and email you once your appointment is confirmed.</p>
+        <div class="appointment-note"><span class="note-mark" aria-hidden="true">✳</span><span><strong>One appointment, all yours</strong><small>Each visit is a four-hour booking.</small></span></div>
       </div>
-      <div class="hero-art" aria-label="Pink nail polish illustration"><div class="art-sticker">a little<br />self love <b>♡</b></div><div class="polish"><div class="polish-cap"></div><div class="polish-neck"></div><div class="polish-bottle"><span>J&N</span><small>GEL STUDIO</small></div></div><span class="art-flower flower-a">✿</span><span class="art-flower flower-b">✿</span><span class="art-star star-a">✦</span><span class="art-star star-b">✧</span><div class="art-caption">YOUR NAILS, YOUR MOMENT</div></div>
-    </section>
-    <section class="promo"><div class="promo-icon">✿</div><div><span class="promo-label">A LITTLE WELCOME GIFT</span><h2>40% off your nail moment</h2><p>Book by December 20, 2026 and enjoy a little extra love.</p></div><span class="promo-tag">40% OFF</span></section>
-    <section class="booking-section" id="booking">
-      <div class="section-heading"><div><span class="eyebrow">YOUR LITTLE NAIL ESCAPE</span><h2>Let’s get you <em>booked</em></h2></div><p>Pick a date and time, then tell Julia what you’re dreaming of.</p></div>
-      <div class="preview-notice" id="service-status" hidden><b>Online booking</b><span>Booking services are being connected. Please email Julia directly for now.</span><a href="mailto:diegajuliamay@gmail.com">Email Julia ↗</a></div>
-      <div class="booking-card">
-        <div class="steps" aria-label="Booking steps"><span class="step active" data-step-dot="1"><b>1</b> Your details</span><i></i><span class="step" data-step-dot="2"><b>2</b> Date & time</span><i></i><span class="step" data-step-dot="3"><b>3</b> Your inspo</span></div>
+
+      <div class="booking-panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">JULES NAIL STUDIO</span><h2>Request a booking</h2></div>
+          <span class="secure-note"><span aria-hidden="true">♡</span> Your details stay private</span>
+        </div>
+
+        <div class="service-status" id="service-status" role="status" hidden>
+          <strong>Booking is temporarily unavailable.</strong>
+          <span>Please email Julia to request an appointment.</span>
+          <a href="mailto:diegajuliamay@gmail.com">Email Julia</a>
+        </div>
+
         <form id="booking-form">
-          <section class="form-step active" data-step="1"><span class="eyebrow">FIRST, A PROPER HELLO</span><h3>Who are we treating?</h3><p class="muted">This preview does not send your details to Julia. Please email her directly to request an appointment.</p><div class="form-grid"><label>Your name<input name="name" autocomplete="name" placeholder="e.g. Jamie Santos" required maxlength="80" /></label><label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="120" /></label></div><div class="step-actions"><span></span><button type="button" class="button primary next-step">Choose a date <span>→</span></button></div></section>
-          <section class="form-step" data-step="2"><span class="eyebrow">PICK YOUR PERFECT MOMENT</span><h3>When shall we see you?</h3><p class="muted">Appointments are four hours. A requested time stays reserved while Julia reviews it.</p><div class="form-grid date-grid"><label>Your date<input name="date" type="date" required /></label><label>Start time<select name="time" required><option value="">Choose an available time</option></select></label></div><div id="slot-note" class="slot-note">Choose a date to see available appointment times.</div><div class="step-actions"><button type="button" class="button secondary prev-step">← Back</button><button type="button" class="button primary next-step">Add your inspo <span>→</span></button></div></section>
-          <section class="form-step" data-step="3"><span class="eyebrow">THE FUN PART</span><h3>Show us what you love</h3><p class="muted">Add a reference photo and any little details Julia should know.</p><label class="upload-box"><span class="upload-icon">＋</span><strong>Choose a nail reference</strong><small>JPG, PNG or WebP · up to 8 MB</small><input name="reference" type="file" accept="image/jpeg,image/png,image/webp" /><span id="file-name" class="file-name"></span></label><label class="notes-label">Notes for Julia <span>optional</span><textarea name="notes" rows="4" maxlength="700" placeholder="Colors, shape, length, special details…"></textarea></label><label class="consent"><input name="consent" type="checkbox" required /><span>I understand this is a booking request. Julia will confirm by email.</span></label><div class="step-actions"><button type="button" class="button secondary prev-step">← Back</button><button type="submit" class="button primary">Send booking request <span>♡</span></button></div></section>
+          <div class="field-grid two-up">
+            <label class="field">Your name
+              <input name="name" autocomplete="name" placeholder="Name" required maxlength="80" />
+            </label>
+            <label class="field">Email address
+              <input name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required maxlength="120" />
+            </label>
+          </div>
+
+          <div class="field-grid two-up date-time-grid">
+            <label class="field">Preferred date
+              <input name="date" type="date" required />
+            </label>
+            <label class="field">Available start time
+              <select name="time" required>
+                <option value="">Choose a date first</option>
+              </select>
+            </label>
+          </div>
+          <p class="slot-note" id="slot-note" aria-live="polite">Choose a date to see available times.</p>
+
+          <details class="extras">
+            <summary>Add notes or a reference photo <span>Optional</span></summary>
+            <div class="extras-content">
+              <label class="field">Notes for Julia
+                <textarea name="notes" rows="3" maxlength="700" placeholder="Colors, shape, length, or anything Julia should know"></textarea>
+              </label>
+              <label class="field photo-field">Reference photo
+                <input name="reference" type="file" accept="image/jpeg,image/png,image/webp" />
+                <small id="file-name" class="field-hint">JPG, PNG, or WebP. Maximum 8 MB.</small>
+              </label>
+            </div>
+          </details>
+
+          <label class="consent"><input name="consent" type="checkbox" required /><span>This is a request, not a confirmed appointment. Julia will email you after reviewing it.</span></label>
+
+          <div class="submit-row">
+            <button type="submit" class="button primary">Request appointment <span aria-hidden="true">→</span></button>
+            <span class="submit-note">No payment is taken online.</span>
+          </div>
         </form>
-        <div id="booking-success" class="success-panel" hidden><div class="success-heart">♡</div><span class="eyebrow">PREVIEW REQUEST SAVED</span><h3>Your details are on this device</h3><p>Julia has not received this request. Please email her directly if you’d like to book.</p><div id="success-summary" class="success-summary"></div><a class="button primary" href="mailto:diegajuliamay@gmail.com">Email Julia <span>↗</span></a> <button class="button secondary" id="book-another">Make another request</button></div>
+
+        <section id="booking-success" class="success-panel" aria-live="polite" hidden>
+          <span class="success-mark" aria-hidden="true">✓</span>
+          <span class="eyebrow">REQUEST SENT</span>
+          <h2>Thank you. It’s with Julia.</h2>
+          <p id="success-message">Julia will review your request and email you if she can confirm the appointment.</p>
+          <div id="success-summary" class="success-summary"></div>
+          <button class="button secondary" id="book-another" type="button">Request another time</button>
+        </section>
       </div>
-      <p class="booking-footnote">♡ Your appointment is only confirmed once Julia replies to your email.</p>
     </section>
-    <section id="about" class="about"><span class="about-heart">♡</span><div><span class="eyebrow">A NOTE FROM JULIA</span><h2>Little details. <em>Lots of love.</em></h2><p>Jules & Nails is a cozy little nail studio where your ideas get the care they deserve. Bring your inspo, settle in, and let’s make something lovely.</p></div><a class="text-link" href="mailto:diegajuliamay@gmail.com">Say hello to Julia ↗</a></section>
-    <footer><a class="brand footer-brand" href="#home"><span class="brand-mark">♡</span><span>Jules <i>&</i> Nails<small>YOUR LITTLE NAIL ESCAPE</small></span></a><span>Made with love, for your next favorite set ♡</span></footer>
+
+    <section class="studio-note" aria-label="About Jules Nail Studio">
+      <span class="studio-rule" aria-hidden="true"></span>
+      <p>Thoughtful nail care, in a cozy studio.</p>
+      <a href="mailto:diegajuliamay@gmail.com">Questions? Email Julia</a>
+    </section>
   </main>
-  <dialog id="admin-dialog"><div class="admin-shell"><button class="dialog-close" id="admin-close" aria-label="Close">×</button><aside class="admin-sidebar"><a class="brand" href="#home"><span class="brand-mark">♡</span><span>Jules <i>&</i> Nails<small>STUDIO SPACE</small></span></a><div class="admin-welcome"><span class="eyebrow">HELLO, JULIA</span><h2>Your studio<br /><em>at a glance.</em></h2></div><div class="admin-nav"><button class="admin-tab active" data-tab="requests">♡ &nbsp; Booking requests</button><button class="admin-tab" data-tab="availability">✿ &nbsp; Availability</button><button class="admin-tab" data-tab="share">↗ &nbsp; Share your link</button></div><div class="admin-sidebar-note">A little space to keep<br />your studio in bloom ♡</div></aside><div class="admin-content"><section class="admin-page active" data-page="requests"><span class="eyebrow">YOUR STUDIO</span><h2>Booking requests</h2><p class="muted">Review requests and confirm the appointments that work for you.</p><div class="stats-row"><div class="stat-card"><span>TO REVIEW</span><b id="pending-count">0</b><small>waiting for your reply</small></div><div class="stat-card"><span>CONFIRMED</span><b id="confirmed-count">0</b><small>lovely moments booked</small></div></div><div id="request-list" class="request-list"></div></section><section class="admin-page" data-page="availability"><span class="eyebrow">YOUR CALENDAR, YOUR RULES</span><h2>Availability</h2><p class="muted">Choose which days are open for bookings. Requests and confirmed visits hold a four-hour slot.</p><div class="availability-card"><h3>Days you take appointments</h3><div class="weekday-grid" id="weekday-grid"></div><label class="admin-label">Daily opening time<select id="opening-time"></select></label><button class="button primary" id="save-availability">Save availability <span>♡</span></button></div><div class="availability-card"><h3>Block a date</h3><p class="muted small">Add a day off so no one can request it.</p><div class="block-date-row"><input id="block-date" type="date" /><input id="block-reason" placeholder="Optional note" maxlength="60" /><button class="button secondary" id="block-date-btn">Block day</button></div><div id="blocked-dates" class="blocked-list"></div></div><div class="notice">Availability and appointments are shared across devices.</div></section><section class="admin-page" data-page="share"><span class="eyebrow">PASS THE PINK, PLEASE</span><h2>Share your booking link</h2><p class="muted">Copy the live website link and make a QR code for your socials or studio.</p><div class="share-card"><label>Website link<input id="share-url" type="url" placeholder="https://your-site.example" /></label><button class="button primary" id="make-qr">Make my QR code <span>♡</span></button><div id="qr-wrap" class="qr-wrap" hidden><img id="qr-image" alt="QR code for your booking website" /><p id="qr-caption"></p><a id="qr-download" class="button secondary" download="jules-and-nails-booking-qr.png">Download QR code</a></div></div><div class="notice">Julia’s email: <a href="mailto:diegajuliamay@gmail.com">diegajuliamay@gmail.com</a>. Booking alerts go to this address.</div></section></div></div></dialog>
+
+  <footer><a class="footer-brand" href="#booking">Jules Nail Studio</a><span>Made with care in the Philippines</span></footer>
+
+  <dialog id="admin-dialog" aria-label="Owner studio dashboard">
+    <div class="admin-shell">
+      <button class="dialog-close" id="admin-close" aria-label="Close owner dashboard" type="button">×</button>
+      <aside class="admin-sidebar">
+        <a class="brand admin-brand" href="#booking"><span class="brand-mark" aria-hidden="true">J</span><span class="brand-name">Jules Nail Studio<small>OWNER SPACE</small></span></a>
+        <div class="admin-welcome"><span class="eyebrow">WELCOME BACK</span><h2>Your studio,<br /><em>at a glance.</em></h2></div>
+        <nav class="admin-nav" aria-label="Owner dashboard">
+          <button class="admin-tab active" data-tab="requests" type="button">Booking requests</button>
+          <button class="admin-tab" data-tab="availability" type="button">Availability</button>
+          <button class="admin-tab" data-tab="share" type="button">Share booking link</button>
+        </nav>
+      </aside>
+
+      <div class="admin-content">
+        <section class="admin-page active" data-page="requests">
+          <span class="eyebrow">OWNER DASHBOARD</span><h2>Booking requests</h2>
+          <p class="muted">Review each request, then confirm or decline it.</p>
+          <div class="stats-row">
+            <div class="stat-card"><span>TO REVIEW</span><b id="pending-count">0</b><small>waiting for your reply</small></div>
+            <div class="stat-card"><span>CONFIRMED</span><b id="confirmed-count">0</b><small>appointments booked</small></div>
+          </div>
+          <div id="request-list" class="request-list"></div>
+        </section>
+
+        <section class="admin-page" data-page="availability">
+          <span class="eyebrow">SET YOUR HOURS</span><h2>Availability</h2>
+          <p class="muted">Choose your open days and set dates you are unavailable.</p>
+          <div class="availability-card"><h3>Open days</h3><div class="weekday-grid" id="weekday-grid"></div><label class="admin-label">Opening time<select id="opening-time"></select></label><button class="button primary" id="save-availability" type="button">Save availability</button></div>
+          <div class="availability-card"><h3>Block a date</h3><p class="muted small">Customers won’t see availability on a blocked date.</p><div class="block-date-row"><input id="block-date" type="date" aria-label="Date to block" /><input id="block-reason" placeholder="Optional note" maxlength="60" aria-label="Note for blocked date" /><button class="button secondary" id="block-date-btn" type="button">Block date</button></div><div id="blocked-dates" class="blocked-list"></div></div>
+          <p class="notice">Availability and appointment requests are shared across devices.</p>
+        </section>
+
+        <section class="admin-page" data-page="share">
+          <span class="eyebrow">LET PEOPLE FIND YOU</span><h2>Share your booking link</h2>
+          <p class="muted">Copy your website link or make a QR code for your studio and socials.</p>
+          <div class="share-card"><label>Website link<input id="share-url" type="url" /></label><button class="button primary" id="make-qr" type="button">Make QR code</button><div id="qr-wrap" class="qr-wrap" hidden><img id="qr-image" alt="QR code for the booking website" /><p id="qr-caption"></p><a id="qr-download" class="button secondary" download="jules-nail-studio-booking-qr.png">Download QR code</a></div></div>
+          <p class="notice">Booking alerts go to <a href="mailto:diegajuliamay@gmail.com">Julia’s email</a>.</p>
+        </section>
+      </div>
+    </div>
+  </dialog>
   <script src="app.js"></script>
 </body>
 </html>
