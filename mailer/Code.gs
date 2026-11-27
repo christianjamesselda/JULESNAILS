@@ -1,15 +1,36 @@
 function doPost(e) {
+  let stage = 'parse_request';
   try {
     const payload = JSON.parse(e.postData.contents || '{}');
+    stage = 'authenticate';
     const secret = PropertiesService.getScriptProperties().getProperty('MAIL_WEBHOOK_KEY');
-    if (!secret || payload.key !== secret) return output({ ok: false });
+    if (!secret) {
+      console.error('Mailer: webhook secret is not configured.');
+      return output({ ok: false });
+    }
+    if (payload.key !== secret) {
+      console.error('Mailer: webhook authentication failed.');
+      return output({ ok: false });
+    }
+    stage = 'validate_message';
     const to = String(payload.to || '').trim();
     const subject = String(payload.subject || '').trim().slice(0, 200);
     const body = String(payload.text || '').slice(0, 8000);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to) || !subject || !body) return output({ ok: false });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to) || !subject || !body) {
+      console.error('Mailer: message validation failed.');
+      return output({ ok: false });
+    }
+    stage = 'send_email';
     MailApp.sendEmail({ to: to, subject: subject, body: body, name: 'Jules Nail Studio' });
     return output({ ok: true });
   } catch (err) {
+    // Error messages can include addresses or request data; log only a fixed category and stage.
+    const message = String(err && err.message || '');
+    const category = stage === 'parse_request' ? 'invalid_request' :
+      /quota|too many|service invoked too many/i.test(message) ? 'quota_or_rate_limit' :
+      /authoriz|permission|scope|access denied/i.test(message) ? 'permission_or_authorization' :
+      'unexpected_error';
+    console.error('Mailer: request failed. Stage: ' + stage + '; category: ' + category + '.');
     return output({ ok: false });
   }
 }
