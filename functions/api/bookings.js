@@ -16,7 +16,7 @@ export async function onRequest({ request, env }) {
         return json({ slots: slotsForDate(date,settings.openingTime).filter(t => !used.has(t)) });
       }
       if (!requireAdmin(request,env)) return json({ error: 'Julia’s studio password is incorrect.' }, 401);
-      const rows = await sql`SELECT id,customer_name AS name,customer_email AS email,to_char(appointment_date,'YYYY-MM-DD') AS date,to_char(start_time,'HH24:MI') AS time,notes,reference_name AS "photoName",reference_data AS "photoData",status,created_at AS created FROM appointments WHERE status IN ('pending','confirmed') ORDER BY appointment_date,start_time`;
+      const rows = await sql`SELECT id,customer_name AS name,customer_email AS email,to_char(appointment_date,'YYYY-MM-DD') AS date,to_char(start_time,'HH24:MI') AS time,notes,reference_name AS "photoName",reference_data AS "photoData",status,created_at AS created FROM appointments ORDER BY appointment_date DESC,start_time DESC,created_at DESC`;
       return json(rows);
     }
     if (request.method === 'POST') {

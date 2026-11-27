@@ -137,6 +137,17 @@
           <div class="stats-row">
             <div class="stat-card"><span>TO REVIEW</span><b id="pending-count">0</b><small>waiting for your reply</small></div>
             <div class="stat-card"><span>CONFIRMED</span><b id="confirmed-count">0</b><small>appointments booked</small></div>
+            <div class="stat-card"><span>ALL BOOKINGS</span><b id="total-count">0</b><small>including past decisions</small></div>
+          </div>
+          <div class="request-toolbar">
+            <label for="booking-filter">Show bookings</label>
+            <select id="booking-filter">
+              <option value="all">All bookings</option>
+              <option value="pending">Needs review</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <button class="button secondary refresh-bookings" id="refresh-bookings" type="button">Refresh</button>
           </div>
           <div id="request-list" class="request-list"></div>
         </section>

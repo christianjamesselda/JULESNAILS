@@ -6,6 +6,7 @@
   let settings = null;
   let selectedTime = '';
   let adminKey = sessionStorage.getItem('jules-admin-key') || '';
+  let adminRequests = [];
 
   const api = async (path, options = {}) => {
     const response = await fetch(path, {
@@ -174,6 +175,9 @@
     document.querySelectorAll('.admin-page').forEach(page => page.classList.toggle('active', page.dataset.page === tab.dataset.tab));
   }));
 
+  document.getElementById('booking-filter').addEventListener('change', () => renderRequestCards());
+  document.getElementById('refresh-bookings').addEventListener('click', () => renderRequests());
+
   async function renderAdmin() {
     await Promise.all([renderRequests(), renderAvailability()]);
   }
@@ -181,14 +185,25 @@
   async function renderRequests() {
     const list = document.getElementById('request-list');
     try {
-      const requests = await api('/api/bookings', { headers: auth() });
-      document.getElementById('pending-count').textContent = requests.filter(row => row.status === 'pending').length;
-      document.getElementById('confirmed-count').textContent = requests.filter(row => row.status === 'confirmed').length;
-      if (!requests.length) {
-        list.innerHTML = '<div class="empty-state">No booking requests yet.</div>';
-        return;
-      }
-      list.innerHTML = requests.map(row => {
+      adminRequests = await api('/api/bookings', { headers: auth() });
+      document.getElementById('pending-count').textContent = adminRequests.filter(row => row.status === 'pending').length;
+      document.getElementById('confirmed-count').textContent = adminRequests.filter(row => row.status === 'confirmed').length;
+      document.getElementById('total-count').textContent = adminRequests.length;
+      renderRequestCards();
+    } catch (error) {
+      list.innerHTML = `<div class="empty-state">${escapeHTML(error.message)}</div>`;
+    }
+  }
+
+  function renderRequestCards() {
+    const list = document.getElementById('request-list');
+    const filter = document.getElementById('booking-filter').value;
+    const requests = filter === 'all' ? adminRequests : adminRequests.filter(row => row.status === filter);
+    if (!requests.length) {
+      list.innerHTML = `<div class="empty-state">No ${filter === 'all' ? '' : `${filter} `}bookings found.</div>`;
+      return;
+    }
+    list.innerHTML = requests.map(row => {
         const date = new Date(`${row.date}T12:00:00+08:00`);
         const readableDate = date.toLocaleDateString(undefined, {
           weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila'
@@ -207,7 +222,7 @@
         </article>`;
       }).join('');
 
-      list.querySelectorAll('[data-status]').forEach(button => button.addEventListener('click', async () => {
+    list.querySelectorAll('[data-status]').forEach(button => button.addEventListener('click', async () => {
         button.disabled = true;
         try {
           const result = await api('/api/bookings', {
@@ -225,9 +240,6 @@
           button.disabled = false;
         }
       }));
-    } catch (error) {
-      list.innerHTML = `<div class="empty-state">${escapeHTML(error.message)}</div>`;
-    }
   }
 
   async function renderAvailability() {
