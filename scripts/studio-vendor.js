@@ -6,3 +6,4 @@ export {
 export { default as EmblaCarousel } from 'embla-carousel';
 export { default as AutoScroll } from 'embla-carousel-auto-scroll';
 export { animate } from 'motion/mini';
+export { springValue } from 'motion';

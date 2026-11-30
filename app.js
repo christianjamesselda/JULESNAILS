@@ -1,6 +1,6 @@
 import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
-import { setupDatePicker } from './lib/date-picker.js?v=studio-3';
-import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=2';
+import { setupDatePicker } from './lib/date-picker.js?v=studio-4';
+import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=3';
 
 (() => {
   const form = document.getElementById('booking-form');
@@ -578,7 +578,7 @@ import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=2';
   }
 
   loadSettings();
-  import('./lib/portfolio.js?v=hero-parallax').then(({ setupPortfolio }) => {
+  import('./lib/portfolio.js?v=hero-tilt').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
   }).catch(() => {
