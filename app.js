@@ -250,6 +250,23 @@ import { setupDatePicker } from './lib/date-picker.js?v=1';
 
   const previousBookingPage = document.getElementById('booking-page-previous');
   const nextBookingPage = document.getElementById('booking-page-next');
+  const deleteBookingDialog = document.getElementById('booking-delete-dialog');
+  let bookingToDelete;
+  deleteBookingDialog.querySelector('form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const id = bookingToDelete;
+    bookingToDelete = undefined;
+    deleteBookingDialog.close();
+    if (!id || event.submitter?.value !== 'delete') return;
+    try {
+      await api('/api/bookings', { method: 'DELETE', headers: auth(), body: JSON.stringify({ id }) });
+      await renderRequests();
+      await refreshBookingAvailability();
+      document.getElementById('booking-filter').focus();
+    } catch (error) {
+      alert(error.message);
+    }
+  });
   document.getElementById('booking-filter').addEventListener('change', () => {
     bookingPage = 0;
     renderRequestCards();
@@ -316,9 +333,16 @@ import { setupDatePicker } from './lib/date-picker.js?v=1';
           <div class="request-head"><strong>${escapeHTML(row.name)}</strong><span class="status-pill ${escapeHTML(row.status)}">${statusText}</span></div>
           <p>${escapeHTML(readableDate)} · ${formatTime(row.time)}–${formatTime(row.time, appointmentMinutes)}<br /><a href="mailto:${encodeURIComponent(row.email)}">${escapeHTML(row.email)}</a>${row.photoName ? `<br />Reference: ${escapeHTML(row.photoName)}` : ''}${row.notes ? `<br />“${escapeHTML(row.notes)}”` : ''}</p>
           ${row.photoData ? `<img class="reference-thumb" src="${row.photoData}" alt="Reference photo from ${escapeHTML(row.name)}" />` : ''}
-          <div class="request-actions">${actions}</div>
+          <div class="request-actions">${actions}<button class="button danger" data-delete-booking="${escapeHTML(row.id)}" type="button">Delete booking</button></div>
         </article>`;
       }).join('');
+
+    list.querySelectorAll('[data-delete-booking]').forEach(button => button.addEventListener('click', () => {
+      const booking = requests.find(row => row.id === button.dataset.deleteBooking);
+      bookingToDelete = booking.id;
+      document.getElementById('booking-delete-client').textContent = booking.name;
+      deleteBookingDialog.showModal();
+    }));
 
     list.querySelectorAll('[data-status]').forEach(button => button.addEventListener('click', async () => {
         button.disabled = true;

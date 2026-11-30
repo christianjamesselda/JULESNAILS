@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=owner-list" />
+  <link rel="stylesheet" href="styles.css?v=booking-delete" />
 </head>
 <body>
   <header class="topbar">
@@ -224,6 +224,17 @@
       </div>
     </div>
   </dialog>
-  <script type="module" src="app.js?v=owner-list"></script>
+  <dialog class="booking-delete-dialog" id="booking-delete-dialog" aria-labelledby="booking-delete-title" aria-describedby="booking-delete-note">
+    <form method="dialog">
+      <h2 id="booking-delete-title">Delete booking?</h2>
+      <p id="booking-delete-client"></p>
+      <p id="booking-delete-note">This permanently removes the booking and releases any time it reserved.</p>
+      <div class="owner-sign-in-actions">
+        <button class="button secondary" value="keep" autofocus>Keep booking</button>
+        <button class="button danger" value="delete">Delete booking</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="app.js?v=booking-delete"></script>
 </body>
 </html>

@@ -95,6 +95,16 @@ export async function onRequest({ request, env }) {
       const delivery = await sendEmail(env, b.email, 'Your Jules Nail Studio appointment is confirmed', confirmation.text, confirmation.html);
       return json({ status, ...delivery });
     }
-    return methodNotAllowed('GET, POST, PATCH');
+    if (request.method === 'DELETE') {
+      if (!requireAdmin(request, env)) return json({ error: 'Owner sign-in is required.' }, 401);
+      const body = await request.json().catch(() => null);
+      const id = body?.id;
+      if (typeof id !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) {
+        return json({ error: 'Invalid booking ID.' }, 400);
+      }
+      const rows = await sql`DELETE FROM appointments WHERE id = ${id}::uuid RETURNING id`;
+      return rows.length ? json({ deleted: true }) : json({ error: 'Booking not found.' }, 404);
+    }
+    return methodNotAllowed('GET, POST, PATCH, DELETE');
   } catch { return json({ error: 'The booking service could not complete that request. Please try again.' }, 500); }
 }
