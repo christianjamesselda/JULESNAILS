@@ -37,13 +37,13 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .owner-link:hover { background: var(--accent-pale); }
 .owner-link .studio-icon, .footer-contact .studio-icon { width: 18px; height: 18px; }
 
-.studio-hero { width: min(1176px, calc(100% - 64px)); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); align-items: center; gap: clamp(26px, 5vw, 78px); padding: clamp(28px, 4.5vw, 58px); background: #f6e3ec; border: 1px solid #efdae4; }
+.studio-hero { width: min(1176px, calc(100% - 64px)); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); align-items: center; gap: clamp(26px, 5vw, 78px); padding: clamp(28px, 4.5vw, 58px); background: #f6e3ec; border: 1px solid #efdae4; border-radius: 14px; }
 .studio-hero:has(.studio-feature[hidden]) { grid-template-columns: minmax(0, 1fr); }
 .studio-hero h1 { margin: 0; font: 500 clamp(2.75rem, 5.2vw, 5.3rem)/1.03 var(--serif); letter-spacing: -.055em; }
 .studio-hero h1 em { color: var(--accent); font-weight: 400; }
 .studio-hero-copy > p { max-width: 29ch; margin: 22px 0 26px; color: var(--muted); font-size: clamp(14px, 1.4vw, 17px); line-height: 1.65; }
 .button.studio-book { border-radius: 999px; }
-.studio-feature { position: relative; width: 100%; min-width: 0; margin: 0; aspect-ratio: 1.2; overflow: hidden; border: 1px solid var(--line); border-radius: 5px; background: #fff7fa; container-type: inline-size; }
+.studio-feature { position: relative; width: 100%; min-width: 0; margin: 0; aspect-ratio: 1.2; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #fff7fa; container-type: inline-size; }
 .studio-feature.has-copy { min-height: 285px; }
 .highlight-viewport { position: absolute; inset: 0; overflow: hidden; overflow: clip; }
 .highlight-reel { display: flex; width: 100%; height: 100%; touch-action: pan-y pinch-zoom; }
