@@ -191,25 +191,76 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
   });
 
   const dialog = document.getElementById('admin-dialog');
-  document.getElementById('admin-open').addEventListener('click', async () => {
+  const ownerButton = document.getElementById('admin-open');
+  const signInDialog = document.getElementById('owner-sign-in');
+  const signInForm = document.getElementById('owner-sign-in-form');
+  const passwordInput = document.getElementById('owner-password');
+  const signInError = document.getElementById('owner-sign-in-error');
+  let signInRequest;
+
+  async function openOwnerDashboard() {
+    await renderAdmin();
+    dialog.showModal();
+  }
+
+  ownerButton.addEventListener('click', async () => {
     if (!adminKey) {
-      const password = window.prompt('Owner dashboard password');
-      if (!password) return;
-      adminKey = password;
+      signInDialog.showModal();
+      return;
     }
+    ownerButton.disabled = true;
     try {
       await api('/api/bookings', { headers: auth() });
-      sessionStorage.setItem('jules-admin-key', adminKey);
-      await renderAdmin();
-      dialog.showModal();
-    } catch (error) {
+      await openOwnerDashboard();
+    } catch {
       adminKey = '';
       sessionStorage.removeItem('jules-admin-key');
-      alert(error.message);
+      signInDialog.showModal();
+    } finally {
+      ownerButton.disabled = false;
     }
   });
+
+  signInForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const submit = event.submitter || signInForm.querySelector('[type="submit"]');
+    const password = passwordInput.value;
+    passwordInput.blur();
+    signInError.textContent = '';
+    submit.disabled = true;
+    const controller = new AbortController();
+    signInRequest = controller;
+    try {
+      await api('/api/bookings', { headers: { 'x-admin-key': password }, signal: controller.signal });
+      if (controller.signal.aborted || !signInDialog.open) return;
+      adminKey = password;
+      sessionStorage.setItem('jules-admin-key', adminKey);
+      signInDialog.close();
+      await openOwnerDashboard();
+    } catch (error) {
+      if (signInDialog.open && !controller.signal.aborted) {
+        signInError.textContent = error.message;
+      }
+    } finally {
+      submit.disabled = false;
+      if (signInRequest === controller) signInRequest = undefined;
+    }
+  });
+
+  document.getElementById('owner-sign-in-cancel').addEventListener('click', () => signInDialog.close());
+  signInDialog.addEventListener('close', () => {
+    signInRequest?.abort();
+    signInForm.reset();
+    signInError.textContent = '';
+  });
   document.getElementById('admin-close').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+    const editable = 'input:not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]';
+    if (dialog.contains(document.activeElement) && document.activeElement.matches(editable) && !event.target.closest(editable)) {
+      document.activeElement.blur();
+    }
+  });
 
   document.querySelectorAll('.admin-tab').forEach(tab => tab.addEventListener('click', () => {
     document.querySelectorAll('.admin-tab').forEach(item => item.classList.toggle('active', item === tab));

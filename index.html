@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=pink-studio" />
+  <link rel="stylesheet" href="styles.css?v=owner-keyboard" />
 </head>
 <body>
   <header class="topbar">
@@ -101,9 +101,22 @@
 
   <footer><a class="footer-brand" href="#booking">Jules Nail Studio</a><a href="mailto:diegajuliamay@gmail.com">Questions? Email Julia</a></footer>
 
+  <dialog class="owner-sign-in" id="owner-sign-in" aria-labelledby="owner-sign-in-title">
+    <form id="owner-sign-in-form">
+      <h2 id="owner-sign-in-title">Owner sign-in</h2>
+      <label class="field" for="owner-password">Studio password</label>
+      <input id="owner-password" type="password" autocomplete="current-password" enterkeyhint="done" autocapitalize="none" required autofocus />
+      <p id="owner-sign-in-error" class="owner-sign-in-error" role="alert"></p>
+      <div class="owner-sign-in-actions">
+        <button class="button secondary" id="owner-sign-in-cancel" type="button">Cancel</button>
+        <button class="button primary" type="submit">Sign in</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="admin-dialog" aria-label="Owner studio dashboard">
     <div class="admin-shell">
-      <button class="dialog-close" id="admin-close" aria-label="Close owner dashboard" type="button">×</button>
+      <button class="dialog-close" id="admin-close" aria-label="Close owner dashboard" type="button" autofocus>×</button>
       <aside class="admin-sidebar">
         <a class="brand admin-brand" href="#booking"><span class="brand-mark" aria-hidden="true">J</span><span class="brand-name">Jules Nail Studio<small>OWNER SPACE</small></span></a>
         <div class="admin-welcome"><span class="eyebrow">WELCOME BACK</span><h2>Your studio,<br /><em>at a glance.</em></h2></div>
@@ -166,6 +179,6 @@
       </div>
     </div>
   </dialog>
-  <script type="module" src="app.js?v=pink-studio"></script>
+  <script type="module" src="app.js?v=owner-keyboard"></script>
 </body>
 </html>

@@ -104,6 +104,11 @@ footer { width: min(1024px, calc(100% - 56px)); min-height: 57px; margin: auto; 
 .footer-brand { color: #645951; font: 500 13px var(--serif); }
 
 dialog { width: min(1040px, calc(100vw - 36px)); max-width: none; max-height: min(88dvh, 850px); padding: 0; overflow-y: auto; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); color: var(--ink); box-shadow: 0 24px 90px rgb(0 0 0 / 20%); }
+.owner-sign-in { width: min(400px, calc(100% - 32px)); padding: 22px; }
+.owner-sign-in h2 { margin: 0 0 16px; font-size: 22px; }
+.owner-sign-in input { width: 100%; min-height: 46px; margin-top: 6px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; }
+.owner-sign-in-error { margin: 8px 0; color: #98244c; font-size: 13px; }
+.owner-sign-in-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 dialog:modal { overscroll-behavior: contain; }
 dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(36 31 28 / 48%); backdrop-filter: blur(3px); }
 .admin-shell { min-height: min(650px, 88dvh); display: grid; grid-template-columns: 235px minmax(0, 1fr); }
@@ -193,7 +198,7 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
   .submit-note { font-size: 9px; }
   footer { width: calc(100% - 28px); min-height: 44px; font-size: 9px; }
   .footer-brand { font-size: 12px; }
-  dialog { width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+  #admin-dialog { width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
   .admin-shell { min-height: 100%; display: block; padding-bottom: env(safe-area-inset-bottom, 0px); }
   .admin-sidebar { padding: 14px 16px 10px; border-right: 0; border-bottom: 1px solid var(--line); }
   .admin-brand .brand-mark { width: 30px; height: 30px; }
