@@ -82,13 +82,11 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .field textarea { display: block; padding: 11px 13px; min-height: 82px; line-height: 1.5; resize: vertical; }
 .slot-note { min-height: 19px; margin: 8px 0 3px; color: var(--muted); font-size: 11px; }
 .field-title { display: block; }
-.time-slots { min-height: 48px; margin-top: 7px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.time-slots { min-height: 48px; margin-top: 7px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr)); gap: 7px; }
 .slot-placeholder { grid-column: 1 / -1; min-height: 48px; padding: 13px; border: 1px dashed #e3d8d7; border-radius: 7px; color: var(--faint); font-size: 12px; font-weight: 400; }
-.time-option { min-height: 46px; padding: 5px 8px; display: flex; align-items: center; justify-content: center; gap: 4px; border: 1px solid #e6d9da; border-radius: 7px; background: #fff; color: #55444a; font-size: 12px; cursor: pointer; }
-.time-option small { color: var(--faint); font-size: 9px; }
+.time-option { min-height: 46px; padding: 5px 4px; display: flex; align-items: center; justify-content: center; border: 1px solid #e6d9da; border-radius: 7px; background: #fff; color: #55444a; font-size: 12px; white-space: nowrap; cursor: pointer; }
 .time-option:hover { border-color: #c99aa7; background: #fff9fa; }
 .time-option[aria-pressed="true"] { border-color: var(--accent-dark); background: var(--accent-dark); color: #fff; box-shadow: 0 4px 11px rgb(117 70 87 / 15%); }
-.time-option[aria-pressed="true"] small { color: #f5e3e8; }
 .extras { margin-top: 10px; border-top: 1px solid #f0ede8; border-bottom: 1px solid #f0ede8; }
 .extras summary { min-height: 47px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #514b46; font-size: 12px; font-weight: 600; cursor: pointer; list-style: none; }
 .extras summary::-webkit-details-marker { display: none; }
@@ -227,9 +225,7 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
   .field { font-size: 11px; }
   .field input, .field select { min-height: 46px; margin-top: 5px; padding: 0 9px; font-size: 16px; }
   .slot-note { min-height: 17px; margin-top: 6px; font-size: 10px; }
-  .time-slots { min-width: 0; min-height: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .time-option { min-width: 0; min-height: 46px; flex-direction: column; gap: 0; padding: 4px 2px; font-size: 12px; }
-  .time-option small { font-size: 8px; }
+  .time-slots { min-height: 0; gap: 6px; }
   .slot-placeholder { min-height: 43px; padding: 11px; font-size: 11px; }
   .extras { margin-top: 5px; }
   .extras summary { min-height: 43px; font-size: 11px; }

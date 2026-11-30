@@ -64,7 +64,7 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
         button.className = 'time-option';
         button.type = 'button';
         button.setAttribute('aria-pressed', 'false');
-        button.innerHTML = `${escapeHTML(formatTime(time))} <small>${appointmentMinutes / 60} hours</small>`;
+        button.textContent = formatTime(time);
         button.addEventListener('click', () => {
           selectedTime = time;
           timeSlots.querySelectorAll('.time-option').forEach(option => {
