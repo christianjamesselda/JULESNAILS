@@ -38,11 +38,11 @@ Add the purchased domain to Cloudflare, update its nameservers in Hostinger to t
 
 ## Enable partial-day availability blocks
 
-For an existing site, run this statement in the Neon SQL Editor for the database used by Cloudflare Pages Production. New databases get the column from `schema.sql`.
+The first time Julia saves a partial-day block, the booking API adds the database column if it is missing. If the database role cannot alter the table, run this statement in the Neon SQL Editor for the database used by Cloudflare Pages Production. New databases get the column from `schema.sql`.
 
 ```sql
 ALTER TABLE jules_settings
   ADD COLUMN IF NOT EXISTS time_blocks jsonb NOT NULL DEFAULT '[]'::jsonb;
 ```
 
-Refresh Julia’s **Availability** page to enable the start and end time fields. A time block hides every four-hour appointment that would overlap it. Leave both times blank to block the full day.
+In Julia’s **Availability** page, choose a date and a start and end time, then select **Block availability**. A time block hides every four-hour appointment that would overlap it. Leave both times blank to block the full day.

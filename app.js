@@ -269,7 +269,7 @@ import { appointmentMinutes, formatTime } from './lib/time.js';
       for (const id of ['block-start', 'block-end']) {
         const select = document.getElementById(id);
         select.options.length = 1;
-        select.disabled = !settings.timeBlocksEnabled;
+        select.disabled = false;
         for (let hour = 0; hour < 24; hour++) {
           for (const minute of ['00', '30']) {
             const value = `${String(hour).padStart(2, '0')}:${minute}`;
@@ -277,9 +277,6 @@ import { appointmentMinutes, formatTime } from './lib/time.js';
           }
         }
       }
-      document.getElementById('block-time-help').textContent = settings.timeBlocksEnabled
-        ? 'Choose a start and end time, or leave both blank to block the full day.'
-        : 'Full-day blocking is available. Time ranges need the database update.';
       renderBlockedDates();
     } catch (error) {
       document.querySelector('[data-page="availability"] .muted').textContent = error.message;

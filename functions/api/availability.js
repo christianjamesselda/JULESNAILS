@@ -18,6 +18,12 @@ export async function onRequest({ request, env }) {
       }
       const range = JSON.stringify({ date, start, end });
       if (action === 'add') {
+        const [settings] = await sql`SELECT to_jsonb(jules_settings) ? 'time_blocks' AS has_time_blocks
+          FROM jules_settings WHERE id = 1`;
+        if (!settings?.has_time_blocks) {
+          await sql`ALTER TABLE jules_settings
+            ADD COLUMN IF NOT EXISTS time_blocks jsonb NOT NULL DEFAULT '[]'::jsonb`;
+        }
         const block = JSON.stringify([{ date, start, end, note: String(note || '').slice(0, 60) }]);
         await sql`UPDATE jules_settings SET time_blocks = time_blocks || ${block}::jsonb
           WHERE id = 1 AND NOT time_blocks @> jsonb_build_array(${range}::jsonb)`;
@@ -36,8 +42,8 @@ export async function onRequest({ request, env }) {
     for (const item of blocked) if (/^\d{4}-\d{2}-\d{2}$/.test(item.date || '')) await sql`INSERT INTO blocked_dates(date,note) VALUES (${item.date}::date,${String(item.note || '').slice(0,60)}) ON CONFLICT (date) DO UPDATE SET note=EXCLUDED.note`;
     return json(await getSettings(sql));
   } catch (error) {
-    if (error?.code === '42703' && request.method === 'PATCH') {
-      return json({ error: 'Time blocks need the database update before they can be saved.' }, 503);
+    if (['42501', '42703'].includes(error?.code) && request.method === 'PATCH') {
+      return json({ error: 'The booking database could not enable time blocks. Apply the time_blocks update in the Neon SQL Editor, then try again.' }, 503);
     }
     return json({ error: 'Could not save availability. Please try again.' }, 500);
   }
