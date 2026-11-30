@@ -43,7 +43,7 @@ export async function onRequest({ request, env }) {
       if (!env.ADMIN_PASSWORD?.trim()) {
         return json({ error: 'Owner sign-in is missing ADMIN_PASSWORD in Cloudflare Pages Production. Add the secret and redeploy.' }, 503);
       }
-      if (!requireAdmin(request, env)) return json({ error: 'That password does not match the active Cloudflare Production ADMIN_PASSWORD.' }, 401);
+      if (!requireAdmin(request, env)) return json({ error: 'Wrong password. Please try again.' }, 401);
     }
     if (request.method === 'GET') {
       const month = url.searchParams.get('month');
