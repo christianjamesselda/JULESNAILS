@@ -10,6 +10,8 @@ import { setupDatePicker } from './lib/date-picker.js?v=1';
   let selectedTime = '';
   let adminKey = sessionStorage.getItem('jules-admin-key') || '';
   let adminRequests = [];
+  let bookingPage = 0;
+  const bookingsPerPage = 5;
 
   const api = async (path, options = {}) => {
     const response = await fetch(path, {
@@ -246,8 +248,22 @@ import { setupDatePicker } from './lib/date-picker.js?v=1';
     if (tab.dataset.tab === 'portfolio') portfolio?.loadOwner();
   }));
 
-  document.getElementById('booking-filter').addEventListener('change', () => renderRequestCards());
+  const previousBookingPage = document.getElementById('booking-page-previous');
+  const nextBookingPage = document.getElementById('booking-page-next');
+  document.getElementById('booking-filter').addEventListener('change', () => {
+    bookingPage = 0;
+    renderRequestCards();
+  });
   document.getElementById('refresh-bookings').addEventListener('click', () => renderRequests());
+  previousBookingPage.addEventListener('click', () => showBookingPage(-1));
+  nextBookingPage.addEventListener('click', () => showBookingPage(1));
+
+  function showBookingPage(direction) {
+    bookingPage += direction;
+    renderRequestCards();
+    const activated = direction < 0 ? previousBookingPage : nextBookingPage;
+    if (activated.disabled) (direction < 0 ? nextBookingPage : previousBookingPage).focus();
+  }
 
   async function renderAdmin() {
     const tasks = [renderRequests(), renderAvailability()];
@@ -261,22 +277,31 @@ import { setupDatePicker } from './lib/date-picker.js?v=1';
       adminRequests = await api('/api/bookings', { headers: auth() });
       document.getElementById('pending-count').textContent = adminRequests.filter(row => row.status === 'pending').length;
       document.getElementById('confirmed-count').textContent = adminRequests.filter(row => row.status === 'confirmed').length;
-      document.getElementById('total-count').textContent = adminRequests.length;
+      document.getElementById('cancelled-count').textContent = adminRequests.filter(row => row.status === 'cancelled').length;
       renderRequestCards();
     } catch (error) {
+      document.getElementById('booking-pages').hidden = true;
       list.innerHTML = `<div class="empty-state">${escapeHTML(error.message)}</div>`;
     }
   }
 
   function renderRequestCards() {
     const list = document.getElementById('request-list');
-    const filter = document.getElementById('booking-filter').value;
-    const requests = filter === 'all' ? adminRequests : adminRequests.filter(row => row.status === filter);
+    const filter = document.getElementById('booking-filter');
+    const requests = adminRequests.filter(row => row.status === filter.value);
+    const pageCount = Math.ceil(requests.length / bookingsPerPage);
+    bookingPage = Math.max(0, Math.min(bookingPage, pageCount - 1));
+    document.getElementById('booking-pages').hidden = pageCount < 2;
+    previousBookingPage.disabled = bookingPage === 0;
+    nextBookingPage.disabled = bookingPage >= pageCount - 1;
+    document.getElementById('booking-page-status').textContent = pageCount > 1 ? `Page ${bookingPage + 1} of ${pageCount}` : '';
     if (!requests.length) {
-      list.innerHTML = `<div class="empty-state">No ${filter === 'all' ? '' : `${filter} `}bookings found.</div>`;
+      const empty = filter.value === 'pending' ? 'No bookings need review.' : `No ${filter.value} bookings yet.`;
+      list.innerHTML = `<div class="empty-state">${empty}</div>`;
       return;
     }
-    list.innerHTML = requests.map(row => {
+    const start = bookingPage * bookingsPerPage;
+    list.innerHTML = requests.slice(start, start + bookingsPerPage).map(row => {
         const date = new Date(`${row.date}T12:00:00+08:00`);
         const readableDate = date.toLocaleDateString(undefined, {
           weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila'
@@ -476,7 +501,7 @@ import { setupDatePicker } from './lib/date-picker.js?v=1';
   }
 
   loadSettings();
-  import('./lib/portfolio.js?v=4').then(({ setupPortfolio }) => {
+  import('./lib/portfolio.js?v=5').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
   }).catch(() => {
