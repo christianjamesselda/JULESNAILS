@@ -27,7 +27,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .button:hover .studio-icon, .owner-link:hover .studio-icon, .date-arrow:hover:not(:disabled) .studio-icon { transform: translateY(-1px); }
 .button:active .studio-icon, .owner-link:active .studio-icon, .date-arrow:active .studio-icon { transform: scale(.92); }
 .topbar { width: min(1240px, 100%); min-height: 80px; padding: 12px 32px; margin: auto; display: flex; align-items: center; gap: 26px; }
-.studio-logo { position: relative; display: block; flex: none; width: clamp(96px, 15vw, 120px); aspect-ratio: 15 / 7; overflow: hidden; }
+.studio-logo { position: relative; display: block; flex: none; width: clamp(76px, 12vw, 94px); min-height: 44px; overflow: hidden; }
 /* Crop the supplied PNG's transparent margins within the header. */
 .studio-logo img { position: absolute; top: 54%; left: 52%; width: 240%; height: auto; transform: translate(-50%, -50%); }
 .brand { display: inline-flex; align-items: center; gap: 10px; }
