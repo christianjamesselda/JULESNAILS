@@ -149,7 +149,20 @@
           <span class="eyebrow">SET YOUR HOURS</span><h2>Availability</h2>
           <p class="muted">Choose your open days and set dates you are unavailable.</p>
           <div class="availability-card"><h3>Open days</h3><div class="weekday-grid" id="weekday-grid"></div><label class="admin-label">Opening time<select id="opening-time"></select></label><button class="button primary" id="save-availability" type="button">Save availability</button></div>
-          <div class="availability-card"><h3>Block a date</h3><p class="muted small">Customers won’t see availability on a blocked date.</p><div class="block-date-row"><input id="block-date" type="date" aria-label="Date to block" /><input id="block-reason" placeholder="Optional note" maxlength="60" aria-label="Note for blocked date" /><button class="button secondary" id="block-date-btn" type="button">Block date</button></div><div id="blocked-dates" class="blocked-list"></div></div>
+          <div class="availability-card">
+            <h3>Block availability</h3>
+            <p class="muted small" id="block-time-help">Choose a start and end time, or leave both blank to block the full day.</p>
+            <div class="block-date-row">
+              <label class="admin-label" for="block-start">Start time<select id="block-start" aria-describedby="block-time-help" disabled><option value="">Full day</option></select></label>
+              <label class="admin-label" for="block-end">End time<select id="block-end" aria-describedby="block-time-help" disabled><option value="">Full day</option></select></label>
+            </div>
+            <div class="block-date-row">
+              <input id="block-date" type="date" aria-label="Date to block" required />
+              <input id="block-reason" placeholder="Optional note" maxlength="60" aria-label="Note for blocked availability" />
+              <button class="button secondary" id="block-date-btn" type="button">Block availability</button>
+            </div>
+            <div id="blocked-dates" class="blocked-list"></div>
+          </div>
           <p class="notice">Availability and appointment requests are shared across devices.</p>
         </section>
 
@@ -162,6 +175,6 @@
       </div>
     </div>
   </dialog>
-  <script src="app.js?v=booking-email-2"></script>
+  <script type="module" src="app.js?v=booking-time-1"></script>
 </body>
 </html>

@@ -1,3 +1,5 @@
+import { appointmentMinutes, formatTime } from './lib/time.js';
+
 (() => {
   const form = document.getElementById('booking-form');
   const dateInput = form.elements.date;
@@ -62,13 +64,13 @@
         button.className = 'time-option';
         button.type = 'button';
         button.setAttribute('aria-pressed', 'false');
-        button.innerHTML = `${escapeHTML(time)} <small>4 hours</small>`;
+        button.innerHTML = `${escapeHTML(formatTime(time))} <small>4 hours</small>`;
         button.addEventListener('click', () => {
           selectedTime = time;
           timeSlots.querySelectorAll('.time-option').forEach(option => {
             option.setAttribute('aria-pressed', String(option === button));
           });
-          document.getElementById('slot-note').textContent = `${time} selected. Julia will confirm your request by email.`;
+          document.getElementById('slot-note').textContent = `${formatTime(time)} selected. Julia will confirm your request by email.`;
         });
         return button;
       }));
@@ -129,7 +131,7 @@
       const date = new Date(`${dateInput.value}T12:00:00+08:00`);
       document.getElementById('success-summary').textContent = `${date.toLocaleDateString(undefined, {
         weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila'
-      })} · ${selectedTime} · ${form.elements.email.value.trim()}`;
+      })} · ${formatTime(selectedTime)} · ${form.elements.email.value.trim()}`;
       successPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (error) {
       alert(error.message);
@@ -216,7 +218,7 @@
             : '';
         return `<article class="request-card">
           <div class="request-head"><strong>${escapeHTML(row.name)}</strong><span class="status-pill ${escapeHTML(row.status)}">${statusText}</span></div>
-          <p>${escapeHTML(readableDate)} · ${escapeHTML(row.time)}–${endTime(row.time)}<br /><a href="mailto:${encodeURIComponent(row.email)}">${escapeHTML(row.email)}</a>${row.photoName ? `<br />Reference: ${escapeHTML(row.photoName)}` : ''}${row.notes ? `<br />“${escapeHTML(row.notes)}”` : ''}</p>
+          <p>${escapeHTML(readableDate)} · ${formatTime(row.time)}–${formatTime(row.time, appointmentMinutes)}<br /><a href="mailto:${encodeURIComponent(row.email)}">${escapeHTML(row.email)}</a>${row.photoName ? `<br />Reference: ${escapeHTML(row.photoName)}` : ''}${row.notes ? `<br />“${escapeHTML(row.notes)}”` : ''}</p>
           ${row.photoData ? `<img class="reference-thumb" src="${row.photoData}" alt="Reference photo from ${escapeHTML(row.name)}" />` : ''}
           <div class="request-actions">${actions}</div>
         </article>`;
@@ -261,9 +263,23 @@
       opening.replaceChildren();
       for (let hour = 8; hour <= 16; hour++) {
         const value = `${String(hour).padStart(2, '0')}:00`;
-        opening.add(new Option(`${value} opening`, value));
+        opening.add(new Option(formatTime(value), value));
       }
       opening.value = settings.openingTime;
+      for (const id of ['block-start', 'block-end']) {
+        const select = document.getElementById(id);
+        select.options.length = 1;
+        select.disabled = !settings.timeBlocksEnabled;
+        for (let hour = 0; hour < 24; hour++) {
+          for (const minute of ['00', '30']) {
+            const value = `${String(hour).padStart(2, '0')}:${minute}`;
+            select.add(new Option(formatTime(value), value));
+          }
+        }
+      }
+      document.getElementById('block-time-help').textContent = settings.timeBlocksEnabled
+        ? 'Choose a start and end time, or leave both blank to block the full day.'
+        : 'Full-day blocking is available. Time ranges need the database update.';
       renderBlockedDates();
     } catch (error) {
       document.querySelector('[data-page="availability"] .muted').textContent = error.message;
@@ -272,22 +288,34 @@
 
   function renderBlockedDates() {
     const list = document.getElementById('blocked-dates');
-    list.innerHTML = settings.blocked.length
-      ? settings.blocked.map((item, index) => `<div class="blocked-item"><span>${escapeHTML(item.date)}${item.note ? ` · ${escapeHTML(item.note)}` : ''}</span><button data-unblock="${index}" type="button">Remove</button></div>`).join('')
-      : '<p class="muted small">No dates blocked.</p>';
+    const blocks = [...settings.blocked, ...(settings.timeBlocks || [])];
+    list.innerHTML = blocks.length
+      ? blocks.map((item, index) => `<div class="blocked-item"><span>${escapeHTML(item.date)} · ${item.start ? `${formatTime(item.start)}–${formatTime(item.end)}` : 'Full day'}${item.note ? ` · ${escapeHTML(item.note)}` : ''}</span><button data-unblock="${index}" type="button">Remove</button></div>`).join('')
+      : '<p class="muted small">No availability blocked.</p>';
     list.querySelectorAll('[data-unblock]').forEach(button => button.addEventListener('click', async () => {
       const index = Number(button.dataset.unblock);
-      const [removed] = settings.blocked.splice(index, 1);
+      const item = blocks[index];
+      button.disabled = true;
       try {
-        settings = await api('/api/availability', { method: 'PUT', headers: auth(), body: JSON.stringify(settings) });
+        if (item.start) {
+          await updateTimeBlock('remove', item);
+        } else {
+          const blocked = settings.blocked.filter(block => block.date !== item.date);
+          settings = await api('/api/availability', { method: 'PUT', headers: auth(), body: JSON.stringify({ ...settings, blocked }) });
+        }
         renderBlockedDates();
         await fillSlots();
       } catch (error) {
-        settings.blocked.splice(index, 0, removed);
-        renderBlockedDates();
         alert(error.message);
+      } finally {
+        button.disabled = false;
       }
     }));
+  }
+
+  async function updateTimeBlock(action, block) {
+    const result = await api('/api/availability', { method: 'PATCH', headers: auth(), body: JSON.stringify({ ...block, action }) });
+    settings.timeBlocks = result.timeBlocks;
   }
 
   document.getElementById('save-availability').addEventListener('click', async () => {
@@ -301,7 +329,7 @@
     }
   });
 
-  document.getElementById('block-date-btn').addEventListener('click', async () => {
+  document.getElementById('block-date-btn').addEventListener('click', async event => {
     const date = document.getElementById('block-date').value;
     if (!date) {
       document.getElementById('block-date').reportValidity();
@@ -311,16 +339,34 @@
       alert('Choose a date that is not already blocked.');
       return;
     }
-    settings.blocked.push({ date, note: document.getElementById('block-reason').value.trim() });
+    const startInput = document.getElementById('block-start');
+    const endInput = document.getElementById('block-end');
+    const start = startInput.value;
+    const end = endInput.value;
+    if ((start || end) && (!start || !end || start >= end)) {
+      alert('Choose a start time and a later end time.');
+      return;
+    }
+    const item = { date, note: document.getElementById('block-reason').value.trim() };
+    const button = event.currentTarget;
+    button.disabled = true;
     try {
-      settings = await api('/api/availability', { method: 'PUT', headers: auth(), body: JSON.stringify(settings) });
+      if (start) {
+        await updateTimeBlock('add', { ...item, start, end });
+      } else {
+        const blocked = [...settings.blocked, item];
+        settings = await api('/api/availability', { method: 'PUT', headers: auth(), body: JSON.stringify({ ...settings, blocked }) });
+      }
+      startInput.value = '';
+      endInput.value = '';
       document.getElementById('block-date').value = '';
       document.getElementById('block-reason').value = '';
       renderBlockedDates();
       await fillSlots();
     } catch (error) {
-      settings.blocked = settings.blocked.filter(item => item.date !== date);
       alert(error.message);
+    } finally {
+      button.disabled = false;
     }
   });
 
@@ -359,12 +405,6 @@
       };
       reader.readAsDataURL(file);
     });
-  }
-
-  function endTime(time) {
-    const [hour, minute] = time.split(':').map(Number);
-    const total = hour * 60 + minute + 240;
-    return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
   }
 
   loadSettings();

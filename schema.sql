@@ -7,6 +7,9 @@ CREATE TABLE IF NOT EXISTS jules_settings (
 );
 INSERT INTO jules_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
 
+ALTER TABLE jules_settings
+  ADD COLUMN IF NOT EXISTS time_blocks jsonb NOT NULL DEFAULT '[]'::jsonb;
+
 CREATE TABLE IF NOT EXISTS blocked_dates (
   date date PRIMARY KEY,
   note text NOT NULL DEFAULT ''

@@ -35,3 +35,14 @@ Confirm the Cloudflare Pages **Production** settings contain the deployed `/exec
 ## Hostinger domain
 
 Add the purchased domain to Cloudflare, update its nameservers in Hostinger to the nameservers Cloudflare provides, then add the domain in the Pages project’s **Custom domains** settings. Do this after the Pages project has its first successful deploy.
+
+## Enable partial-day availability blocks
+
+For an existing site, run this statement in the Neon SQL Editor for the database used by Cloudflare Pages Production. New databases get the column from `schema.sql`.
+
+```sql
+ALTER TABLE jules_settings
+  ADD COLUMN IF NOT EXISTS time_blocks jsonb NOT NULL DEFAULT '[]'::jsonb;
+```
+
+Refresh Julia’s **Availability** page to enable the start and end time fields. A time block hides every four-hour appointment that would overlap it. Leave both times blank to block the full day.
