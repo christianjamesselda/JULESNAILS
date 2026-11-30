@@ -21,7 +21,11 @@ function doPost(e) {
       return output({ ok: false, code: 'invalid_message' });
     }
     stage = 'send_email';
-    MailApp.sendEmail({ to: to, subject: subject, body: body, name: 'Jules Nail Studio' });
+    const message = { to: to, subject: subject, body: body, name: 'Jules Nail Studio' };
+    if (typeof payload.html === 'string' && payload.html && payload.html.length <= 16000) {
+      message.htmlBody = payload.html;
+    }
+    MailApp.sendEmail(message);
     return output({ ok: true });
   } catch (err) {
     // Error messages can include addresses or request data; log only a fixed category and stage.
