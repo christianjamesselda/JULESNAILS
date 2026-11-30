@@ -1,4 +1,4 @@
-import { appointmentMinutes, formatTime } from './lib/time.js';
+import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
 
 (() => {
   const form = document.getElementById('booking-form');
@@ -64,7 +64,7 @@ import { appointmentMinutes, formatTime } from './lib/time.js';
         button.className = 'time-option';
         button.type = 'button';
         button.setAttribute('aria-pressed', 'false');
-        button.innerHTML = `${escapeHTML(formatTime(time))} <small>4 hours</small>`;
+        button.innerHTML = `${escapeHTML(formatTime(time))} <small>${appointmentMinutes / 60} hours</small>`;
         button.addEventListener('click', () => {
           selectedTime = time;
           timeSlots.querySelectorAll('.time-option').forEach(option => {
@@ -74,7 +74,7 @@ import { appointmentMinutes, formatTime } from './lib/time.js';
         });
         return button;
       }));
-      document.getElementById('slot-note').textContent = `${result.slots.length} start times available. All appointments are four hours.`;
+      document.getElementById('slot-note').textContent = `${result.slots.length} start times available. Each appointment lasts ${appointmentMinutes / 60} hours.`;
     } catch (error) {
       if (dateInput.value !== selectedDate) return;
       timeSlots.innerHTML = `<span class="slot-placeholder">${escapeHTML(error.message)}</span>`;

@@ -1,5 +1,5 @@
 import { getSql, json, methodNotAllowed, requireAdmin, getSettings, availableStarts, sendEmail } from '../../lib/shared.js';
-import { formatTime } from '../../lib/time.js';
+import { appointmentMinutes, formatTime, timeMinutes } from '../../lib/time.js';
 import { bookingEmail } from '../../lib/booking-email.js';
 
 export async function onRequest({ request, env }) {
@@ -14,8 +14,9 @@ export async function onRequest({ request, env }) {
         const starts = availableStarts(date, await getSettings(sql));
         if (!starts.length) return json({ slots: [] });
         const taken = await sql`SELECT to_char(start_time,'HH24:MI') AS time FROM appointments WHERE appointment_date=${date}::date AND status IN ('pending','confirmed')`;
-        const used = new Set(taken.map(r => r.time));
-        return json({ slots: starts.filter(t => !used.has(t)) });
+        const reserved = taken.map(row => timeMinutes(row.time));
+        return json({ slots: starts.filter(time =>
+          reserved.every(start => Math.abs(start - timeMinutes(time)) >= appointmentMinutes)) });
       }
       if (!requireAdmin(request,env)) return json({ error: 'Julia’s studio password is incorrect.' }, 401);
       const rows = await sql`SELECT id,customer_name AS name,customer_email AS email,to_char(appointment_date,'YYYY-MM-DD') AS date,to_char(start_time,'HH24:MI') AS time,notes,reference_name AS "photoName",reference_data AS "photoData",status,created_at AS created FROM appointments ORDER BY appointment_date DESC,start_time DESC,created_at DESC`;
@@ -27,8 +28,20 @@ export async function onRequest({ request, env }) {
       if (!availableStarts(date, await getSettings(sql)).includes(time)) return json({ error: 'That date or time is no longer available. Please choose another.' }, 409);
       if (new Date(`${date}T${time}:00+08:00`) <= new Date()) return json({ error: 'Please choose a future appointment.' }, 400);
       try {
-        const rows = await sql`INSERT INTO appointments(customer_name,customer_email,appointment_date,start_time,notes,reference_name,reference_data) VALUES (${name},${email},${date}::date,${time}::time,${notes},${String(b.photoName || '').slice(0,180)},${photo}) RETURNING id`;
-        const id = rows[0].id, when = `${date} at ${formatTime(time)} (Philippine time, four hours)`;
+        const [, rows] = await sql.transaction([
+          // Serialize requests for this date before the next statement checks for overlaps.
+          sql`SELECT pg_advisory_xact_lock(764221, ${date}::date - DATE '2000-01-01')`,
+          sql`INSERT INTO appointments(customer_name, customer_email, appointment_date, start_time, notes, reference_name, reference_data)
+            SELECT ${name}, ${email}, ${date}::date, ${time}::time, ${notes}, ${String(b.photoName || '').slice(0, 180)}, ${photo}
+            WHERE NOT EXISTS (
+              SELECT 1 FROM appointments
+              WHERE appointment_date = ${date}::date AND status IN ('pending', 'confirmed')
+                AND abs(extract(epoch FROM (start_time - ${time}::time))) < ${appointmentMinutes * 60}
+            )
+            RETURNING id`,
+        ], { isolationLevel: 'ReadCommitted' });
+        if (!rows.length) return json({ error: 'That time overlaps an existing booking. Please choose another start time.' }, 409);
+        const id = rows[0].id, when = `${date} at ${formatTime(time)} (Philippine time, ${appointmentMinutes / 60} hours)`;
         const receipt = bookingEmail({ name, date, time }, false);
         const msg = `New nail appointment request\n\n${name} (${email})\n${when}\n\nNotes: ${notes || 'None'}\nReference photo: ${b.photoName || 'None'}\n\nOpen the Jules Nail Studio owner dashboard to confirm or decline.`;
         const [receiptResult, notificationResult] = await Promise.all([

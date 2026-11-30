@@ -45,4 +45,4 @@ ALTER TABLE jules_settings
   ADD COLUMN IF NOT EXISTS time_blocks jsonb NOT NULL DEFAULT '[]'::jsonb;
 ```
 
-In Julia’s **Availability** page, choose a date and a start and end time, then select **Block availability**. A time block hides every four-hour appointment that would overlap it. Leave both times blank to block the full day.
+In Julia’s **Availability** page, choose a date and a start and end time, then select **Block availability**. A time block hides every three-hour appointment that would overlap it. Leave both times blank to block the full day.
