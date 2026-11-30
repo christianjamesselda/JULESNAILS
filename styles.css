@@ -43,9 +43,10 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .studio-hero h1 em { color: var(--accent); font-weight: 400; }
 .studio-hero-copy > p { max-width: 29ch; margin: 22px 0 26px; color: var(--muted); font-size: clamp(14px, 1.4vw, 17px); line-height: 1.65; }
 .button.studio-book { border-radius: 999px; }
-.studio-feature { display: grid; grid-template-rows: minmax(0, 1fr); width: 100%; min-width: 0; margin: 0; aspect-ratio: 1.2; overflow: hidden; border: 1px solid var(--line); border-radius: 5px; background: #fff7fa; }
-.highlight-viewport { min-width: 0; min-height: 0; overflow: hidden; }
-.highlight-reel { display: flex; height: 100%; touch-action: pan-y pinch-zoom; }
+.studio-feature { position: relative; width: 100%; min-width: 0; margin: 0; aspect-ratio: 1.2; overflow: hidden; border: 1px solid var(--line); border-radius: 5px; background: #fff7fa; container-type: inline-size; }
+.studio-feature.has-copy { min-height: 285px; }
+.highlight-viewport { position: absolute; inset: 0; overflow: hidden; overflow: clip; }
+.highlight-reel { display: flex; width: 100%; height: 100%; touch-action: pan-y pinch-zoom; }
 .highlight-slide { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); flex: 0 0 100%; min-width: 0; height: 100%; overflow: hidden; }
 .highlight-slide.is-split { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
 .highlight-art { position: relative; display: block; width: 100%; min-width: 0; min-height: 0; overflow: hidden; padding: 0; border: 0; background: var(--accent-pale); cursor: zoom-in; }
@@ -53,16 +54,22 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .highlight-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .highlight-expand { position: absolute; z-index: 2; right: 10px; bottom: 10px; display: grid; place-items: center; width: 39px; height: 39px; border: 1px solid #ffffffaa; border-radius: 50%; background: #fff9fbee; color: var(--ink); transition: transform .2s ease; }
 .highlight-art:hover .highlight-expand { transform: translate(2px, -2px); }
-.highlight-copy { display: flex; min-width: 0; min-height: 0; flex-direction: column; align-items: flex-start; justify-content: safe center; gap: 9px; padding: clamp(14px, 2.3vw, 28px); overflow: auto; background: radial-gradient(ellipse at 100% 0, #f5dde8, #fff8fb 72%); overflow-wrap: anywhere; }
-.highlight-kicker { color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
-.highlight-copy h2 { margin: 0; color: var(--ink); font: 600 clamp(1.45rem, 3vw, 2.8rem)/1.08 var(--serif); letter-spacing: -.04em; }
-.highlight-copy h2.highlight-price { color: var(--accent); font-size: clamp(2.35rem, 4.1vw, 3.6rem); }
-.highlight-copy p, .highlight-copy time { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.highlight-copy { display: grid; grid-template-rows: auto minmax(min-content, 1fr) auto; gap: 12px; min-width: 0; min-height: 0; padding: clamp(14px, 2.3vw, 28px); overflow: auto; background: radial-gradient(ellipse at 100% 0, #f2d5e4, #fff8fb 76%); overflow-wrap: anywhere; }
+.highlight-kicker { display: inline-flex; align-items: center; gap: 7px; justify-self: start; color: var(--accent); font-size: .67rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.highlight-kicker::before { content: ""; width: 12px; border-top: 1px solid currentColor; }
+.highlight-info { display: grid; align-self: center; gap: 5px; }
+.highlight-title { margin: 0; color: var(--accent); font: 600 clamp(1.9rem, 3.4vw, 3.15rem)/1.1 var(--serif); letter-spacing: -.04em; text-wrap: balance; }
+.highlight-copy p, .highlight-copy time { margin: 0; max-width: 34ch; color: var(--muted); font-size: .8rem; line-height: 1.45; }
 .highlight-copy time { font-weight: 700; }
-.highlight-copy .highlight-book { min-height: 42px; max-width: 100%; padding: 6px 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 12px; line-height: 1.2; }
+.highlight-copy .highlight-book { justify-self: start; min-height: 42px; max-width: 100%; padding: 6px 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .75rem; line-height: 1.2; }
 .highlight-copy .highlight-book:hover { background: var(--ink); }
 .highlight-book .studio-icon { width: 18px; height: 18px; }
+.highlight-book:hover .studio-icon { transform: translateX(3px); }
 .highlight-viewport:focus-visible { outline-offset: -4px; }
+@container (max-width: 400px) {
+  .highlight-slide.is-split { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(95px, 1fr) minmax(0, 1.15fr); }
+  .highlight-copy { gap: 6px; padding: 12px 14px; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .studio-feature.has-parallax .highlight-art { perspective: 2000px; }
   .studio-feature.has-parallax img {
@@ -363,9 +370,7 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
   .studio-hero h1 { font-size: clamp(2.2rem, 9.2vw, 4.25rem); }
   .studio-hero-copy > p { margin: 14px 0 19px; }
   .studio-feature { aspect-ratio: 1.42; }
-  .studio-feature.has-copy { min-height: 310px; aspect-ratio: 1; }
-  .highlight-slide.is-split { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(100px, 1fr) minmax(0, 1.15fr); }
-  .highlight-copy { gap: 5px; }
+  .studio-feature.has-copy { min-height: 310px; aspect-ratio: 1.2; }
   .booking-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .booking-intro p { margin: 9px 0 11px; }
   .booking-panel { padding: clamp(16px, 4vw, 25px); }
