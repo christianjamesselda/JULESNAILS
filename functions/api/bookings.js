@@ -37,6 +37,14 @@ export async function onRequest({ request, env }) {
   if (!sql) return json({ error: 'Booking service setup is incomplete. Please contact Julia directly.' }, 503);
   try {
     const url = new URL(request.url);
+    const ownerRequest = ['PATCH', 'DELETE'].includes(request.method) ||
+      (request.method === 'GET' && !url.searchParams.has('date') && !url.searchParams.has('month'));
+    if (ownerRequest) {
+      if (!env.ADMIN_PASSWORD?.trim()) {
+        return json({ error: 'Owner sign-in is missing ADMIN_PASSWORD in Cloudflare Pages Production. Add the secret and redeploy.' }, 503);
+      }
+      if (!requireAdmin(request, env)) return json({ error: 'That password does not match the active Cloudflare Production ADMIN_PASSWORD.' }, 401);
+    }
     if (request.method === 'GET') {
       const month = url.searchParams.get('month');
       if (month !== null) {
@@ -50,7 +58,6 @@ export async function onRequest({ request, env }) {
         const taken = await sql`SELECT to_char(start_time,'HH24:MI') AS time FROM appointments WHERE appointment_date=${date}::date AND status IN ('pending','confirmed')`;
         return json({ slots: openStarts(date, settings, taken.map(row => timeMinutes(row.time))) });
       }
-      if (!requireAdmin(request,env)) return json({ error: 'Julia’s studio password is incorrect.' }, 401);
       const rows = await sql`SELECT id,customer_name AS name,customer_email AS email,to_char(appointment_date,'YYYY-MM-DD') AS date,to_char(start_time,'HH24:MI') AS time,notes,reference_name AS "photoName",reference_data AS "photoData",status,created_at AS created FROM appointments ORDER BY appointment_date DESC,start_time DESC,created_at DESC`;
       return json(rows);
     }
@@ -84,7 +91,6 @@ export async function onRequest({ request, env }) {
       } catch (err) { if (err?.code === '23505') return json({ error: 'Someone just booked that time. Please choose another.' }, 409); throw err; }
     }
     if (request.method === 'PATCH') {
-      if (!requireAdmin(request,env)) return json({ error: 'Julia’s studio password is incorrect.' }, 401);
       const { id,status } = await request.json();
       if (!/^[0-9a-f-]{36}$/i.test(String(id)) || !['confirmed','cancelled'].includes(status)) return json({ error: 'Invalid booking update.' }, 400);
       const rows = await sql`UPDATE appointments SET status=${status} WHERE id=${id}::uuid AND status IN ('pending','confirmed') RETURNING customer_name AS name,customer_email AS email,to_char(appointment_date,'YYYY-MM-DD') AS date,to_char(start_time,'HH24:MI') AS time`;
@@ -96,7 +102,6 @@ export async function onRequest({ request, env }) {
       return json({ status, ...delivery });
     }
     if (request.method === 'DELETE') {
-      if (!requireAdmin(request, env)) return json({ error: 'Owner sign-in is required.' }, 401);
       const body = await request.json().catch(() => null);
       const id = body?.id;
       if (typeof id !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) {
