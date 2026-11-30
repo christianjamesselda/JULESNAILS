@@ -499,7 +499,7 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
   }
 
   loadSettings();
-  import('./lib/portfolio.js?v=1').then(({ setupPortfolio }) => {
+  import('./lib/portfolio.js?v=2').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
   }).catch(() => {
