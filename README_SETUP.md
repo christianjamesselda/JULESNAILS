@@ -52,3 +52,7 @@ In Julia’s **Availability** page, choose a date and a start and end time, then
 In Julia’s dashboard, open **Portfolio**, select one or more photos, add titles or descriptions if desired, and click **Upload photos**. Uploads are stored in Neon as web-sized JPEGs. Newly uploaded photos are hidden until you choose **Publish**. Use **Move up** and **Move down** to change their order.
 
 The first upload creates the `nail_portfolio` table on existing sites. If the database role cannot create the table, run the `CREATE TABLE IF NOT EXISTS nail_portfolio` statement from `schema.sql` in the Neon SQL Editor for the production database.
+
+## Browser design libraries
+
+The site serves Lucide, Motion, and Embla Carousel from the checked-in browser bundle in `lib/vendor/studio.js`. If you change the library versions or icon exports, run `npm ci` and `npm run build:studio` before committing the bundle. Cloudflare Pages can serve it with the existing build settings.

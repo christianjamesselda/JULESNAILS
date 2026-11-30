@@ -3,38 +3,58 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#fff5f8" />
+  <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=availability-fit" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=studio-editorial" />
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#booking" aria-label="Jules Nail Studio home">
+  <header class="topbar" id="top">
+    <a class="brand" href="#top" aria-label="Jules Nail Studio home">
       <span class="brand-mark" aria-hidden="true">J</span>
       <span class="brand-name">Jules Nail Studio</span>
     </a>
-    <button class="owner-link" id="admin-open" type="button"><span class="owner-dot" aria-hidden="true"></span> Owner</button>
+    <nav class="studio-nav" aria-label="Studio">
+      <a id="portfolio-nav-link" href="#portfolio" hidden>Portfolio</a>
+      <a href="#booking">Book a visit</a>
+    </nav>
+    <button class="owner-link" id="admin-open" type="button"><span data-icon="user"></span> Owner</button>
   </header>
 
   <main>
-    <section class="portfolio" id="portfolio" aria-labelledby="portfolio-title" hidden>
-      <h2 id="portfolio-title">Nail Art Portfolio</h2>
-      <div class="portfolio-track" id="portfolio-track" aria-label="Nail designs"></div>
+    <section class="studio-hero" aria-labelledby="page-title">
+      <div class="studio-hero-copy">
+        <h1 id="page-title">Nail art,<br /><em>made personal.</em></h1>
+        <p>Bring your ideas to Julia for a nail appointment tailored to you.</p>
+        <a class="button primary studio-book" href="#booking">Book an appointment <span data-icon="arrow-up-right"></span></a>
+      </div>
+      <figure class="studio-feature" id="studio-feature" hidden>
+        <img id="studio-feature-image" alt="" fetchpriority="high" decoding="async" />
+      </figure>
     </section>
 
-    <section class="booking-layout" id="booking" aria-labelledby="page-title">
-      <div class="intro">
-        <h1 id="page-title">Your next set</h1>
-        <p>Book a three-hour nail appointment with Julia.</p>
+    <section class="portfolio" id="portfolio" aria-labelledby="portfolio-title" hidden>
+      <div class="portfolio-heading">
+        <h2 id="portfolio-title">Nail Art Portfolio</h2>
+        <a href="#booking">Request a set <span data-icon="arrow-up-right"></span></a>
       </div>
+      <div class="portfolio-track" id="portfolio-track" role="group" aria-roledescription="carousel" aria-label="Nail designs">
+        <div class="portfolio-reel"></div>
+      </div>
+    </section>
 
+    <section class="booking-layout" id="booking" aria-labelledby="appointment-title">
+      <div class="booking-intro">
+        <h2 id="appointment-title">Book your visit</h2>
+        <p>Find a time that works for you. Julia will review your request and email you once it’s confirmed.</p>
+        <span class="booking-duration"><span data-icon="clock"></span> Three-hour appointment</span>
+      </div>
       <div class="booking-panel">
         <div class="panel-heading">
-          <div><h2>Appointment</h2><p>Choose your date and time</p></div>
+          <h3>Choose a date and time</h3>
         </div>
 
         <div class="service-status" id="service-status" role="status" hidden>
@@ -47,19 +67,19 @@
           <div class="date-picker">
             <input name="date" type="hidden" />
             <button class="booking-month" id="booking-month" type="button" popovertarget="booking-calendar" aria-haspopup="dialog" aria-controls="booking-calendar">
-              <span id="booking-month-text">Choose a date</span><span class="calendar-chevron" aria-hidden="true"></span>
+              <span data-icon="calendar-days"></span><span id="booking-month-text">Choose a date</span><span data-icon="chevron-down"></span>
             </button>
             <div class="date-navigation">
-              <button class="date-arrow" id="date-previous" type="button" aria-label="Earlier dates">‹</button>
+              <button class="date-arrow" id="date-previous" type="button" aria-label="Earlier dates"><span data-icon="chevron-left"></span></button>
               <div class="date-strip" id="date-strip" role="group" aria-label="Appointment dates"></div>
-              <button class="date-arrow" id="date-next" type="button" aria-label="Later dates">›</button>
+              <button class="date-arrow" id="date-next" type="button" aria-label="Later dates"><span data-icon="chevron-right"></span></button>
             </div>
             <p class="date-status" id="date-status" role="status" hidden></p>
             <div class="booking-calendar" id="booking-calendar" popover="auto" role="dialog" aria-label="Choose an appointment date" hidden>
               <div class="calendar-heading">
                 <label class="field">Month <select id="calendar-month" autofocus></select></label>
                 <label class="field">Year <input id="calendar-year" type="number" inputmode="numeric" step="1" max="9999" /></label>
-                <button class="date-arrow" id="calendar-close" type="button" aria-label="Close calendar">×</button>
+                <button class="date-arrow" id="calendar-close" type="button" aria-label="Close calendar"><span data-icon="x"></span></button>
               </div>
               <div class="calendar-weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
               <div class="calendar-days" id="calendar-days" role="group" aria-label="Days in month"></div>
@@ -82,7 +102,7 @@
           </fieldset>
 
           <details class="extras">
-            <summary>Add notes or a reference photo <span>Optional</span></summary>
+            <summary><span class="summary-label"><span data-icon="image"></span> Add notes or a reference photo</span><span class="summary-end">Optional <span data-icon="chevron-down"></span></span></summary>
             <div class="extras-content">
               <label class="field">Notes for Julia
                 <textarea name="notes" rows="3" maxlength="700" placeholder="Colors, shape, length, or anything Julia should know"></textarea>
@@ -97,13 +117,12 @@
           <label class="consent"><input name="consent" type="checkbox" required /><span>This is a request, not a confirmed appointment. Julia will email you after reviewing it.</span></label>
 
           <div class="submit-row">
-            <button type="submit" class="button primary">Request appointment <span aria-hidden="true">→</span></button>
+            <button type="submit" class="button primary">Request appointment <span data-icon="arrow-right"></span></button>
             <span class="submit-note">No payment is taken online.</span>
           </div>
         </form>
         <section id="booking-success" class="success-panel" aria-live="polite" hidden>
-          <span class="success-mark" aria-hidden="true">✓</span>
-          <span class="eyebrow">REQUEST SENT</span>
+          <span class="success-mark"><span data-icon="circle-check"></span></span>
           <h2>Thank you. It’s with Julia.</h2>
           <p id="success-message">Julia will review your request and email you if she can confirm the appointment.</p>
           <div id="success-summary" class="success-summary"></div>
@@ -114,10 +133,10 @@
 
   </main>
 
-  <footer><a class="footer-brand" href="#booking">Jules Nail Studio</a><a href="mailto:diegajuliamay@gmail.com">Questions? Email Julia</a></footer>
+  <footer><a class="footer-brand" href="#top">Jules Nail Studio</a><a class="footer-contact" href="mailto:diegajuliamay@gmail.com"><span data-icon="mail"></span> Email Julia</a></footer>
 
   <dialog class="portfolio-viewer" id="portfolio-viewer" aria-labelledby="portfolio-viewer-title">
-    <button type="button" class="dialog-close" id="portfolio-viewer-close" aria-label="Close photo" autofocus>×</button>
+    <button type="button" class="dialog-close" id="portfolio-viewer-close" aria-label="Close photo" autofocus><span data-icon="x"></span></button>
     <figure>
       <img id="portfolio-viewer-image" alt="" />
       <figcaption><h2 id="portfolio-viewer-title"></h2><p id="portfolio-viewer-description"></p></figcaption>
@@ -139,21 +158,20 @@
 
   <dialog id="admin-dialog" aria-label="Owner studio dashboard">
     <div class="admin-shell">
-      <button class="dialog-close" id="admin-close" aria-label="Close owner dashboard" type="button" autofocus>×</button>
+      <button class="dialog-close" id="admin-close" aria-label="Close owner dashboard" type="button" autofocus><span data-icon="x"></span></button>
       <aside class="admin-sidebar">
-        <a class="brand admin-brand" href="#booking"><span class="brand-mark" aria-hidden="true">J</span><span class="brand-name">Jules Nail Studio<small>OWNER SPACE</small></span></a>
-        <div class="admin-welcome"><span class="eyebrow">WELCOME BACK</span><h2>Your studio,<br /><em>at a glance.</em></h2></div>
+        <div class="brand admin-brand"><span class="brand-mark" aria-hidden="true">J</span><span class="brand-name">Jules Nail Studio<small>Owner studio</small></span></div>
         <nav class="admin-nav" aria-label="Owner dashboard">
-          <button class="admin-tab active" data-tab="requests" type="button">Booking requests</button>
-          <button class="admin-tab" data-tab="availability" type="button">Availability</button>
-          <button class="admin-tab" data-tab="portfolio" type="button">Portfolio</button>
-          <button class="admin-tab" data-tab="share" type="button">Share booking link</button>
+          <button class="admin-tab active" data-tab="requests" type="button" aria-current="page"><span data-icon="calendar-days"></span> Booking requests</button>
+          <button class="admin-tab" data-tab="availability" type="button"><span data-icon="clock"></span> Availability</button>
+          <button class="admin-tab" data-tab="portfolio" type="button"><span data-icon="image"></span> Portfolio</button>
+          <button class="admin-tab" data-tab="share" type="button"><span data-icon="link"></span> Share booking link</button>
         </nav>
       </aside>
 
       <div class="admin-content">
         <section class="admin-page active" data-page="requests">
-          <span class="eyebrow">OWNER DASHBOARD</span><h2>Booking requests</h2>
+          <h2>Booking requests</h2>
           <p class="muted">Review each request, then confirm or decline it.</p>
           <div class="stats-row">
             <div class="stat-card"><span>TO REVIEW</span><b id="pending-count">0</b><small>waiting for your reply</small></div>
@@ -167,18 +185,18 @@
               <option value="confirmed">Confirmed</option>
               <option value="cancelled">Cancelled</option>
             </select>
-            <button class="button secondary refresh-bookings" id="refresh-bookings" type="button">Refresh</button>
+            <button class="button secondary refresh-bookings" id="refresh-bookings" type="button"><span data-icon="refresh"></span> Refresh</button>
           </div>
           <nav class="booking-pages" id="booking-pages" aria-label="Booking pages" hidden>
-            <button class="button secondary" id="booking-page-previous" type="button">Previous</button>
+            <button class="button secondary" id="booking-page-previous" type="button"><span data-icon="arrow-left"></span> Previous</button>
             <span id="booking-page-status" role="status"></span>
-            <button class="button secondary" id="booking-page-next" type="button">Next</button>
+            <button class="button secondary" id="booking-page-next" type="button">Next <span data-icon="arrow-right"></span></button>
           </nav>
           <div id="request-list" class="request-list"></div>
         </section>
 
         <section class="admin-page" data-page="availability">
-          <span class="eyebrow">SET YOUR HOURS</span><h2>Availability</h2>
+          <h2>Availability</h2>
           <p class="muted">Choose your open days and set dates you are unavailable.</p>
           <div class="availability-card"><h3>Open days</h3><div class="weekday-grid" id="weekday-grid"></div><label class="admin-label">Opening time<select id="opening-time"></select></label><button class="button primary" id="save-availability" type="button">Save availability</button></div>
           <div class="availability-card">
@@ -209,14 +227,14 @@
             </div>
             <p class="muted small">Photos start hidden. Publish the ones you want clients to see.</p>
             <div class="portfolio-previews" id="portfolio-previews"></div>
-            <button class="button primary" type="submit" disabled>Upload photos</button>
+            <button class="button primary" type="submit" disabled><span data-icon="upload"></span> Upload photos</button>
           </form>
           <p id="portfolio-status" role="status"></p>
           <div class="portfolio-admin-list" id="portfolio-admin-list"></div>
         </section>
 
         <section class="admin-page" data-page="share">
-          <span class="eyebrow">LET PEOPLE FIND YOU</span><h2>Share your booking link</h2>
+          <h2>Share your booking link</h2>
           <p class="muted">Copy your website link or make a QR code for your studio and socials.</p>
           <div class="share-card"><label>Website link<input id="share-url" type="url" /></label><button class="button primary" id="make-qr" type="button">Make QR code</button><div id="qr-wrap" class="qr-wrap" hidden><img id="qr-image" alt="QR code for the booking website" /><p id="qr-caption"></p><a id="qr-download" class="button secondary" download="jules-nail-studio-booking-qr.png">Download QR code</a></div></div>
           <p class="notice">Booking alerts go to <a href="mailto:diegajuliamay@gmail.com">Julia’s email</a>.</p>
@@ -231,10 +249,10 @@
       <p id="booking-delete-note">This permanently removes the booking and releases any time it reserved.</p>
       <div class="owner-sign-in-actions">
         <button class="button secondary" value="keep" autofocus>Keep booking</button>
-        <button class="button danger" value="delete">Delete booking</button>
+        <button class="button danger" value="delete"><span data-icon="trash"></span> Delete booking</button>
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=booking-delete"></script>
+  <script type="module" src="app.js?v=studio-editorial"></script>
 </body>
 </html>

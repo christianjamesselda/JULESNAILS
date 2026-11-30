@@ -1,5 +1,6 @@
 import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
-import { setupDatePicker } from './lib/date-picker.js?v=1';
+import { setupDatePicker } from './lib/date-picker.js?v=studio-1';
+import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=1';
 
 (() => {
   const form = document.getElementById('booking-form');
@@ -33,6 +34,8 @@ import { setupDatePicker } from './lib/date-picker.js?v=1';
 
   document.getElementById('share-url').value = location.href.split('#')[0];
   const datePicker = setupDatePicker({ api, input: dateInput, today: manilaDate(new Date()), onSelect: fillSlots });
+  renderIcons();
+  revealStudioContent(document.querySelector('.studio-hero-copy'));
 
   async function loadSettings() {
     try {
@@ -118,6 +121,7 @@ import { setupDatePicker } from './lib/date-picker.js?v=1';
     }
 
     const submit = form.querySelector('[type="submit"]');
+    const submitContent = [...submit.childNodes];
     const bookingDate = dateInput.value;
     const bookingTime = selectedTime;
     submit.disabled = true;
@@ -138,6 +142,7 @@ import { setupDatePicker } from './lib/date-picker.js?v=1';
       });
       form.hidden = true;
       successPanel.hidden = false;
+      revealStudioContent(successPanel);
       const messages = result.receiptSent
         ? [`A request receipt was sent to ${form.elements.email.value.trim()}. This is not a confirmed appointment; Julia will send a separate email if she accepts it.`]
         : ['Your request was saved, but the receipt email could not be sent. Check your email address and contact Julia directly if you need to make sure she received it.'];
@@ -156,7 +161,7 @@ import { setupDatePicker } from './lib/date-picker.js?v=1';
       }
     } finally {
       submit.disabled = false;
-      submit.innerHTML = 'Request appointment <span aria-hidden="true">→</span>';
+      submit.replaceChildren(...submitContent);
     }
   });
 
@@ -243,8 +248,13 @@ import { setupDatePicker } from './lib/date-picker.js?v=1';
   });
 
   document.querySelectorAll('.admin-tab').forEach(tab => tab.addEventListener('click', () => {
-    document.querySelectorAll('.admin-tab').forEach(item => item.classList.toggle('active', item === tab));
+    document.querySelectorAll('.admin-tab').forEach(item => {
+      item.classList.toggle('active', item === tab);
+      if (item === tab) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    });
     document.querySelectorAll('.admin-page').forEach(page => page.classList.toggle('active', page.dataset.page === tab.dataset.tab));
+    revealStudioContent(document.querySelector('.admin-page.active'), 4);
     if (tab.dataset.tab === 'portfolio') portfolio?.loadOwner();
   }));
 
@@ -333,9 +343,10 @@ import { setupDatePicker } from './lib/date-picker.js?v=1';
           <div class="request-head"><strong>${escapeHTML(row.name)}</strong><span class="status-pill ${escapeHTML(row.status)}">${statusText}</span></div>
           <p>${escapeHTML(readableDate)} · ${formatTime(row.time)}–${formatTime(row.time, appointmentMinutes)}<br /><a href="mailto:${encodeURIComponent(row.email)}">${escapeHTML(row.email)}</a>${row.photoName ? `<br />Reference: ${escapeHTML(row.photoName)}` : ''}${row.notes ? `<br />“${escapeHTML(row.notes)}”` : ''}</p>
           ${row.photoData ? `<img class="reference-thumb" src="${row.photoData}" alt="Reference photo from ${escapeHTML(row.name)}" />` : ''}
-          <div class="request-actions">${actions}<button class="button danger" data-delete-booking="${escapeHTML(row.id)}" type="button">Delete booking</button></div>
+          <div class="request-actions">${actions}<button class="button danger" data-delete-booking="${escapeHTML(row.id)}" type="button"><span data-icon="trash"></span> Delete booking</button></div>
         </article>`;
       }).join('');
+    renderIcons(list);
 
     list.querySelectorAll('[data-delete-booking]').forEach(button => button.addEventListener('click', () => {
       const booking = requests.find(row => row.id === button.dataset.deleteBooking);
@@ -525,7 +536,7 @@ import { setupDatePicker } from './lib/date-picker.js?v=1';
   }
 
   loadSettings();
-  import('./lib/portfolio.js?v=5').then(({ setupPortfolio }) => {
+  import('./lib/portfolio.js?v=studio-1').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
   }).catch(() => {
