@@ -19,7 +19,14 @@ Cloudflare’s [static HTML Pages guide](https://developers.cloudflare.com/pages
 
 Customers don’t need accounts. Julia opens **Julia’s studio** and enters the private admin password. Pending requests reserve their slot until Julia confirms, declines, or cancels them. Appointment times use Philippine time. Keep passwords and service keys private; enter them in the provider dashboards, not in chat.
 
-## Verify booking email
+## Switch booking email to Cloudflare Email Sending
+
+1. In Cloudflare, enable **Email Sending** and onboard a sending domain, such as `mail.julesnails.shop`. Complete the DNS setup shown by Cloudflare. Sending to customers’ email addresses requires **Workers Paid**. See [Cloudflare Email Sending setup](https://developers.cloudflare.com/email-service/get-started/send-emails/).
+2. Create a Cloudflare API token limited to this account with **Email Sending: Edit** permission.
+3. In the Pages project’s **Production** variables and secrets, set `CF_EMAIL_ACCOUNT_ID` to the account ID, `CF_EMAIL_FROM` to an address on the onboarded sending domain (such as `bookings@mail.julesnails.shop`), and `CF_EMAIL_API_TOKEN` as an encrypted secret. Set the token last, then redeploy Pages. A configured token switches all booking emails to Cloudflare. Before the token is configured, the API continues to use the existing Google mailer.
+4. Submit a booking using a test inbox and verify the receipt and Julia’s alert. Select **Confirm & email** on the test booking, or **Resend confirmation** on an existing confirmed booking. Check **Email Sending → Activity** for the send status.
+
+## Verify Google Apps Script booking email
 
 In Julia’s Apps Script editor, run `authorizeMailer` and grant the requested permission. The execution log shows the remaining daily email quota. For an existing deployment, go to **Deploy → Manage deployments → Edit**, select **New version**, then deploy so the existing `/exec` URL serves the updated script. Set **Execute as** to Julia and **Who has access** to **Anyone** so Cloudflare can call the script without signing in.
 
