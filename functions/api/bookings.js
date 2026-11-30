@@ -28,7 +28,7 @@ export async function onRequest({ request, env }) {
       try {
         const rows = await sql`INSERT INTO appointments(customer_name,customer_email,appointment_date,start_time,notes,reference_name,reference_data) VALUES (${name},${email},${date}::date,${time}::time,${notes},${String(b.photoName || '').slice(0,180)},${photo}) RETURNING id`;
         const id = rows[0].id, when = `${date} at ${time} (Philippine time, four hours)`;
-        const receipt = `Hi ${name},\n\nWe received your appointment request for ${when}.\n\nThis is a request, not a confirmed appointment. Julia will review it and send you a separate confirmation email if she can accept the time.\n\nThank you for choosing Jules Nail Studio.\nJulia`;
+        const receipt = `Hi ${name},\n\nThank you for booking with Jules Nail Studio! I’ve received your appointment request for ${when}. I’ll review it and email you once your appointment is confirmed.\n\nIf you’d like to change your nail design, please let me know before your appointment and send any updated reference photos so I have time to prepare.\n\nTalk soon,\nJulia\nJules Nail Studio`;
         const msg = `New nail appointment request\n\n${name} (${email})\n${when}\n\nNotes: ${notes || 'None'}\nReference photo: ${b.photoName || 'None'}\n\nOpen the Jules Nail Studio owner dashboard to confirm or decline.`;
         const [receiptResult, notificationResult] = await Promise.all([
           sendEmail(env, email, 'We received your Jules Nail Studio booking request', receipt),
@@ -45,7 +45,7 @@ export async function onRequest({ request, env }) {
       if (!rows.length) return json({ error: 'Booking not found.' }, 404);
       if (status !== 'confirmed') return json({ status, emailSent: false });
       const b = rows[0];
-      const delivery = await sendEmail(env, b.email, 'Your Jules Nail Studio appointment is confirmed', `Hi ${b.name},\n\nYour Jules Nail Studio appointment is confirmed for ${b.date} at ${b.time} (Philippine time). Your appointment is four hours.\n\nJulia looks forward to seeing you!\nJules Nail Studio`);
+      const delivery = await sendEmail(env, b.email, 'Your Jules Nail Studio appointment is confirmed', `Hi ${b.name},\n\nYour appointment at Jules Nail Studio is confirmed for ${b.date} at ${b.time} (Philippine time). I’ve set aside four hours for your visit.\n\nIf you’d like to change your nail design, please let me know before your appointment and send any updated reference photos so I have time to prepare.\n\nI look forward to seeing you!\nJulia\nJules Nail Studio`);
       return json({ status, ...delivery });
     }
     return methodNotAllowed('GET, POST, PATCH');
