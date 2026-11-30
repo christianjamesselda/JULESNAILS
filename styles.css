@@ -33,11 +33,10 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .owner-dot { width: 7px; height: 7px; border-radius: 50%; background: #9e8074; }
 
 
-.booking-layout { width: min(1120px, 100%); margin: 0 auto; padding: 22px 28px 36px; display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); align-items: start; gap: 24px; }
-.intro { overflow: hidden; padding: clamp(24px, 4vw, 46px); border-radius: 32px; background: radial-gradient(ellipse at 90% 0%, #ffe8f2 0 29%, transparent 29.3%), #ffd0e1; }
+.booking-layout { width: min(820px, 100%); margin: 0 auto; padding: 14px 28px 36px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.intro { overflow: hidden; padding: clamp(20px, 3.5vw, 32px); border-radius: 32px; background: radial-gradient(ellipse at 90% 0%, #ffe8f2 0 29%, transparent 29.3%), #ffd0e1; }
 .intro h1 { margin: 0 0 10px; font: 800 clamp(2rem, 4.4vw, 3.5rem)/1 var(--sans); letter-spacing: -.055em; }
-.intro p { max-width: 18rem; margin: 0; color: var(--muted); font-size: 15px; }
-.studio-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; margin-top: 26px; border-radius: 24px; background: #f8bbd1; }
+.intro p { margin: 0; color: var(--muted); font-size: 15px; }
 .eyebrow { color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: 1.65px; }
 .booking-panel { width: 100%; min-width: 0; padding: clamp(24px, 4vw, 45px); border: 1px solid var(--line); border-radius: 32px; background: radial-gradient(ellipse 380px 285px at 58px 0, #ffd5e5 99%, transparent 100%), radial-gradient(ellipse 410px 230px at 100% 100%, #ffdef0 99%, transparent 100%), var(--paper); box-shadow: 0 16px 40px #6026400a; }
 .panel-heading { margin-bottom: 23px; }
@@ -109,7 +108,7 @@ dialog { width: min(1040px, calc(100vw - 36px)); max-width: none; max-height: mi
 .owner-sign-in input { width: 100%; min-height: 46px; margin-top: 6px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; }
 .owner-sign-in-error { margin: 8px 0; color: #98244c; font-size: 13px; }
 .owner-sign-in-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.portfolio { width: min(1120px, 100%); margin: 0 auto; padding: 0 28px 35px; }
+.portfolio { width: min(1120px, 100%); margin: 0 auto; padding: 14px 28px 4px; }
 .portfolio-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
 .portfolio-header h2 { margin: 0; font: 800 clamp(1.45rem, 4vw, 2rem)/1.2 var(--sans); letter-spacing: -.035em; }
 .portfolio-controls { display: flex; gap: 6px; }
@@ -260,11 +259,10 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
 }
 
 @media (max-width: 760px) {
-  .booking-layout { max-width: 620px; grid-template-columns: minmax(0, 1fr); gap: 13px; padding: 8px 16px 18px; }
-  .intro { display: grid; grid-template-columns: minmax(0, 1fr) clamp(85px, 25vw, 140px); align-items: center; gap: 14px; padding: 18px; border-radius: 23px; }
+  .booking-layout { max-width: 620px; gap: 13px; padding: 8px 16px 18px; }
+  .intro { padding: 18px; border-radius: 23px; }
   .intro h1 { font-size: clamp(1.75rem, 6.4vw, 2.6rem); }
   .intro p { font-size: 13px; }
-  .studio-photo { margin: 0; aspect-ratio: 1; border-radius: 18px; }
   .booking-panel { padding: clamp(16px, 4vw, 25px); border-radius: 23px; }
   .panel-heading { margin-bottom: 15px; }
 }

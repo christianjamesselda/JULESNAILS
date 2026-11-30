@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=nail-portfolio" />
+  <link rel="stylesheet" href="styles.css?v=portfolio-first" />
 </head>
 <body>
   <header class="topbar">
@@ -21,13 +21,22 @@
   </header>
 
   <main>
+    <section class="portfolio" id="portfolio" aria-labelledby="portfolio-title" hidden>
+      <div class="portfolio-header">
+        <h2 id="portfolio-title">Nail Art Portfolio</h2>
+        <div class="portfolio-controls" id="portfolio-controls" hidden>
+          <button type="button" id="portfolio-pause">Pause</button>
+          <button type="button" id="portfolio-previous" aria-label="Previous designs">←</button>
+          <button type="button" id="portfolio-next" aria-label="Next designs">→</button>
+        </div>
+      </div>
+      <div class="portfolio-track" id="portfolio-track" aria-label="Nail designs"></div>
+    </section>
+
     <section class="booking-layout" id="booking" aria-labelledby="page-title">
       <div class="intro">
-        <div class="intro-copy">
-          <h1 id="page-title">Your next set</h1>
-          <p>Book a three-hour nail appointment with Julia.</p>
-        </div>
-        <img class="studio-photo" src="assets/pink-manicure.jpg" alt="Blush pink manicure with glossy raspberry French tips" width="800" height="1000" />
+        <h1 id="page-title">Your next set</h1>
+        <p>Book a three-hour nail appointment with Julia.</p>
       </div>
 
       <div class="booking-panel">
@@ -97,17 +106,6 @@
       </div>
     </section>
 
-    <section class="portfolio" id="portfolio" aria-labelledby="portfolio-title" hidden>
-      <div class="portfolio-header">
-        <h2 id="portfolio-title">Nail Art Portfolio</h2>
-        <div class="portfolio-controls" id="portfolio-controls" hidden>
-          <button type="button" id="portfolio-pause">Pause</button>
-          <button type="button" id="portfolio-previous" aria-label="Previous designs">←</button>
-          <button type="button" id="portfolio-next" aria-label="Next designs">→</button>
-        </div>
-      </div>
-      <div class="portfolio-track" id="portfolio-track" aria-label="Nail designs"></div>
-    </section>
   </main>
 
   <footer><a class="footer-brand" href="#booking">Jules Nail Studio</a><a href="mailto:diegajuliamay@gmail.com">Questions? Email Julia</a></footer>
