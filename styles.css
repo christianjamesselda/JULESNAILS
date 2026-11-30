@@ -43,16 +43,30 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .studio-hero h1 em { color: var(--accent); font-weight: 400; }
 .studio-hero p { max-width: 29ch; margin: 22px 0 26px; color: var(--muted); font-size: clamp(14px, 1.4vw, 17px); line-height: 1.65; }
 .button.studio-book { border-radius: 999px; }
-.studio-feature { margin: 0; aspect-ratio: 1.2; overflow: hidden; border-radius: 4px; background: #e9c3d5; }
-.studio-feature img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.studio-feature { position: relative; min-width: 0; margin: 0; aspect-ratio: 1.2; overflow: hidden; border-radius: 4px; background: var(--accent-pale); }
+.highlight-viewport { position: absolute; inset: 0; overflow: hidden; }
+.highlight-reel { display: flex; height: 100%; touch-action: pan-y pinch-zoom; }
+.highlight-slide { position: relative; display: grid; place-items: center; flex: 0 0 100%; min-width: 0; height: 100%; overflow: hidden; background: radial-gradient(ellipse at top left, #fff7fb, #eac0d3); }
+.highlight-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.highlight-copy { z-index: 2; width: 100%; max-height: 100%; padding: 16px 18px 56px; overflow: auto; text-align: center; overflow-wrap: anywhere; }
+.highlight-slide.has-photo .highlight-copy { align-self: end; padding-top: 25px; color: #fff; background: linear-gradient(transparent, #351422e8 32%); }
+.highlight-copy h2 { margin: 0; font: 600 clamp(1.5rem, 4vw, 3.1rem)/1.12 var(--serif); letter-spacing: -.035em; }
+.highlight-copy p { margin: 8px auto 0; max-width: 28ch; font-size: clamp(12px, 1.4vw, 15px); }
+.highlight-copy time { display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 800; }
+.highlight-controls { position: absolute; z-index: 3; right: 7px; bottom: 5px; left: 7px; display: flex; justify-content: space-between; align-items: center; gap: 4px; pointer-events: none; }
+.highlight-dots { display: flex; flex-wrap: wrap; max-width: calc(100% - 52px); gap: 2px; padding: 3px; border-radius: 30px; background: #fff6fae8; pointer-events: auto; }
+.highlight-dots button { width: 24px; height: 26px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.highlight-dots button::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #a38191; }
+.highlight-dots button[aria-current="true"]::before { width: 8px; height: 8px; background: var(--accent); }
+#highlight-pause { min-width: 45px; min-height: 34px; padding: 0 6px; border: 0; border-radius: 25px; background: #fff6fae8; color: var(--ink); font-size: 10px; font-weight: 800; pointer-events: auto; cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) {
-  .studio-feature.has-parallax { position: relative; perspective: 2000px; }
+  .studio-feature.has-parallax .highlight-slide { perspective: 2000px; }
   .studio-feature.has-parallax img {
     transform: translate3d(0, calc(var(--hero-parallax-y, 0px) * var(--hero-tilt-travel, 1)), 0)
       rotateX(calc(var(--hero-tilt-x, 0) * 1deg)) rotateY(calc(var(--hero-tilt-y, 0) * 1deg))
       scale(calc(var(--hero-parallax-scale, 1) * var(--hero-tilt-scale, 1)));
   }
-  .studio-feature.has-parallax::after {
+  .studio-feature.has-parallax .highlight-slide.has-photo::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -62,6 +76,16 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
     transform: translate3d(calc(var(--hero-tilt-y, 0) * -6%), calc(var(--hero-tilt-x, 0) * 6%), 0);
   }
 }
+.studio-location { width: min(1176px, calc(100% - 64px)); margin: 0 auto; padding: 23px 0 35px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; border-top: 1px solid var(--line); }
+.studio-location h2 { margin: 0 0 6px; font: 600 clamp(1.45rem, 3vw, 2rem)/1.2 var(--serif); }
+.studio-location address { color: var(--muted); font-style: normal; }
+.studio-location-link { display: inline-flex; align-items: center; gap: 5px; margin: 12px 0 0; color: var(--accent); font-weight: 800; }
+.studio-location-link:hover { text-decoration: underline; }
+.highlights-editor { display: grid; gap: 12px; margin: 14px 0; }
+.highlight-edit { min-width: 0; margin: 0; padding: 12px; display: grid; gap: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.highlight-edit legend { padding: 0 5px; color: var(--ink); font-size: 13px; font-weight: 800; }
+.highlight-edit .button { justify-self: start; min-height: 44px; }
+.highlights-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .booking-layout { width: min(1176px, calc(100% - 64px)); margin: 0 auto; padding: clamp(36px, 6vw, 76px) 0; display: grid; grid-template-columns: minmax(190px, .7fr) minmax(0, 1.55fr); gap: clamp(22px, 5vw, 80px); border-top: 1px solid var(--line); }
 .booking-intro h2, #portfolio-title { margin: 0; font: 500 clamp(2.2rem, 4.1vw, 3.45rem)/1.12 var(--serif); letter-spacing: -.04em; }
 .booking-intro p { max-width: 29ch; margin: 14px 0 20px; color: var(--muted); line-height: 1.7; }
@@ -330,7 +354,7 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
 @media (max-width: 760px) {
   .studio-nav { display: none; }
   .owner-link { margin-left: auto; }
-  .studio-hero, .portfolio, .booking-layout, footer { width: calc(100% - 32px); }
+  .studio-hero, .portfolio, .booking-layout, .studio-location, footer { width: calc(100% - 32px); }
   .studio-hero { grid-template-columns: minmax(0, 1fr); padding: clamp(21px, 5vw, 34px); gap: 24px; }
   .studio-hero h1 { font-size: clamp(2.2rem, 9.2vw, 4.25rem); }
   .studio-hero p { margin: 14px 0 19px; }

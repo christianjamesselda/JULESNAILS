@@ -80,7 +80,7 @@ export async function onRequest({ request, env }) {
             RETURNING id`,
         ], { isolationLevel: 'ReadCommitted' });
         if (!rows.length) return json({ error: 'That time overlaps an existing booking. Please choose another start time.' }, 409);
-        const id = rows[0].id, when = `${date} at ${formatTime(time)} (Philippine time, ${appointmentMinutes / 60} hours)`;
+        const id = rows[0].id, when = `${date} at ${formatTime(time)} (${appointmentMinutes / 60} hours)`;
         const receipt = bookingEmail({ name, date, time }, false);
         const msg = `New nail appointment request\n\n${name} (${email})\n${when}\n\nNotes: ${notes || 'None'}\nReference photo: ${b.photoName || 'None'}\n\nOpen the Jules Nail Studio owner dashboard to confirm or decline.`;
         const [receiptResult, notificationResult] = await Promise.all([

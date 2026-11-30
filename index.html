@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=hero-tilt" />
+  <link rel="stylesheet" href="styles.css?v=studio-highlights" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -31,9 +31,13 @@
         <p>Bring your ideas to Julia for a nail appointment tailored to you.</p>
         <a class="button primary studio-book" href="#booking">Book an appointment <span data-icon="arrow-up-right"></span></a>
       </div>
-      <figure class="studio-feature" id="studio-feature" hidden>
-        <img id="studio-feature-image" alt="" fetchpriority="high" decoding="async" />
-      </figure>
+      <section class="studio-feature" id="studio-feature" aria-label="Studio highlights" aria-roledescription="carousel" hidden>
+        <div class="highlight-viewport" id="highlight-viewport"><div class="highlight-reel" id="highlight-reel"></div></div>
+        <div class="highlight-controls" id="highlight-controls" hidden>
+          <div id="highlight-dots" class="highlight-dots" role="group" aria-label="Choose a highlight"></div>
+          <button id="highlight-pause" type="button">Pause</button>
+        </div>
+      </section>
     </section>
 
     <section class="portfolio" id="portfolio" aria-labelledby="portfolio-title" hidden>
@@ -86,7 +90,7 @@
             </div>
           </div>
           <div class="field slot-field"><span class="field-title">Available start times</span><div class="time-slots" id="time-slots" role="group" aria-label="Available appointment start times" tabindex="-1"><span class="slot-placeholder">Choose a date first</span></div></div>
-          <p class="slot-note" id="slot-note" aria-live="polite">All times are in Philippine time.</p>
+          <p class="slot-note" id="slot-note" aria-live="polite">Choose a date to see available times.</p>
 
           <fieldset class="client-details">
             <legend>Your details</legend>
@@ -126,8 +130,17 @@
           <p id="success-message">Julia will review your request and email you if she can confirm the appointment.</p>
           <div id="success-summary" class="success-summary"></div>
           <button class="button secondary" id="book-another" type="button">Request another time</button>
+          <a class="studio-location-link" href="#location">View studio location <span data-icon="arrow-right"></span></a>
         </section>
       </div>
+    </section>
+
+    <section class="studio-location" id="location" aria-labelledby="studio-location-title">
+      <div>
+        <h2 id="studio-location-title">Find the studio</h2>
+        <address>Macky Store, Republic Avenue, Quezon City</address>
+      </div>
+      <a class="button secondary" href="https://www.google.com/maps/search/?api=1&amp;query=Macky%20Store%2C%20Republic%20Avenue%2C%20Quezon%20City" target="_blank" rel="noopener">Open in Google Maps <span data-icon="arrow-up-right"></span></a>
     </section>
 
   </main>
@@ -169,6 +182,7 @@
             <button class="admin-tab active" data-tab="requests" type="button" aria-current="page"><span data-icon="calendar-days"></span> Booking requests</button>
             <button class="admin-tab" data-tab="availability" type="button"><span data-icon="clock"></span> Availability</button>
             <button class="admin-tab" data-tab="portfolio" type="button"><span data-icon="image"></span> Portfolio</button>
+            <button class="admin-tab" data-tab="highlights" type="button"><span data-icon="image"></span> Highlights</button>
             <button class="admin-tab" data-tab="share" type="button"><span data-icon="link"></span> Share booking link</button>
           </nav>
         </div>
@@ -238,6 +252,20 @@
           <div class="portfolio-admin-list" id="portfolio-admin-list"></div>
         </section>
 
+        <section class="admin-page" data-page="highlights">
+          <h2>Studio highlights</h2>
+          <p class="muted">Manage the slides next to the main booking button. Publish photos in Portfolio to make them available here.</p>
+          <form id="highlights-form" hidden>
+            <label class="consent"><input id="highlights-portfolio" type="checkbox" /> Show published portfolio photos after custom slides</label>
+            <div class="highlights-editor" id="highlights-editor"></div>
+            <div class="highlights-actions">
+              <button class="button secondary" id="highlights-add" type="button">Add slide</button>
+              <button class="button primary" type="submit">Save highlights</button>
+            </div>
+          </form>
+          <p class="muted" role="status" id="highlights-status"></p>
+        </section>
+
         <section class="admin-page" data-page="share">
           <h2>Share your booking link</h2>
           <p class="muted">Copy your website link or make a QR code for your studio and socials.</p>
@@ -261,6 +289,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=hero-tilt"></script>
+  <script type="module" src="app.js?v=studio-highlights"></script>
 </body>
 </html>

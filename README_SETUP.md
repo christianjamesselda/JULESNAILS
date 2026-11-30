@@ -17,7 +17,7 @@ Cloudflare’s [static HTML Pages guide](https://developers.cloudflare.com/pages
 3. In the Cloudflare Pages project, open **Settings → Variables and Secrets** and add `DATABASE_URL`, `ADMIN_PASSWORD`, `GOOGLE_MAILER_URL`, `GOOGLE_MAILER_KEY` (the same value as the Apps Script key), and `JULIA_EMAIL=diegajuliamay@gmail.com`.
 4. Redeploy after adding environment variables. The booking API also accepts `MAIL_WEBHOOK_URL` and `MAIL_WEBHOOK_KEY` as fallback Cloudflare variable names.
 
-Customers don’t need accounts. Julia opens **Julia’s studio** and enters the private admin password. Pending requests reserve their slot until Julia confirms, declines, or cancels them. Appointment times use Philippine time. Keep passwords and service keys private; enter them in the provider dashboards, not in chat.
+Customers don’t need accounts. Julia opens **Julia’s studio** and enters the private admin password. Pending requests reserve their slot until Julia confirms, declines, or cancels them. Scheduling uses the `Asia/Manila` timezone. Keep passwords and service keys private; enter them in the provider dashboards, not in chat.
 
 ## Switch booking email to Cloudflare Email Sending
 
@@ -52,6 +52,8 @@ In Julia’s **Availability** page, choose a date and a start and end time, then
 In Julia’s dashboard, open **Portfolio**, select one or more photos, add titles or descriptions if desired, and click **Upload photos**. Uploads are stored in Neon as web-sized JPEGs. Newly uploaded photos are hidden until you choose **Publish**. Use **Move up** and **Move down** to change their order.
 
 The first upload creates the `nail_portfolio` table on existing sites. If the database role cannot create the table, run the `CREATE TABLE IF NOT EXISTS nail_portfolio` statement from `schema.sql` in the Neon SQL Editor for the production database.
+
+In **Owner → Highlights**, edit text slides and reuse published portfolio photos. A slide with a **Show through** date stays visible through that date. The first save creates the `studio_highlights` table. If the database role cannot create it, run the matching statement in `schema.sql` in Neon.
 
 ## Browser design libraries
 

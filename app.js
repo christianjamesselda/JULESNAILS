@@ -298,6 +298,7 @@ import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=3';
     dialog.scrollTo({ top: 0, behavior: 'instant' });
     revealStudioContent(page, 4);
     if (tab.dataset.tab === 'portfolio') portfolio?.loadOwner();
+    if (tab.dataset.tab === 'highlights') portfolio?.loadHighlights();
   }));
 
   const previousBookingPage = document.getElementById('booking-page-previous');
@@ -337,6 +338,7 @@ import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=3';
   async function renderAdmin() {
     const tasks = [renderRequests(), renderAvailability()];
     if (portfolio && document.querySelector('[data-page="portfolio"]').classList.contains('active')) tasks.push(portfolio.loadOwner());
+    if (portfolio && document.querySelector('[data-page="highlights"]').classList.contains('active')) tasks.push(portfolio.loadHighlights());
     await Promise.all(tasks);
   }
 
@@ -578,10 +580,12 @@ import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=3';
   }
 
   loadSettings();
-  import('./lib/portfolio.js?v=hero-tilt').then(({ setupPortfolio }) => {
+  import('./lib/portfolio.js?v=studio-highlights').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
+    if (dialog.open && document.querySelector('[data-page="highlights"]').classList.contains('active')) portfolio.loadHighlights();
   }).catch(() => {
     document.getElementById('portfolio-status').textContent = 'The portfolio could not load. Refresh the page to try again.';
+    document.getElementById('highlights-status').textContent = 'The highlights could not load. Refresh the page to try again.';
   });
 })();
