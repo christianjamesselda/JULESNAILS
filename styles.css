@@ -49,11 +49,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .highlight-reel { display: flex; width: 100%; height: 100%; touch-action: pan-y pinch-zoom; }
 .highlight-slide { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); flex: 0 0 100%; min-width: 0; height: 100%; overflow: hidden; }
 .highlight-slide.is-split { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-.highlight-art { position: relative; display: block; width: 100%; min-width: 0; min-height: 0; overflow: hidden; padding: 0; border: 0; background: var(--accent-pale); cursor: zoom-in; }
-.highlight-art:focus-visible { outline-offset: -4px; }
+.highlight-art { position: relative; display: block; width: 100%; min-width: 0; min-height: 0; overflow: hidden; background: var(--accent-pale); }
 .highlight-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.highlight-expand { position: absolute; z-index: 2; right: 10px; bottom: 10px; display: grid; place-items: center; width: 39px; height: 39px; border: 1px solid #ffffffaa; border-radius: 50%; background: #fff9fbee; color: var(--ink); transition: transform .2s ease; }
-.highlight-art:hover .highlight-expand { transform: translate(2px, -2px); }
 .highlight-copy { display: grid; grid-template-rows: auto minmax(min-content, 1fr) auto; gap: 12px; min-width: 0; min-height: 0; padding: clamp(14px, 2.3vw, 28px); overflow: auto; background: radial-gradient(ellipse at 100% 0, #f2d5e4, #fff8fb 76%); overflow-wrap: anywhere; }
 .highlight-kicker { display: inline-flex; align-items: center; gap: 7px; justify-self: start; color: var(--accent); font-size: .67rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .highlight-kicker::before { content: ""; width: 12px; border-top: 1px solid currentColor; }
