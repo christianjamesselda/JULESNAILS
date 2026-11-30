@@ -1,9 +1,9 @@
 import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
+import { setupDatePicker } from './lib/date-picker.js?v=1';
 
 (() => {
   const form = document.getElementById('booking-form');
   const dateInput = form.elements.date;
-  const dateStrip = document.getElementById('date-strip');
   const timeSlots = document.getElementById('time-slots');
   const successPanel = document.getElementById('booking-success');
   let settings = null;
@@ -29,42 +29,8 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
 
-  dateInput.min = manilaDate(new Date());
   document.getElementById('share-url').value = location.href.split('#')[0];
-  renderDateStrip();
-
-  function renderDateStrip() {
-    const selected = /^\d{4}-\d{2}-\d{2}$/.test(dateInput.value) ? dateInput.value : dateInput.min;
-    const days = [...dateStrip.querySelectorAll('button')];
-    if (!days.some(button => button.dataset.date === selected)) {
-      const start = new Date(`${selected}T12:00:00Z`);
-      dateStrip.replaceChildren(...Array.from({ length: 7 }, (_, index) => {
-        const day = new Date(start);
-        day.setUTCDate(start.getUTCDate() + index);
-        const button = document.createElement('button');
-        const weekday = document.createElement('span');
-        const number = document.createElement('strong');
-        button.type = 'button';
-        button.dataset.date = day.toISOString().slice(0, 10);
-        weekday.textContent = day.toLocaleDateString('en', { weekday: 'short', timeZone: 'UTC' });
-        number.textContent = day.getUTCDate();
-        button.setAttribute('aria-label', day.toLocaleDateString('en', { dateStyle: 'full', timeZone: 'UTC' }));
-        button.append(weekday, number);
-        button.addEventListener('click', () => {
-          dateInput.value = button.dataset.date;
-          renderDateStrip();
-          fillSlots();
-        });
-        return button;
-      }));
-    }
-    document.getElementById('booking-month').textContent = new Date(`${selected}T12:00:00Z`).toLocaleDateString('en', {
-      month: 'long', year: 'numeric', timeZone: 'UTC',
-    });
-    dateStrip.querySelectorAll('button').forEach(button => {
-      button.setAttribute('aria-pressed', String(button.dataset.date === dateInput.value));
-    });
-  }
+  const datePicker = setupDatePicker({ api, input: dateInput, today: manilaDate(new Date()), onSelect: fillSlots });
 
   async function loadSettings() {
     try {
@@ -91,6 +57,7 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
       const result = await api(`/api/bookings?date=${encodeURIComponent(selectedDate)}`);
       if (dateInput.value !== selectedDate) return;
       if (!result.slots.length) {
+        datePicker.markUnavailable(selectedDate);
         timeSlots.innerHTML = '<span class="slot-placeholder">No open times on this date</span>';
         document.getElementById('slot-note').textContent = 'Please choose another date.';
         return;
@@ -117,11 +84,11 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
       document.getElementById('slot-note').textContent = error.message;
     }
   }
-  dateInput.addEventListener('change', () => {
-    renderDateStrip();
-    fillSlots();
-  });
 
+  async function refreshBookingAvailability() {
+    datePicker.refresh();
+    await fillSlots();
+  }
   form.elements.reference.addEventListener('change', () => {
     const file = form.elements.reference.files[0];
     document.getElementById('file-name').textContent = file
@@ -132,6 +99,11 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!form.reportValidity()) return;
+    if (!dateInput.value) {
+      document.getElementById('slot-note').textContent = 'Choose an available date to continue.';
+      document.getElementById('booking-month').focus();
+      return;
+    }
     if (!selectedTime) {
       document.getElementById('slot-note').textContent = 'Choose one of the available start times to continue.';
       timeSlots.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -144,6 +116,8 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
     }
 
     const submit = form.querySelector('[type="submit"]');
+    const bookingDate = dateInput.value;
+    const bookingTime = selectedTime;
     submit.disabled = true;
     submit.textContent = 'Sending request…';
     try {
@@ -153,8 +127,8 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
         body: JSON.stringify({
           name: form.elements.name.value.trim(),
           email: form.elements.email.value.trim(),
-          date: dateInput.value,
-          time: selectedTime,
+          date: bookingDate,
+          time: bookingTime,
           notes: form.elements.notes.value.trim(),
           photoName: file?.name || '',
           photoData
@@ -167,14 +141,17 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
         : ['Your request was saved, but the receipt email could not be sent. Check your email address and contact Julia directly if you need to make sure she received it.'];
       if (!result.notificationSent) messages.push('Julia’s email alert could not be sent, so please contact her directly about your request.');
       document.getElementById('success-message').textContent = messages.join(' ');
-      const date = new Date(`${dateInput.value}T12:00:00+08:00`);
+      const date = new Date(`${bookingDate}T12:00:00+08:00`);
       document.getElementById('success-summary').textContent = `${date.toLocaleDateString(undefined, {
         weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila'
-      })} · ${formatTime(selectedTime)} · ${form.elements.email.value.trim()}`;
+      })} · ${formatTime(bookingTime)} · ${form.elements.email.value.trim()}`;
+      datePicker.refresh();
       successPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (error) {
       alert(error.message);
-      if (/time|date|available|booked/i.test(error.message)) await fillSlots();
+      if (/time|date|available|booked/i.test(error.message)) {
+        await refreshBookingAvailability();
+      }
     } finally {
       submit.disabled = false;
       submit.innerHTML = 'Request appointment <span aria-hidden="true">→</span>';
@@ -183,7 +160,7 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
 
   document.getElementById('book-another').addEventListener('click', () => {
     form.reset();
-    renderDateStrip();
+    datePicker.clear();
     form.hidden = false;
     successPanel.hidden = true;
     document.getElementById('file-name').textContent = 'JPG, PNG, or WebP. Maximum 8 MB.';
@@ -329,7 +306,7 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
             alert(`The booking is confirmed. Email delivery could not be verified.\n\n${result.emailError || 'Check Apps Script Executions for the latest doPost entry.'}`);
           }
           await renderRequests();
-          await fillSlots();
+          await refreshBookingAvailability();
         } catch (error) {
           alert(error.message);
         } finally {
@@ -395,7 +372,7 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
           settings = await api('/api/availability', { method: 'PUT', headers: auth(), body: JSON.stringify({ ...settings, blocked }) });
         }
         renderBlockedDates();
-        await fillSlots();
+        await refreshBookingAvailability();
       } catch (error) {
         alert(error.message);
       } finally {
@@ -413,7 +390,7 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
     try {
       settings.openingTime = document.getElementById('opening-time').value;
       settings = await api('/api/availability', { method: 'PUT', headers: auth(), body: JSON.stringify(settings) });
-      await fillSlots();
+      await refreshBookingAvailability();
       alert('Availability saved.');
     } catch (error) {
       alert(error.message);
@@ -453,7 +430,7 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
       document.getElementById('block-date').value = '';
       document.getElementById('block-reason').value = '';
       renderBlockedDates();
-      await fillSlots();
+      await refreshBookingAvailability();
     } catch (error) {
       alert(error.message);
     } finally {

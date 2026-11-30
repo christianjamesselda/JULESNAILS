@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=portfolio-auto" />
+  <link rel="stylesheet" href="styles.css?v=booking-calendar" />
 </head>
 <body>
   <header class="topbar">
@@ -45,13 +45,26 @@
 
         <form id="booking-form">
           <div class="date-picker">
-            <div class="date-picker-heading">
-              <p class="booking-month" id="booking-month" aria-hidden="true"></p>
-              <label class="field date-field">Pick a date
-                <input name="date" type="date" required />
-              </label>
+            <input name="date" type="hidden" />
+            <button class="booking-month" id="booking-month" type="button" popovertarget="booking-calendar" aria-haspopup="dialog" aria-controls="booking-calendar">
+              <span id="booking-month-text">Choose a date</span><span class="calendar-chevron" aria-hidden="true"></span>
+            </button>
+            <div class="date-navigation">
+              <button class="date-arrow" id="date-previous" type="button" aria-label="Earlier dates">‹</button>
+              <div class="date-strip" id="date-strip" role="group" aria-label="Appointment dates"></div>
+              <button class="date-arrow" id="date-next" type="button" aria-label="Later dates">›</button>
             </div>
-            <div class="date-strip" id="date-strip" role="group" aria-label="Quick date selection"></div>
+            <p class="date-status" id="date-status" role="status" hidden></p>
+            <div class="booking-calendar" id="booking-calendar" popover="auto" role="dialog" aria-label="Choose an appointment date" hidden>
+              <div class="calendar-heading">
+                <label class="field">Month <select id="calendar-month" autofocus></select></label>
+                <label class="field">Year <input id="calendar-year" type="number" inputmode="numeric" step="1" max="9999" /></label>
+                <button class="date-arrow" id="calendar-close" type="button" aria-label="Close calendar">×</button>
+              </div>
+              <div class="calendar-weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+              <div class="calendar-days" id="calendar-days" role="group" aria-label="Days in month"></div>
+              <p class="date-status" id="calendar-status" role="status" hidden></p>
+            </div>
           </div>
           <div class="field slot-field"><span class="field-title">Available start times</span><div class="time-slots" id="time-slots" role="group" aria-label="Available appointment start times" tabindex="-1"><span class="slot-placeholder">Choose a date first</span></div></div>
           <p class="slot-note" id="slot-note" aria-live="polite">All times are in Philippine time.</p>
@@ -204,6 +217,6 @@
       </div>
     </div>
   </dialog>
-  <script type="module" src="app.js?v=portfolio-desktop"></script>
+  <script type="module" src="app.js?v=booking-calendar"></script>
 </body>
 </html>

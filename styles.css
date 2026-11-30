@@ -42,16 +42,32 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .panel-heading { margin-bottom: 23px; }
 .panel-heading h2 { margin: 0; font: 800 clamp(1.7rem, 3vw, 2.6rem)/1.1 var(--sans); letter-spacing: -.04em; }
 .panel-heading p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
-.date-picker { margin-bottom: 16px; }
-.date-picker-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 15px; }
-.booking-month { margin: 0 0 6px; font-size: 17px; font-weight: 700; }
-.date-field { flex: 0 1 170px; }
-.date-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
-.date-strip button { min-width: 0; min-height: 54px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 4px 0; border: 1px solid transparent; border-radius: 14px; background: #ffffffa8; color: var(--ink); cursor: pointer; }
-.date-strip button span { font-size: 10px; }
-.date-strip button strong { font-size: 14px; }
-.date-strip button:hover { border-color: var(--accent); }
-.date-strip button[aria-pressed="true"] { background: var(--accent-dark); color: #fff; }
+.date-picker { position: relative; margin-bottom: 18px; }
+.booking-month { width: min(100%, 19rem); min-height: 49px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 18px; border: 1px solid #edb8cf; border-radius: 999px; background: #fff9fc; color: var(--ink); box-shadow: 0 3px 10px #722c4e12; font-size: 17px; font-weight: 800; cursor: pointer; anchor-name: --booking-month; }
+.calendar-chevron { width: 9px; height: 9px; flex: none; margin-top: -4px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg); }
+.date-navigation { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 7px; margin-top: 13px; }
+.date-arrow { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; border: 1px solid #edb8cf; border-radius: 50%; background: #fff9fc; color: var(--ink); font-size: 23px; line-height: 1; cursor: pointer; }
+.date-arrow:disabled { opacity: .42; cursor: default; }
+.date-strip { display: flex; min-width: 0; gap: 8px; padding: 4px 1px 7px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: #d99ab6 transparent; user-select: none; }
+.date-strip.is-dragging, .date-strip.is-dragging button { cursor: grabbing; }
+.date-strip button { flex: 0 0 clamp(57px, 10vw, 72px); min-height: 64px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 4px 0; border: 1px solid transparent; border-radius: 15px; background: #fff9fc; color: var(--ink); cursor: pointer; }
+.date-strip button span { font-size: 11px; }
+.date-strip button strong { font-size: 18px; }
+.date-strip button:focus-visible { outline-offset: -3px; }
+.booking-calendar { width: min(340px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 15px; overflow: auto; border: 1px solid #edb8cf; border-radius: 18px; background: #fff7fb; color: var(--ink); box-shadow: 0 12px 35px #60264030; }
+@supports (position-area: block-end span-inline-end) {
+  .booking-calendar:popover-open { position-anchor: --booking-month; position-area: block-end span-inline-end; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; inset: auto; margin: 7px 0; }
+}
+.booking-calendar.calendar-fallback { position: absolute; z-index: 3; inset: 53px auto auto 0; margin: 0; }
+.calendar-heading { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, .65fr) auto; align-items: end; gap: 7px; margin-bottom: 12px; }
+.calendar-heading .field input, .calendar-heading .field select { min-height: 44px; margin-top: 4px; padding-inline: 6px; }
+.calendar-weekdays, .calendar-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; }
+.calendar-weekdays { margin-bottom: 4px; color: var(--muted); font-size: 10px; }
+.calendar-days button { min-height: 40px; padding: 0; border: 1px solid transparent; border-radius: 10px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer; }
+.date-strip button:not(:disabled):hover, .calendar-days button:not(:disabled):hover { border-color: var(--accent); }
+.date-strip button:disabled, .calendar-days button:disabled { background: #f5edf1; color: #755e69; opacity: .65; cursor: not-allowed; }
+.date-strip button[aria-pressed="true"], .calendar-days button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.date-status { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
 .client-details { min-inline-size: 0; margin: 18px 0 0; padding: 0; border: 0; }
 .client-details legend { padding: 0; margin-bottom: 8px; font-size: 16px; font-weight: 700; }
 
@@ -265,8 +281,9 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
 
 @media (max-width: 560px) {
   .client-details .two-up { grid-template-columns: minmax(0, 1fr); }
-  .date-field { flex-basis: 140px; }
   .booking-month { font-size: 15px; }
+  .date-navigation { gap: 5px; }
+  .date-strip { gap: 6px; }
   .portfolio { padding-inline: 16px; }
   .portfolio-editor { grid-template-columns: minmax(0, 1fr); }
   .portfolio-editor img { max-width: 150px; }

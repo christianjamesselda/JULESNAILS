@@ -2,21 +2,53 @@ import { getSql, json, methodNotAllowed, requireAdmin, getSettings, availableSta
 import { appointmentMinutes, formatTime, timeMinutes } from '../../lib/time.js';
 import { bookingEmail } from '../../lib/booking-email.js';
 
+function openStarts(date, settings, reserved) {
+  return availableStarts(date, settings).filter(time =>
+    reserved.every(start => Math.abs(start - timeMinutes(time)) >= appointmentMinutes));
+}
+
+async function availableDates(sql, month) {
+  const first = `${month}-01`;
+  const settings = await getSettings(sql);
+  const reservations = await sql`SELECT to_char(appointment_date,'YYYY-MM-DD') AS date,
+      to_char(start_time,'HH24:MI') AS time
+    FROM appointments WHERE appointment_date >= ${first}::date
+      AND appointment_date < ${first}::date + interval '1 month' AND status IN ('pending','confirmed')`;
+  const reserved = new Map();
+  for (const { date, time } of reservations) {
+    if (!reserved.has(date)) reserved.set(date, []);
+    reserved.get(date).push(timeMinutes(time));
+  }
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date());
+  const dates = [];
+  const day = new Date(`${first}T12:00:00Z`);
+  while (day.toISOString().slice(0, 7) === month) {
+    const date = day.toISOString().slice(0, 10);
+    if (date >= today && openStarts(date, settings, reserved.get(date) || []).length) dates.push(date);
+    day.setUTCDate(day.getUTCDate() + 1);
+  }
+  return dates;
+}
+
 export async function onRequest({ request, env }) {
   const sql = getSql(env);
   if (!sql) return json({ error: 'Booking service setup is incomplete. Please contact Julia directly.' }, 503);
   try {
     const url = new URL(request.url);
     if (request.method === 'GET') {
+      const month = url.searchParams.get('month');
+      if (month !== null) {
+        if (!/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(month)) return json({ error: 'Choose a valid month.' }, 400);
+        return json({ dates: await availableDates(sql, month) });
+      }
       const date = url.searchParams.get('date');
       if (date !== null) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: 'Choose a valid date.' }, 400);
-        const starts = availableStarts(date, await getSettings(sql));
-        if (!starts.length) return json({ slots: [] });
+        const settings = await getSettings(sql);
         const taken = await sql`SELECT to_char(start_time,'HH24:MI') AS time FROM appointments WHERE appointment_date=${date}::date AND status IN ('pending','confirmed')`;
-        const reserved = taken.map(row => timeMinutes(row.time));
-        return json({ slots: starts.filter(time =>
-          reserved.every(start => Math.abs(start - timeMinutes(time)) >= appointmentMinutes)) });
+        return json({ slots: openStarts(date, settings, taken.map(row => timeMinutes(row.time))) });
       }
       if (!requireAdmin(request,env)) return json({ error: 'Julia’s studio password is incorrect.' }, 401);
       const rows = await sql`SELECT id,customer_name AS name,customer_email AS email,to_char(appointment_date,'YYYY-MM-DD') AS date,to_char(start_time,'HH24:MI') AS time,notes,reference_name AS "photoName",reference_data AS "photoData",status,created_at AS created FROM appointments ORDER BY appointment_date DESC,start_time DESC,created_at DESC`;
