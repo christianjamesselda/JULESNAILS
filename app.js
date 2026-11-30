@@ -3,6 +3,7 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
 (() => {
   const form = document.getElementById('booking-form');
   const dateInput = form.elements.date;
+  const dateStrip = document.getElementById('date-strip');
   const timeSlots = document.getElementById('time-slots');
   const successPanel = document.getElementById('booking-success');
   let settings = null;
@@ -29,6 +30,40 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
 
   dateInput.min = manilaDate(new Date());
   document.getElementById('share-url').value = location.href.split('#')[0];
+  renderDateStrip();
+
+  function renderDateStrip() {
+    const selected = /^\d{4}-\d{2}-\d{2}$/.test(dateInput.value) ? dateInput.value : dateInput.min;
+    const days = [...dateStrip.querySelectorAll('button')];
+    if (!days.some(button => button.dataset.date === selected)) {
+      const start = new Date(`${selected}T12:00:00Z`);
+      dateStrip.replaceChildren(...Array.from({ length: 7 }, (_, index) => {
+        const day = new Date(start);
+        day.setUTCDate(start.getUTCDate() + index);
+        const button = document.createElement('button');
+        const weekday = document.createElement('span');
+        const number = document.createElement('strong');
+        button.type = 'button';
+        button.dataset.date = day.toISOString().slice(0, 10);
+        weekday.textContent = day.toLocaleDateString('en', { weekday: 'short', timeZone: 'UTC' });
+        number.textContent = day.getUTCDate();
+        button.setAttribute('aria-label', day.toLocaleDateString('en', { dateStyle: 'full', timeZone: 'UTC' }));
+        button.append(weekday, number);
+        button.addEventListener('click', () => {
+          dateInput.value = button.dataset.date;
+          renderDateStrip();
+          fillSlots();
+        });
+        return button;
+      }));
+    }
+    document.getElementById('booking-month').textContent = new Date(`${selected}T12:00:00Z`).toLocaleDateString('en', {
+      month: 'long', year: 'numeric', timeZone: 'UTC',
+    });
+    dateStrip.querySelectorAll('button').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.date === dateInput.value));
+    });
+  }
 
   async function loadSettings() {
     try {
@@ -81,7 +116,10 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
       document.getElementById('slot-note').textContent = error.message;
     }
   }
-  dateInput.addEventListener('change', fillSlots);
+  dateInput.addEventListener('change', () => {
+    renderDateStrip();
+    fillSlots();
+  });
 
   form.elements.reference.addEventListener('change', () => {
     const file = form.elements.reference.files[0];
@@ -144,6 +182,7 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
 
   document.getElementById('book-another').addEventListener('click', () => {
     form.reset();
+    renderDateStrip();
     form.hidden = false;
     successPanel.hidden = true;
     document.getElementById('file-name').textContent = 'JPG, PNG, or WebP. Maximum 8 MB.';

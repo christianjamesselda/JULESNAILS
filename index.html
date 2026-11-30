@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#f8f7f4" />
+  <meta name="theme-color" content="#fff5f8" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=slot-layout" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=pink-studio" />
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="#booking" aria-label="Jules Nail Studio home">
       <span class="brand-mark" aria-hidden="true">J</span>
-      <span class="brand-name">Jules Nail Studio<small>NAIL CARE, WITH A LITTLE CARE</small></span>
+      <span class="brand-name">Jules Nail Studio</span>
     </a>
     <button class="owner-link" id="admin-open" type="button"><span class="owner-dot" aria-hidden="true"></span> Owner</button>
   </header>
@@ -23,25 +23,16 @@
   <main>
     <section class="booking-layout" id="booking" aria-labelledby="page-title">
       <div class="intro">
-        <span class="eyebrow">A CALMER KIND OF SELF-CARE</span>
-        <h1 id="page-title">Your next set,<br /><em>made personal.</em></h1>
-        <p>Choose a time that works for you. Julia will review your request and email you once your appointment is confirmed.</p>
-        <div class="appointment-note"><span class="note-mark" aria-hidden="true">✳</span><span><strong>One appointment, all yours</strong><small>Each visit is a three-hour booking.</small></span></div>
-        <div class="studio-art" aria-hidden="true">
-          <div class="art-glow"></div>
-          <svg class="art-flower" viewBox="0 0 100 100" fill="none"><path d="M50 8c8 19 8 25 0 42C42 33 42 27 50 8Zm42 42c-19 8-25 8-42 0 17-8 23-8 42 0ZM50 92c-8-19-8-25 0-42 8 17 8 23 0 42ZM8 50c19-8 25-8 42 0-17 8-23 8-42 0Z" fill="currentColor"/><circle cx="50" cy="50" r="7" fill="#f9f5f0"/></svg>
-          <span class="art-sparkle sparkle-one">✳</span><span class="art-sparkle sparkle-two">✦</span>
-          <div class="art-bottle"><span class="bottle-cap"></span><span class="bottle-neck"></span><span class="bottle-body"><b>J</b><small>NAIL STUDIO</small></span></div>
-          <div class="shade-card shade-one"><span></span><small>01 · rose</small></div>
-          <div class="shade-card shade-two"><span></span><small>02 · petal</small></div>
-          <span class="art-caption">A LITTLE COLOR, A LOT OF CARE</span>
+        <div class="intro-copy">
+          <h1 id="page-title">Your next set</h1>
+          <p>Book a three-hour nail appointment with Julia.</p>
         </div>
+        <img class="studio-photo" src="assets/pink-manicure.jpg" alt="Blush pink manicure with glossy raspberry French tips" width="800" height="1000" />
       </div>
 
       <div class="booking-panel">
         <div class="panel-heading">
-          <div><span class="eyebrow">JULES NAIL STUDIO</span><h2>Request a booking</h2></div>
-          <span class="secure-note"><span aria-hidden="true">♡</span> Your details stay private</span>
+          <div><h2>Appointment</h2><p>Choose your date and time</p></div>
         </div>
 
         <div class="service-status" id="service-status" role="status" hidden>
@@ -51,22 +42,29 @@
         </div>
 
         <form id="booking-form">
-          <div class="field-grid two-up">
-            <label class="field">Your name
-              <input name="name" autocomplete="name" placeholder="Name" required maxlength="80" />
-            </label>
-            <label class="field">Email address
-              <input name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required maxlength="120" />
-            </label>
+          <div class="date-picker">
+            <div class="date-picker-heading">
+              <p class="booking-month" id="booking-month" aria-hidden="true"></p>
+              <label class="field date-field">Pick a date
+                <input name="date" type="date" required />
+              </label>
+            </div>
+            <div class="date-strip" id="date-strip" role="group" aria-label="Quick date selection"></div>
           </div>
+          <div class="field slot-field"><span class="field-title">Available start times</span><div class="time-slots" id="time-slots" role="group" aria-label="Available appointment start times" tabindex="-1"><span class="slot-placeholder">Choose a date first</span></div></div>
+          <p class="slot-note" id="slot-note" aria-live="polite">All times are in Philippine time.</p>
 
-          <div class="field-grid two-up date-time-grid">
-            <label class="field">Preferred date
-              <input name="date" type="date" required />
-            </label>
-            <div class="field slot-field"><span class="field-title">Available start time</span><div class="time-slots" id="time-slots" role="group" aria-label="Available appointment start times" tabindex="-1"><span class="slot-placeholder">Choose a date first</span></div></div>
-          </div>
-          <p class="slot-note" id="slot-note" aria-live="polite">Choose a date to see available times.</p>
+          <fieldset class="client-details">
+            <legend>Your details</legend>
+            <div class="field-grid two-up">
+              <label class="field">Your name
+                <input name="name" autocomplete="name" placeholder="Name" required maxlength="80" />
+              </label>
+              <label class="field">Email address
+                <input name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required maxlength="120" />
+              </label>
+            </div>
+          </fieldset>
 
           <details class="extras">
             <summary>Add notes or a reference photo <span>Optional</span></summary>
@@ -88,8 +86,6 @@
             <span class="submit-note">No payment is taken online.</span>
           </div>
         </form>
-        <div class="booking-flow" aria-label="How booking works"><span><b>01</b> Request</span><i></i><span><b>02</b> Julia reviews</span><i></i><span><b>03</b> Email confirmation</span></div>
-
         <section id="booking-success" class="success-panel" aria-live="polite" hidden>
           <span class="success-mark" aria-hidden="true">✓</span>
           <span class="eyebrow">REQUEST SENT</span>
@@ -101,14 +97,9 @@
       </div>
     </section>
 
-    <section class="studio-note" aria-label="About Jules Nail Studio">
-      <span class="studio-rule" aria-hidden="true"></span>
-      <p>Thoughtful nail care, in a cozy studio.</p>
-      <a href="mailto:diegajuliamay@gmail.com">Questions? Email Julia</a>
-    </section>
   </main>
 
-  <footer><a class="footer-brand" href="#booking">Jules Nail Studio</a><span>Made with care in the Philippines</span></footer>
+  <footer><a class="footer-brand" href="#booking">Jules Nail Studio</a><a href="mailto:diegajuliamay@gmail.com">Questions? Email Julia</a></footer>
 
   <dialog id="admin-dialog" aria-label="Owner studio dashboard">
     <div class="admin-shell">
@@ -175,6 +166,6 @@
       </div>
     </div>
   </dialog>
-  <script type="module" src="app.js?v=slot-layout"></script>
+  <script type="module" src="app.js?v=pink-studio"></script>
 </body>
 </html>
