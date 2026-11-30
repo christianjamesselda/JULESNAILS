@@ -1,5 +1,5 @@
 import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
-import { setupDatePicker } from './lib/date-picker.js?v=studio-1';
+import { setupDatePicker } from './lib/date-picker.js?v=studio-2';
 import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=1';
 
 (() => {
