@@ -40,7 +40,25 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .owner-link:hover { background: var(--accent-pale); }
 .owner-link .studio-icon, .footer-contact .studio-icon { width: 18px; height: 18px; }
 
-.studio-hero { width: min(1176px, calc(100% - 64px)); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); align-items: center; gap: clamp(26px, 5vw, 78px); padding: clamp(28px, 4.5vw, 58px); background: #f6e3ec; border: 1px solid #efdae4; border-radius: 14px; }
+.studio-hero {
+  --studio-gradient-space: ;
+  width: min(1176px, calc(100% - 64px));
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+  align-items: center;
+  gap: clamp(26px, 5vw, 78px);
+  padding: clamp(28px, 4.5vw, 58px);
+  background:
+    radial-gradient(ellipse 72% 79% at -26% 132%, #e3a5c229 98.6%, #bf75992b 99.3%, transparent 100%),
+    radial-gradient(ellipse 59% 100% at 111% -37%, #e9b7d041 98.8%, #bf75992b 99.4%, transparent 100%),
+    linear-gradient(125deg var(--studio-gradient-space), #fff5fa 7%, #f8e8f0 56%, #f1d6e5);
+  border: 1px solid #efdae4;
+  border-radius: 14px;
+}
+@supports (background: linear-gradient(in oklab, white, black)) {
+  .studio-hero { --studio-gradient-space: in oklab; }
+}
 .studio-hero:has(.studio-feature[hidden]) { grid-template-columns: minmax(0, 1fr); }
 .studio-hero h1 { margin: 0; font: 500 clamp(2.75rem, 5.2vw, 5.3rem)/1.03 var(--serif); letter-spacing: -.055em; }
 .studio-hero h1 em { color: var(--accent); font-weight: 400; }
@@ -54,7 +72,20 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .highlight-slide.is-split { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
 .highlight-art { position: relative; display: block; width: 100%; min-width: 0; min-height: 0; overflow: hidden; background: var(--accent-pale); }
 .highlight-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.highlight-copy { display: grid; grid-template-rows: auto minmax(min-content, 1fr) auto; gap: 12px; min-width: 0; min-height: 0; padding: clamp(14px, 2.3vw, 28px); overflow: auto; background: radial-gradient(ellipse at 100% 0, #f2d5e4, #fff8fb 76%); overflow-wrap: anywhere; }
+.highlight-copy {
+  display: grid;
+  grid-template-rows: auto minmax(min-content, 1fr) auto;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(14px, 2.3vw, 28px);
+  overflow: auto;
+  background:
+    radial-gradient(ellipse 93% 69% at 124% -12%, #f3cede88 99%, transparent 100%),
+    radial-gradient(ellipse 99% 74% at 124% -12%, transparent 98.6%, #b66b902f 99.3%, transparent 100%),
+    linear-gradient(150deg var(--studio-gradient-space), #fff8fb 23%, #f9edf4);
+  overflow-wrap: anywhere;
+}
 .highlight-kicker { display: inline-flex; align-items: center; gap: 7px; justify-self: start; color: var(--accent); font-size: .67rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .highlight-kicker::before { content: ""; width: 12px; border-top: 1px solid currentColor; }
 .highlight-info { display: grid; align-self: center; gap: 5px; }
