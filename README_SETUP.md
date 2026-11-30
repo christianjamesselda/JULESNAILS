@@ -46,3 +46,9 @@ ALTER TABLE jules_settings
 ```
 
 In Julia’s **Availability** page, choose a date and a start and end time, then select **Block availability**. A time block hides every three-hour appointment that would overlap it. Leave both times blank to block the full day.
+
+## Nail Art Portfolio
+
+In Julia’s dashboard, open **Portfolio**, select one or more photos, add titles or descriptions if desired, and click **Upload photos**. Uploads are stored in Neon as web-sized JPEGs. Newly uploaded photos are hidden until you choose **Publish**. Use **Move up** and **Move down** to change their order.
+
+The first upload creates the `nail_portfolio` table on existing sites. If the database role cannot create the table, run the `CREATE TABLE IF NOT EXISTS nail_portfolio` statement from `schema.sql` in the Neon SQL Editor for the production database.

@@ -109,6 +109,35 @@ dialog { width: min(1040px, calc(100vw - 36px)); max-width: none; max-height: mi
 .owner-sign-in input { width: 100%; min-height: 46px; margin-top: 6px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; }
 .owner-sign-in-error { margin: 8px 0; color: #98244c; font-size: 13px; }
 .owner-sign-in-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.portfolio { width: min(1120px, 100%); margin: 0 auto; padding: 0 28px 35px; }
+.portfolio-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.portfolio-header h2 { margin: 0; font: 800 clamp(1.45rem, 4vw, 2rem)/1.2 var(--sans); letter-spacing: -.035em; }
+.portfolio-controls { display: flex; gap: 6px; }
+.portfolio-controls button { min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); cursor: pointer; }
+.portfolio-controls button:hover { background: var(--accent-pale); }
+.portfolio-track { display: flex; overflow-x: auto; overscroll-behavior-x: contain; padding-block: 14px; }
+.portfolio-band { display: flex; flex: none; align-items: stretch; gap: 14px; padding-inline-end: 14px; }
+.portfolio-photo { display: block; flex: 0 0 clamp(144px, 24vw, 222px); width: clamp(144px, 24vw, 222px); aspect-ratio: 4 / 5; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--accent-pale); box-shadow: 0 4px 12px #60264016; cursor: zoom-in; }
+.portfolio-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.portfolio-photo:focus-visible { outline-offset: -4px; }
+.portfolio-viewer { width: fit-content; max-width: calc(100% - 24px); padding: 14px; border-radius: 20px; }
+.portfolio-viewer figure { margin: 0; }
+.portfolio-viewer figure img { display: block; width: auto; max-width: 100%; max-height: 70dvh; margin-inline: auto; object-fit: contain; border-radius: 12px; }
+.portfolio-viewer .dialog-close { z-index: 1; background: var(--paper); }
+.portfolio-viewer figcaption { max-width: 55ch; padding: 10px 4px 2px; }
+.portfolio-viewer h2, .portfolio-viewer p { margin: 0; overflow-wrap: anywhere; }
+.portfolio-viewer h2 { font-size: 17px; }
+.portfolio-viewer p { margin-top: 4px; color: var(--muted); white-space: pre-wrap; }
+.portfolio-upload .button { margin-top: 12px; }
+.portfolio-previews, .portfolio-admin-list { display: grid; gap: 12px; }
+.portfolio-editor { display: grid; grid-template-columns: 130px minmax(0, 1fr); align-items: start; gap: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.portfolio-editor img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--accent-pale); }
+.portfolio-fields, .portfolio-editor-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.portfolio-fields > .field { width: 100%; }
+.portfolio-fields .field textarea { min-height: 56px; }
+.portfolio-editor-actions .button { min-height: 42px; margin: 0; padding-inline: 12px; }
+.portfolio-visibility { color: var(--muted); font-size: 12px; }
+#portfolio-status { overflow-wrap: anywhere; color: var(--muted); font-size: 13px; }
 dialog:modal { overscroll-behavior: contain; }
 dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(36 31 28 / 48%); backdrop-filter: blur(3px); }
 .admin-shell { min-height: min(650px, 88dvh); display: grid; grid-template-columns: 235px minmax(0, 1fr); }
@@ -244,4 +273,8 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
   .client-details .two-up { grid-template-columns: minmax(0, 1fr); }
   .date-field { flex-basis: 140px; }
   .booking-month { font-size: 15px; }
+  .portfolio { padding-inline: 16px; }
+  .portfolio-editor { grid-template-columns: minmax(0, 1fr); }
+  .portfolio-editor img { max-width: 150px; }
+  .portfolio-editor-actions .button { min-height: 44px; }
 }

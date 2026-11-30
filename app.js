@@ -21,6 +21,7 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
     return body;
   };
   const auth = () => ({ 'x-admin-key': adminKey });
+  let portfolio;
   const manilaDate = date => new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'
   }).format(date);
@@ -265,13 +266,16 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
   document.querySelectorAll('.admin-tab').forEach(tab => tab.addEventListener('click', () => {
     document.querySelectorAll('.admin-tab').forEach(item => item.classList.toggle('active', item === tab));
     document.querySelectorAll('.admin-page').forEach(page => page.classList.toggle('active', page.dataset.page === tab.dataset.tab));
+    if (tab.dataset.tab === 'portfolio') portfolio?.loadOwner();
   }));
 
   document.getElementById('booking-filter').addEventListener('change', () => renderRequestCards());
   document.getElementById('refresh-bookings').addEventListener('click', () => renderRequests());
 
   async function renderAdmin() {
-    await Promise.all([renderRequests(), renderAvailability()]);
+    const tasks = [renderRequests(), renderAvailability()];
+    if (portfolio && document.querySelector('[data-page="portfolio"]').classList.contains('active')) tasks.push(portfolio.loadOwner());
+    await Promise.all(tasks);
   }
 
   async function renderRequests() {
@@ -473,7 +477,7 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
     }
   });
 
-  function compressImage(file) {
+  function compressImage(file, maxSize = 1200) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = reject;
@@ -481,7 +485,7 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
         const image = new Image();
         image.onerror = reject;
         image.onload = () => {
-          const scale = Math.min(1, 1200 / Math.max(image.width, image.height));
+          const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
           const canvas = document.createElement('canvas');
           canvas.width = Math.round(image.width * scale);
           canvas.height = Math.round(image.height * scale);
@@ -495,4 +499,10 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
   }
 
   loadSettings();
+  import('./lib/portfolio.js?v=1').then(({ setupPortfolio }) => {
+    portfolio = setupPortfolio({ api, auth, compressImage });
+    if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
+  }).catch(() => {
+    document.getElementById('portfolio-status').textContent = 'The portfolio could not load. Refresh the page to try again.';
+  });
 })();

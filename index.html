@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=owner-keyboard" />
+  <link rel="stylesheet" href="styles.css?v=nail-portfolio" />
 </head>
 <body>
   <header class="topbar">
@@ -97,9 +97,28 @@
       </div>
     </section>
 
+    <section class="portfolio" id="portfolio" aria-labelledby="portfolio-title" hidden>
+      <div class="portfolio-header">
+        <h2 id="portfolio-title">Nail Art Portfolio</h2>
+        <div class="portfolio-controls" id="portfolio-controls" hidden>
+          <button type="button" id="portfolio-pause">Pause</button>
+          <button type="button" id="portfolio-previous" aria-label="Previous designs">←</button>
+          <button type="button" id="portfolio-next" aria-label="Next designs">→</button>
+        </div>
+      </div>
+      <div class="portfolio-track" id="portfolio-track" aria-label="Nail designs"></div>
+    </section>
   </main>
 
   <footer><a class="footer-brand" href="#booking">Jules Nail Studio</a><a href="mailto:diegajuliamay@gmail.com">Questions? Email Julia</a></footer>
+
+  <dialog class="portfolio-viewer" id="portfolio-viewer" aria-labelledby="portfolio-viewer-title">
+    <button type="button" class="dialog-close" id="portfolio-viewer-close" aria-label="Close photo" autofocus>×</button>
+    <figure>
+      <img id="portfolio-viewer-image" alt="" />
+      <figcaption><h2 id="portfolio-viewer-title"></h2><p id="portfolio-viewer-description"></p></figcaption>
+    </figure>
+  </dialog>
 
   <dialog class="owner-sign-in" id="owner-sign-in" aria-labelledby="owner-sign-in-title">
     <form id="owner-sign-in-form">
@@ -123,6 +142,7 @@
         <nav class="admin-nav" aria-label="Owner dashboard">
           <button class="admin-tab active" data-tab="requests" type="button">Booking requests</button>
           <button class="admin-tab" data-tab="availability" type="button">Availability</button>
+          <button class="admin-tab" data-tab="portfolio" type="button">Portfolio</button>
           <button class="admin-tab" data-tab="share" type="button">Share booking link</button>
         </nav>
       </aside>
@@ -170,6 +190,20 @@
           <p class="notice">Availability and appointment requests are shared across devices.</p>
         </section>
 
+        <section class="admin-page" data-page="portfolio">
+          <h2>Portfolio management</h2>
+          <form class="availability-card portfolio-upload" id="portfolio-upload">
+            <label class="field">Add nail design photos
+              <input id="portfolio-files" type="file" accept="image/*" multiple required />
+            </label>
+            <p class="muted small">Photos start hidden. Publish the ones you want clients to see.</p>
+            <div class="portfolio-previews" id="portfolio-previews"></div>
+            <button class="button primary" type="submit">Upload photos</button>
+          </form>
+          <p id="portfolio-status" role="status"></p>
+          <div class="portfolio-admin-list" id="portfolio-admin-list"></div>
+        </section>
+
         <section class="admin-page" data-page="share">
           <span class="eyebrow">LET PEOPLE FIND YOU</span><h2>Share your booking link</h2>
           <p class="muted">Copy your website link or make a QR code for your studio and socials.</p>
@@ -179,6 +213,6 @@
       </div>
     </div>
   </dialog>
-  <script type="module" src="app.js?v=owner-keyboard"></script>
+  <script type="module" src="app.js?v=nail-portfolio"></script>
 </body>
 </html>
