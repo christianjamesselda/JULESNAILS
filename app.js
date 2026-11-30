@@ -578,7 +578,7 @@ import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=2';
   }
 
   loadSettings();
-  import('./lib/portfolio.js?v=studio-2').then(({ setupPortfolio }) => {
+  import('./lib/portfolio.js?v=hero-parallax').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
   }).catch(() => {
