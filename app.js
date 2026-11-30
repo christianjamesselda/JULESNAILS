@@ -230,7 +230,7 @@
             body: JSON.stringify({ id: button.dataset.id, status: button.dataset.status })
           });
           if (button.dataset.status === 'confirmed' && !result.emailSent) {
-            alert('The booking is confirmed, but the customer email could not be sent. Check the mailer setup.');
+            alert(`The booking is confirmed. Email delivery could not be verified.\n\n${result.emailError || 'Check Apps Script Executions for the latest doPost entry.'}`);
           }
           await renderRequests();
           await fillSlots();

@@ -6,11 +6,11 @@ function doPost(e) {
     const secret = PropertiesService.getScriptProperties().getProperty('MAIL_WEBHOOK_KEY');
     if (!secret) {
       console.error('Mailer: webhook secret is not configured.');
-      return output({ ok: false });
+      return output({ ok: false, code: 'missing_secret' });
     }
     if (payload.key !== secret) {
       console.error('Mailer: webhook authentication failed.');
-      return output({ ok: false });
+      return output({ ok: false, code: 'invalid_key' });
     }
     stage = 'validate_message';
     const to = String(payload.to || '').trim();
@@ -18,7 +18,7 @@ function doPost(e) {
     const body = String(payload.text || '').slice(0, 8000);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to) || !subject || !body) {
       console.error('Mailer: message validation failed.');
-      return output({ ok: false });
+      return output({ ok: false, code: 'invalid_message' });
     }
     stage = 'send_email';
     MailApp.sendEmail({ to: to, subject: subject, body: body, name: 'Jules Nail Studio' });
@@ -31,8 +31,12 @@ function doPost(e) {
       /authoriz|permission|scope|access denied/i.test(message) ? 'permission_or_authorization' :
       'unexpected_error';
     console.error('Mailer: request failed. Stage: ' + stage + '; category: ' + category + '.');
-    return output({ ok: false });
+    return output({ ok: false, code: category });
   }
+}
+
+function authorizeMailer() {
+  console.log('Remaining daily email quota: ' + MailApp.getRemainingDailyQuota());
 }
 
 function output(value) {

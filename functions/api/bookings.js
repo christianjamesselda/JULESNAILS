@@ -21,7 +21,7 @@ export async function onRequest({ request, env }) {
     }
     if (request.method === 'POST') {
       const b = await request.json(), name = String(b.name || '').trim(), email = String(b.email || '').trim(), date = String(b.date || ''), time = String(b.time || ''), notes = String(b.notes || '').trim(), photo = String(b.photoData || '');
-      if (name.length < 1 || name.length > 80 || email.length > 120 || !/^\S+@\S+\.\S+$/.test(email) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):00$/.test(time) || notes.length > 700 || photo.length > 3_500_000 || (photo && !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(photo))) return json({ error: 'Please check your details, date, time, and photo size.' }, 400);
+      if (name.length < 1 || name.length > 80 || email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):00$/.test(time) || notes.length > 700 || photo.length > 3_500_000 || (photo && !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(photo))) return json({ error: 'Please check your details, date, time, and photo size.' }, 400);
       const settings = await getSettings(sql), dow = new Date(`${date}T12:00:00Z`).getUTCDay();
       if (settings.blocked.some(x => x.date === date) || !settings.openDays.includes(dow) || !slotsForDate(date,settings.openingTime).includes(time)) return json({ error: 'That date or time is no longer available. Please choose another.' }, 409);
       if (new Date(`${date}T${time}:00+08:00`) <= new Date()) return json({ error: 'Please choose a future appointment.' }, 400);
@@ -30,9 +30,11 @@ export async function onRequest({ request, env }) {
         const id = rows[0].id, when = `${date} at ${time} (Philippine time, four hours)`;
         const receipt = `Hi ${name},\n\nWe received your appointment request for ${when}.\n\nThis is a request, not a confirmed appointment. Julia will review it and send you a separate confirmation email if she can accept the time.\n\nThank you for choosing Jules Nail Studio.\nJulia`;
         const msg = `New nail appointment request\n\n${name} (${email})\n${when}\n\nNotes: ${notes || 'None'}\nReference photo: ${b.photoName || 'None'}\n\nOpen the Jules Nail Studio owner dashboard to confirm or decline.`;
-        const receiptSent = await sendEmail(env,email,'We received your Jules Nail Studio booking request',receipt);
-        const notified = await sendEmail(env,env.JULIA_EMAIL || 'diegajuliamay@gmail.com','New Jules Nail Studio booking request',msg);
-        return json({ id, receiptSent, notificationSent: notified }, 201);
+        const [receiptResult, notificationResult] = await Promise.all([
+          sendEmail(env, email, 'We received your Jules Nail Studio booking request', receipt),
+          sendEmail(env, env.JULIA_EMAIL || 'diegajuliamay@gmail.com', 'New Jules Nail Studio booking request', msg),
+        ]);
+        return json({ id, receiptSent: receiptResult.emailSent, notificationSent: notificationResult.emailSent }, 201);
       } catch (err) { if (err?.code === '23505') return json({ error: 'Someone just booked that time. Please choose another.' }, 409); throw err; }
     }
     if (request.method === 'PATCH') {
@@ -41,9 +43,10 @@ export async function onRequest({ request, env }) {
       if (!/^[0-9a-f-]{36}$/i.test(String(id)) || !['confirmed','cancelled'].includes(status)) return json({ error: 'Invalid booking update.' }, 400);
       const rows = await sql`UPDATE appointments SET status=${status} WHERE id=${id}::uuid AND status IN ('pending','confirmed') RETURNING customer_name AS name,customer_email AS email,to_char(appointment_date,'YYYY-MM-DD') AS date,to_char(start_time,'HH24:MI') AS time`;
       if (!rows.length) return json({ error: 'Booking not found.' }, 404);
-      let emailSent = false;
-      if (status === 'confirmed') { const b = rows[0]; emailSent = await sendEmail(env,b.email,'Your Jules Nail Studio appointment is confirmed',`Hi ${b.name},\n\nYour Jules Nail Studio appointment is confirmed for ${b.date} at ${b.time} (Philippine time). Your appointment is four hours.\n\nJulia looks forward to seeing you!\nJules Nail Studio`); }
-      return json({ status,emailSent });
+      if (status !== 'confirmed') return json({ status, emailSent: false });
+      const b = rows[0];
+      const delivery = await sendEmail(env, b.email, 'Your Jules Nail Studio appointment is confirmed', `Hi ${b.name},\n\nYour Jules Nail Studio appointment is confirmed for ${b.date} at ${b.time} (Philippine time). Your appointment is four hours.\n\nJulia looks forward to seeing you!\nJules Nail Studio`);
+      return json({ status, ...delivery });
     }
     return methodNotAllowed('GET, POST, PATCH');
   } catch { return json({ error: 'The booking service could not complete that request. Please try again.' }, 500); }

@@ -15,9 +15,15 @@ Cloudflare’s [static HTML Pages guide](https://developers.cloudflare.com/pages
 1. Create a Neon PostgreSQL database and run `schema.sql` once in Neon’s SQL Editor. Copy its pooled connection string.
 2. Create a Google Apps Script project from `mailer/Code.gs` while signed in to Julia’s Gmail account. Add a Script Property named `MAIL_WEBHOOK_KEY` with a long random value. Deploy it as a Web app that executes as Julia and allows anyone to access it; approve email sending and copy its `/exec` URL. Google documents [web app deployment](https://developers.google.com/apps-script/guides/web).
 3. In the Cloudflare Pages project, open **Settings → Variables and Secrets** and add `DATABASE_URL`, `ADMIN_PASSWORD`, `GOOGLE_MAILER_URL`, `GOOGLE_MAILER_KEY` (the same value as the Apps Script key), and `JULIA_EMAIL=diegajuliamay@gmail.com`.
-4. Redeploy after adding environment variables.
+4. Redeploy after adding environment variables. The booking API also accepts `MAIL_WEBHOOK_URL` and `MAIL_WEBHOOK_KEY` as fallback Cloudflare variable names.
 
 Customers don’t need accounts. Julia opens **Julia’s studio** and enters the private admin password. Pending requests reserve their slot until Julia confirms, declines, or cancels them. Appointment times use Philippine time. Keep passwords and service keys private; enter them in the provider dashboards, not in chat.
+
+## Verify booking email
+
+In Julia’s Apps Script editor, run `authorizeMailer` and grant the requested permission. The execution log shows the remaining daily email quota. For an existing deployment, go to **Deploy → Manage deployments → Edit**, select **New version**, then deploy so the existing `/exec` URL serves the updated script. Set **Execute as** to Julia and **Who has access** to **Anyone** so Cloudflare can call the script without signing in.
+
+Confirm the Cloudflare Pages **Production** settings contain the deployed `/exec` URL and that the configured mailer key matches the Apps Script `MAIL_WEBHOOK_KEY`. Redeploy Pages. Submit a booking with a test inbox, verify the request receipt and Julia’s notification, then choose **Confirm & email** and verify the separate confirmation arrives. If a message fails, check Apps Script **Executions** and Cloudflare Pages Functions logs for the error code.
 
 ## Hostinger domain
 
