@@ -1,6 +1,6 @@
 import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
-import { setupDatePicker } from './lib/date-picker.js?v=studio-2';
-import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=1';
+import { setupDatePicker } from './lib/date-picker.js?v=studio-3';
+import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=2';
 
 (() => {
   const form = document.getElementById('booking-form');
@@ -176,12 +176,45 @@ import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=1';
   });
 
   const dialog = document.getElementById('admin-dialog');
+  const sidebar = document.getElementById('admin-sidebar');
+  const drawer = document.getElementById('admin-drawer');
+  const menuButton = document.getElementById('admin-menu');
+  const ownerNavigation = document.getElementById('admin-navigation');
+  const compactDashboard = matchMedia('(max-width: 760px)');
   const ownerButton = document.getElementById('admin-open');
   const signInDialog = document.getElementById('owner-sign-in');
   const signInForm = document.getElementById('owner-sign-in-form');
   const passwordInput = document.getElementById('owner-password');
   const signInError = document.getElementById('owner-sign-in-error');
   let signInRequest;
+
+  function placeOwnerNavigation() {
+    const host = compactDashboard.matches ? drawer : sidebar;
+    if (ownerNavigation.parentElement === host) return;
+    const focused = ownerNavigation.contains(document.activeElement) || drawer.open;
+    if (drawer.open) {
+      drawer.close();
+      menuButton.setAttribute('aria-expanded', 'false');
+    }
+    host.append(ownerNavigation);
+    if (dialog.open && focused) {
+      const target = compactDashboard.matches ? menuButton : ownerNavigation.querySelector('[aria-current="page"]');
+      target?.focus({ preventScroll: true });
+    }
+  }
+  compactDashboard.addEventListener('change', placeOwnerNavigation);
+  placeOwnerNavigation();
+  menuButton.addEventListener('click', () => {
+    drawer.showModal();
+    menuButton.setAttribute('aria-expanded', 'true');
+  });
+  document.getElementById('admin-drawer-close').addEventListener('click', () => drawer.close());
+  drawer.addEventListener('close', () => menuButton.setAttribute('aria-expanded', String(drawer.open)));
+  drawer.addEventListener('click', event => {
+    if (event.target !== drawer) return;
+    const box = drawer.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) drawer.close();
+  });
 
   async function openOwnerDashboard() {
     await renderAdmin();
@@ -254,7 +287,16 @@ import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=1';
       else item.removeAttribute('aria-current');
     });
     document.querySelectorAll('.admin-page').forEach(page => page.classList.toggle('active', page.dataset.page === tab.dataset.tab));
-    revealStudioContent(document.querySelector('.admin-page.active'), 4);
+    const page = document.querySelector('.admin-page.active');
+    if (drawer.open) {
+      drawer.close();
+      menuButton.setAttribute('aria-expanded', 'false');
+      const heading = page.querySelector('h2');
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+    dialog.scrollTo({ top: 0, behavior: 'instant' });
+    revealStudioContent(page, 4);
     if (tab.dataset.tab === 'portfolio') portfolio?.loadOwner();
   }));
 
@@ -536,7 +578,7 @@ import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=1';
   }
 
   loadSettings();
-  import('./lib/portfolio.js?v=studio-1').then(({ setupPortfolio }) => {
+  import('./lib/portfolio.js?v=studio-2').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
   }).catch(() => {
