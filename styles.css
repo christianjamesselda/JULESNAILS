@@ -212,10 +212,15 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
 .admin-label { display: block; max-width: 250px; margin-bottom: 14px; color: #514b46; font-size: 12px; font-weight: 600; }
 .admin-label select { display: block; }
 .small { font-size: 11px; }
-.block-date-row { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(120px, 1fr) auto; gap: 8px; align-items: end; }
-.block-date-row input { min-width: 0; margin: 0; font-size: 14px; }
+.block-date-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 8px; align-items: end; }
+.block-date-row + .block-date-row { margin-top: 10px; }
+.block-date-row .admin-label { min-width: 0; max-width: none; margin: 0; }
+.block-date-row input, .block-date-row select { min-width: 0; font-size: 16px; }
+.block-date-row input { margin: 0; }
+.block-date-row .button { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
 .blocked-list { margin-top: 12px; display: grid; gap: 6px; }
 .blocked-item { padding: 9px 10px; display: flex; justify-content: space-between; gap: 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: #625a54; font-size: 11px; }
+.blocked-item span { min-width: 0; overflow-wrap: anywhere; }
 .blocked-item button { border: 0; background: transparent; color: var(--accent-dark); cursor: pointer; }
 .notice { padding: 12px; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); font-size: 11px; line-height: 1.65; }
 .notice a { color: var(--accent-dark); }
@@ -267,9 +272,7 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
   .refresh-bookings { margin-left: 0; }
   .weekday-grid { gap: 4px; }
   .day-toggle { min-height: 44px; font-size: 9px; }
-  .block-date-row { grid-template-columns: 1fr 1fr; }
-  .block-date-row .button { grid-column: 1 / -1; }
-  .block-date-row input { font-size: 13px; }
+  .block-date-row .button { justify-self: stretch; }
   .request-actions .button { flex: 1 1 auto; min-height: 44px; }
 }
 
