@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=polaroid-shuffle" />
+  <link rel="stylesheet" href="styles.css?v=editorial-polaroid" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -31,7 +31,10 @@
         <a class="button primary studio-book" href="#booking">Book an appointment <span data-icon="arrow-up-right"></span></a>
       </div>
       <section class="studio-feature" id="studio-feature" aria-label="Studio highlights" aria-roledescription="carousel" hidden>
-        <div class="highlight-viewport" id="highlight-viewport" role="group"><div class="highlight-reel" id="highlight-reel"></div></div>
+        <div class="highlight-viewport" id="highlight-viewport" role="group">
+          <div class="highlight-float"><div class="highlight-picture-stack"><div class="highlight-reel" id="highlight-reel"></div></div></div>
+        </div>
+        <button class="highlight-motion" id="highlight-motion" type="button" hidden>Pause highlights</button>
       </section>
     </section>
 
@@ -284,6 +287,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=polaroid-shuffle"></script>
+  <script type="module" src="app.js?v=editorial-polaroid"></script>
 </body>
 </html>

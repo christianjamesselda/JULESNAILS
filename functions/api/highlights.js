@@ -2,7 +2,7 @@ import { getSql, json, methodNotAllowed, requireAdmin } from '../../lib/shared.j
 
 const initial = {
   includePortfolio: true,
-  slides: [{ title: '₱299 Nail Promo', text: '', imageId: '', until: '2026-12-20' }],
+  slides: [],
 };
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
