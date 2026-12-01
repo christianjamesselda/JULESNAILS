@@ -54,7 +54,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .highlight-viewport[tabindex="0"] { cursor: grab; }
 .highlight-viewport[tabindex="0"]:active { cursor: grabbing; }
 .highlight-slide { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); flex: 0 0 100%; min-width: 0; height: 100%; overflow: hidden; border: 5px solid transparent; border-radius: 16px; background: var(--paper) padding-box; }
-.highlight-slide.is-split { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+.highlight-slide.is-split { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); background: linear-gradient(to right, transparent 26%, var(--paper) 26%) padding-box; }
+.highlight-slide:not(.is-split):has(.highlight-art) { background: transparent; }
 /* From Uiverse.io by janisar-hyder - https://uiverse.io/janisar-hyder/dull-lionfish-98
    MIT License, Copyright (c) janisar-hyder (Muhammad Janisar)
 
@@ -76,9 +77,9 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
    SOFTWARE. */
 .highlight-art { display: grid; place-items: center; min-width: 0; min-height: 0; container-type: size; }
-.highlight-picture-stack { position: relative; isolation: isolate; width: min(76%, 400px); width: min(76cqw, 72cqh, 400px); transition: transform .25s ease; }
+.highlight-picture-stack { position: relative; display: grid; isolation: isolate; width: min(76%, 400px); width: min(76cqw, 72cqh, 400px); transition: transform .25s ease; }
 .highlight-picture-frame, .highlight-picture-stack::before, .highlight-picture-stack::after { border: 3px solid #a85b80; background: var(--paper); }
-.highlight-picture-frame { padding: 5% 5% 15%; }
+.highlight-picture-frame { grid-area: 1 / 1; padding: 5% 5% 15%; }
 .highlight-picture-stack::before, .highlight-picture-stack::after { content: ""; position: absolute; z-index: -1; inset: 0; background: #f9e0ec; transition: transform .15s ease; }
 .highlight-picture-stack::before { transform: translateY(-2%) rotate(-6deg); }
 .highlight-picture-stack::after { transform: translateY(2%) rotate(6deg); }
@@ -102,7 +103,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .highlight-book:hover .studio-icon { transform: translateX(3px); }
 .highlight-viewport:focus-visible { outline-offset: -4px; }
 @container (max-width: 400px) {
-  .highlight-slide.is-split { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .highlight-slide.is-split { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr); background-image: linear-gradient(to bottom, transparent 27%, var(--paper) 27%); }
   .highlight-copy { gap: 6px; padding: 12px 14px; }
 }
 @media (prefers-reduced-motion: no-preference) {
