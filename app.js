@@ -580,7 +580,7 @@ import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=3';
   }
 
   loadSettings();
-  import('./lib/portfolio.js?v=highlights-three-seconds').then(({ setupPortfolio }) => {
+  import('./lib/portfolio.js?v=picture-stack').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
     if (dialog.open && document.querySelector('[data-page="highlights"]').classList.contains('active')) portfolio.loadHighlights();
