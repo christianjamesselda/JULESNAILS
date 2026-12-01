@@ -140,18 +140,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .highlight-copy .highlight-book { min-height: 44px; margin-top: 3px; padding: 6px 14px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .75rem; line-height: 1.2; }
 .highlight-copy .highlight-book:hover { background: var(--ink); }
 .highlight-book .studio-icon { width: 18px; height: 18px; }
-.highlight-motion {
-  display: block;
-  min-height: 44px;
-  margin: -8px auto 0;
-  padding: 0 10px;
-  border: 0;
-  background: transparent;
-  color: var(--accent-dark);
-  font-size: .75rem;
-  cursor: pointer;
-}
-.highlight-motion:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: no-preference) {
   .highlight-float { animation: highlight-float 7s ease-in-out infinite; animation-play-state: paused; }
   .highlight-motion-active .highlight-float { animation-play-state: running; }
