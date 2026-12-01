@@ -81,6 +81,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .highlight-navigation { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: -8px; color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
 .highlight-navigation .date-arrow { width: 44px; border: 1px solid #d9aabe; background: var(--paper); transition: background .18s ease; }
 .highlight-navigation .date-arrow:hover { background: var(--accent-pale); }
+@media (min-width: 761px) { .highlight-navigation { display: none; } }
 .studio-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .highlight-float { width: min(85%, 490px); }
 .highlight-picture-stack { position: relative; isolation: isolate; }
