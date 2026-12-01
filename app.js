@@ -7,6 +7,7 @@ import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=3';
   const dateInput = form.elements.date;
   const timeSlots = document.getElementById('time-slots');
   const successPanel = document.getElementById('booking-success');
+  const bookingError = document.getElementById('booking-error');
   let settings = null;
   let selectedTime = '';
   let adminKey = sessionStorage.getItem('jules-admin-key') || '';
@@ -94,6 +95,13 @@ import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=3';
     datePicker.refresh();
     await fillSlots();
   }
+
+  function showBookingError(message) {
+    bookingError.textContent = message;
+    bookingError.hidden = false;
+    bookingError.focus();
+  }
+
   form.elements.reference.addEventListener('change', () => {
     const file = form.elements.reference.files[0];
     document.getElementById('file-name').textContent = file
@@ -104,6 +112,7 @@ import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=3';
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!form.reportValidity()) return;
+    bookingError.hidden = true;
     if (!dateInput.value) {
       document.getElementById('slot-note').textContent = 'Choose an available date to continue.';
       document.getElementById('booking-month').focus();
@@ -111,12 +120,12 @@ import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=3';
     }
     if (!selectedTime) {
       document.getElementById('slot-note').textContent = 'Choose one of the available start times to continue.';
-      timeSlots.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      (timeSlots.querySelector('.time-option') || timeSlots).focus();
       return;
     }
     const file = form.elements.reference.files[0];
     if (file && file.size > 8 * 1024 * 1024) {
-      alert('That photo is over 8 MB. Please choose a smaller image.');
+      showBookingError('Choose a reference photo smaller than 8 MB.');
       return;
     }
 
@@ -153,9 +162,9 @@ import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=3';
         weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila'
       })} · ${formatTime(bookingTime)} · ${form.elements.email.value.trim()}`;
       datePicker.refresh();
-      successPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('booking-success-title').focus();
     } catch (error) {
-      alert(error.message);
+      showBookingError(error.message);
       if (/time|date|available|booked/i.test(error.message)) {
         await refreshBookingAvailability();
       }
@@ -169,10 +178,11 @@ import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=3';
     form.reset();
     datePicker.clear();
     form.hidden = false;
+    bookingError.hidden = true;
     successPanel.hidden = true;
     document.getElementById('file-name').textContent = 'JPG, PNG, or WebP. Maximum 8 MB.';
     fillSlots();
-    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('booking-month').focus();
   });
 
   const dialog = document.getElementById('admin-dialog');
@@ -580,7 +590,7 @@ import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=3';
   }
 
   loadSettings();
-  import('./lib/portfolio.js?v=polaroid-autoplay').then(({ setupPortfolio }) => {
+  import('./lib/portfolio.js?v=studio-refinement').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
     if (dialog.open && document.querySelector('[data-page="highlights"]').classList.contains('active')) portfolio.loadHighlights();
