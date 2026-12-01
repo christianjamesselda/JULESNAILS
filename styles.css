@@ -78,8 +78,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .highlight-viewport[tabindex="0"] { cursor: grab; }
 .highlight-viewport[tabindex="0"]:active { cursor: grabbing; }
 .highlight-viewport:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.highlight-navigation { margin-top: -8px; color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; text-align: center; }
-@media (min-width: 761px) { .highlight-navigation { display: none; } }
 .studio-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .highlight-float { width: min(85%, 490px); }
 .highlight-picture-stack { position: relative; isolation: isolate; }
