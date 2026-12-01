@@ -272,7 +272,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .success-summary { margin: 17px 0; padding: 13px; border-radius: 7px; background: var(--page); color: #5d554f; font-size: 12px; line-height: 1.7; }
 
 footer { width: min(1176px, calc(100% - 64px)); min-height: 82px; margin: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--line); color: var(--ink); font-size: 13px; }
-.footer-brand { font: 600 18px var(--serif); }
 .footer-contact { min-height: 44px; display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }
 /* From Uiverse.io by vinodjangid07 */
 .footer-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
@@ -308,7 +307,7 @@ footer { width: min(1176px, calc(100% - 64px)); min-height: 82px; margin: auto; 
 }
 @media (max-width: 480px) {
   footer { flex-wrap: wrap; padding-block: 12px; }
-  .footer-actions { position: relative; justify-content: flex-start; }
+  .footer-actions { position: relative; }
   .footer-social { position: static; }
 }
 
@@ -461,7 +460,6 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
   .submit-row .button { width: 100%; }
   .submit-note { font-size: 9px; }
   footer { min-height: 57px; font-size: 11px; }
-  .footer-brand { font-size: 15px; }
   .admin-brand .brand-mark { width: 30px; height: 30px; }
   .admin-content { padding: 28px 16px 24px; overflow: visible; }
   .admin-page > h2 { font-size: 28px; }
