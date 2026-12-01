@@ -274,6 +274,43 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 footer { width: min(1176px, calc(100% - 64px)); min-height: 82px; margin: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--line); color: var(--ink); font-size: 13px; }
 .footer-brand { font: 600 18px var(--serif); }
 .footer-contact { min-height: 44px; display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }
+/* From Uiverse.io by vinodjangid07 */
+.footer-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.footer-social { position: relative; color: var(--accent-dark); }
+.footer-social-link { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 12px; }
+.footer-social-layer { position: relative; display: block; width: 36px; height: 36px; pointer-events: none; }
+.footer-social-layer > span { position: absolute; display: grid; place-items: center; inset: 0; border: 1px solid #a95c81; border-radius: 11px; }
+.footer-social-layer > span:last-child { background: linear-gradient(145deg, #fff6fa, #efd1e0); }
+.footer-social-facebook .footer-social-layer > span { border-radius: 50%; }
+.footer-social-facebook .footer-social-layer > span:last-child { background: #f3dbe7; }
+.footer-social-layer svg { width: 20px; height: 20px; }
+.footer-social-preview { position: absolute; z-index: 3; right: 0; bottom: calc(100% + 12px); min-width: 147px; padding: 9px 12px; border: 1px solid #ddafc5; border-radius: 10px; background: var(--paper); box-shadow: 0 6px 18px #4922361a; font-size: .8rem; visibility: hidden; }
+.footer-social-preview::after { content: ""; position: absolute; inset: 100% 0 auto; height: 13px; }
+.footer-social:has(:focus-visible) { --social-angle: -20deg; --social-skew: 11deg; --social-offset: 3px; }
+.footer-social:has(:focus-visible) .footer-social-preview { visibility: visible; }
+@media (hover: hover) {
+  .footer-social:hover { --social-angle: -20deg; --social-skew: 11deg; --social-offset: 3px; }
+  .footer-social:hover .footer-social-preview { visibility: visible; }
+}
+.footer-social-preview > span { display: block; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .footer-social-layer { transform: rotate(var(--social-angle, 0deg)) skew(var(--social-skew, 0deg)); transition: transform .25s ease; }
+  .footer-social-layer > span { transform: translate(var(--layer-shift, 0px), calc(-1 * var(--layer-shift, 0px))); transition: transform .25s ease; }
+  .footer-social-layer > span:nth-child(2) { --layer-shift: var(--social-offset, 0px); opacity: .45; }
+  .footer-social-layer > span:nth-child(3) { --layer-shift: calc(var(--social-offset, 0px) * 2); opacity: .6; }
+  .footer-social-layer > span:nth-child(4) { --layer-shift: calc(var(--social-offset, 0px) * 3); opacity: .8; }
+  .footer-social-layer > span:nth-child(5) { --layer-shift: calc(var(--social-offset, 0px) * 4); }
+  .footer-social-preview { opacity: 0; transform: translateY(5px); transition: opacity .2s ease, transform .2s ease, visibility .2s; }
+  .footer-social:has(:focus-visible) .footer-social-preview { opacity: 1; transform: translateY(0); }
+  @media (hover: hover) {
+    .footer-social:hover .footer-social-preview { opacity: 1; transform: translateY(0); }
+  }
+}
+@media (max-width: 480px) {
+  footer { flex-wrap: wrap; padding-block: 12px; }
+  .footer-actions { position: relative; justify-content: flex-start; }
+  .footer-social { position: static; }
+}
 
 dialog { width: min(1040px, calc(100vw - 36px)); max-width: none; max-height: min(88dvh, 850px); padding: 0; overflow-y: auto; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); color: var(--ink); box-shadow: 0 24px 90px rgb(0 0 0 / 20%); }
 .owner-sign-in, .booking-delete-dialog { width: min(400px, calc(100% - 32px)); padding: 22px; }
