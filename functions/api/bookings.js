@@ -2,6 +2,50 @@ import { getSql, json, methodNotAllowed, requireAdmin, getSettings, availableSta
 import { appointmentMinutes, formatTime, timeMinutes } from '../../lib/time.js';
 import { bookingEmail } from '../../lib/booking-email.js';
 
+const bookingId = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
+const isoDate = /^\d{4}-\d{2}-\d{2}$/;
+
+async function reschedule(sql, env, { id, date, time, originalDate, originalTime }) {
+  if (![id, date, time, originalDate, originalTime].every(value => typeof value === 'string') ||
+      !bookingId.test(id) || !isoDate.test(date) || !isoDate.test(originalDate) ||
+      !/^([01]\d|2[0-3]):00$/.test(time) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(originalTime)) {
+    return json({ error: 'Choose a valid new date and time.' }, 400);
+  }
+  if (date === originalDate && time === originalTime) return json({ error: 'Choose a different time.' }, 400);
+  const start = new Date(`${date}T${time}:00+08:00`);
+  const day = new Date(`${date}T12:00:00Z`);
+  if (!Number.isFinite(+start) || !day.toISOString().startsWith(date) || start <= new Date() ||
+      !availableStarts(date, await getSettings(sql)).includes(time)) {
+    return json({ error: 'That date or time is unavailable. Choose another time.' }, 409);
+  }
+  try {
+    const [, rows] = await sql.transaction([
+      sql`SELECT pg_advisory_xact_lock(764221, ${date}::date - DATE '2000-01-01')`,
+      sql`WITH moved AS (
+        UPDATE appointments AS target SET appointment_date=${date}::date, start_time=${time}::time
+        WHERE target.id=${id}::uuid AND target.status IN ('pending','confirmed')
+          AND target.appointment_date=${originalDate}::date AND target.start_time=${originalTime}::time
+          AND NOT EXISTS (
+            SELECT 1 FROM appointments AS other WHERE other.appointment_date=${date}::date
+              AND other.id<>target.id AND other.status IN ('pending','confirmed')
+              AND abs(extract(epoch FROM (other.start_time - ${time}::time))) < ${appointmentMinutes * 60}
+          )
+        RETURNING id, customer_name AS name, customer_email AS email, status
+      ), reset_reminder AS (
+        DELETE FROM booking_reminders USING moved WHERE booking_reminders.appointment_id=moved.id
+      ) SELECT * FROM moved`,
+    ], { isolationLevel: 'ReadCommitted' });
+    if (!rows.length) return json({ error: 'The slot was taken or the booking changed. Close this window and refresh booking requests.' }, 409);
+    const booking = rows[0];
+    const email = bookingEmail({ ...booking, date, time }, booking.status === 'confirmed', false, true);
+    const delivery = await sendEmail(env, booking.email, 'Your Jules Nail Studio booking time has changed', email.text, email.html);
+    return json({ status: booking.status, ...delivery });
+  } catch (error) {
+    if (error?.code === '23505') return json({ error: 'That slot was just booked. Choose another time.' }, 409);
+    throw error;
+  }
+}
+
 function openStarts(date, settings, reserved) {
   return availableStarts(date, settings).filter(time =>
     reserved.every(start => Math.abs(start - timeMinutes(time)) >= appointmentMinutes));
@@ -37,7 +81,8 @@ export async function onRequest({ request, env }) {
   if (!sql) return json({ error: 'Booking service setup is incomplete. Please contact Julia directly.' }, 503);
   try {
     const url = new URL(request.url);
-    const ownerRequest = ['PATCH', 'DELETE'].includes(request.method) ||
+    const rescheduleId = url.searchParams.get('reschedule');
+    const ownerRequest = ['PATCH', 'DELETE'].includes(request.method) || rescheduleId !== null ||
       (request.method === 'GET' && !url.searchParams.has('date') && !url.searchParams.has('month'));
     if (ownerRequest) {
       if (!env.ADMIN_PASSWORD?.trim()) {
@@ -53,9 +98,9 @@ export async function onRequest({ request, env }) {
       }
       const date = url.searchParams.get('date');
       if (date !== null) {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: 'Choose a valid date.' }, 400);
+        if (!isoDate.test(date) || (rescheduleId !== null && !bookingId.test(rescheduleId))) return json({ error: 'Choose a valid date.' }, 400);
         const settings = await getSettings(sql);
-        const taken = await sql`SELECT to_char(start_time,'HH24:MI') AS time FROM appointments WHERE appointment_date=${date}::date AND status IN ('pending','confirmed')`;
+        const taken = await sql`SELECT to_char(start_time,'HH24:MI') AS time FROM appointments WHERE appointment_date=${date}::date AND status IN ('pending','confirmed') AND id IS DISTINCT FROM ${rescheduleId}::uuid`;
         return json({ slots: openStarts(date, settings, taken.map(row => timeMinutes(row.time))) });
       }
       const rows = await sql`SELECT id,customer_name AS name,customer_email AS email,to_char(appointment_date,'YYYY-MM-DD') AS date,to_char(start_time,'HH24:MI') AS time,notes,reference_name AS "photoName",reference_data AS "photoData",status,created_at AS created FROM appointments ORDER BY appointment_date DESC,start_time DESC,created_at DESC`;
@@ -91,7 +136,9 @@ export async function onRequest({ request, env }) {
       } catch (err) { if (err?.code === '23505') return json({ error: 'Someone just booked that time. Please choose another.' }, 409); throw err; }
     }
     if (request.method === 'PATCH') {
-      const { id,status } = await request.json();
+      const update = await request.json();
+      if (update?.action === 'reschedule') return await reschedule(sql, env, update);
+      const { id,status } = update;
       if (!/^[0-9a-f-]{36}$/i.test(String(id)) || !['confirmed','cancelled'].includes(status)) return json({ error: 'Invalid booking update.' }, 400);
       const rows = await sql`UPDATE appointments SET status=${status} WHERE id=${id}::uuid AND status IN ('pending','confirmed') RETURNING customer_name AS name,customer_email AS email,to_char(appointment_date,'YYYY-MM-DD') AS date,to_char(start_time,'HH24:MI') AS time`;
       if (!rows.length) return json({ error: 'Booking not found.' }, 404);

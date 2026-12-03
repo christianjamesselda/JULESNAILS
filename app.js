@@ -323,6 +323,61 @@ import { setupOwnerCalendar } from './lib/owner-calendar.js?v=1';
   const previousBookingPage = document.getElementById('booking-page-previous');
   const nextBookingPage = document.getElementById('booking-page-next');
   const deleteBookingDialog = document.getElementById('booking-delete-dialog');
+  const rescheduleDialog = document.getElementById('reschedule-dialog');
+  const rescheduleForm = document.getElementById('reschedule-form');
+  const rescheduleDate = rescheduleForm.elements.date;
+  const rescheduleTime = rescheduleForm.elements.time;
+  const rescheduleStatus = document.getElementById('reschedule-status');
+  const rescheduleSubmit = rescheduleForm.querySelector('[type="submit"]');
+  const rescheduleClose = document.getElementById('reschedule-close');
+  let bookingToMove;
+  let slotRequest = 0;
+
+  async function loadRescheduleTimes() {
+    const request = ++slotRequest;
+    const date = rescheduleDate.value;
+    rescheduleTime.replaceChildren(new Option('Choose a start time', ''));
+    rescheduleTime.disabled = rescheduleSubmit.disabled = true;
+    if (!date || !bookingToMove) { rescheduleStatus.textContent = 'Choose a new date.'; return; }
+    rescheduleStatus.textContent = 'Checking available times…';
+    try {
+      const { slots } = await api(`/api/bookings?date=${encodeURIComponent(date)}&reschedule=${encodeURIComponent(bookingToMove.id)}`, { headers: auth() });
+      if (request !== slotRequest) return;
+      const choices = slots.filter(time => date !== bookingToMove.date || time !== bookingToMove.time);
+      rescheduleTime.append(...choices.map(time => new Option(formatTime(time), time)));
+      rescheduleTime.disabled = !choices.length;
+      rescheduleStatus.textContent = choices.length ? '' : 'No other times on this date. Choose another date.';
+    } catch (error) {
+      if (request === slotRequest) rescheduleStatus.textContent = error.message;
+    }
+  }
+
+  rescheduleDate.addEventListener('change', loadRescheduleTimes);
+  rescheduleTime.addEventListener('change', () => { rescheduleSubmit.disabled = !rescheduleTime.value; });
+  rescheduleClose.addEventListener('click', () => rescheduleDialog.close());
+  rescheduleDialog.addEventListener('close', () => { slotRequest++; bookingToMove = undefined; });
+  rescheduleDialog.addEventListener('cancel', event => { if (rescheduleClose.disabled) event.preventDefault(); });
+  rescheduleForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!bookingToMove || !rescheduleTime.value) return;
+    const { id, date: originalDate, time: originalTime } = bookingToMove;
+    const body = JSON.stringify({ action: 'reschedule', id, originalDate, originalTime, date: rescheduleDate.value, time: rescheduleTime.value });
+    rescheduleDate.disabled = rescheduleTime.disabled = rescheduleSubmit.disabled = rescheduleClose.disabled = true;
+    rescheduleStatus.textContent = 'Saving the new appointment time…';
+    let saved = false;
+    try {
+      const result = await api('/api/bookings', { method: 'PATCH', headers: auth(), body });
+      saved = true;
+      rescheduleStatus.textContent = result.emailSent ? 'Booking moved and client emailed.' : 'Booking moved. Email delivery could not be verified.';
+      await Promise.all([renderRequests(), refreshBookingAvailability()]);
+    } catch (error) {
+      rescheduleStatus.textContent = error.message;
+    } finally {
+      rescheduleDate.disabled = rescheduleTime.disabled = rescheduleSubmit.disabled = saved;
+      rescheduleClose.disabled = false;
+      if (saved) rescheduleClose.focus();
+    }
+  });
   let bookingToDelete;
   deleteBookingDialog.querySelector('form').addEventListener('submit', async event => {
     event.preventDefault();
@@ -408,10 +463,21 @@ import { setupOwnerCalendar } from './lib/owner-calendar.js?v=1';
           <div class="request-head"><strong>${escapeHTML(row.name)}</strong><span class="status-pill ${escapeHTML(row.status)}">${statusText}</span></div>
           <p>${escapeHTML(readableDate)} · ${formatTime(row.time)}–${formatTime(row.time, appointmentMinutes)}<br /><a href="mailto:${encodeURIComponent(row.email)}">${escapeHTML(row.email)}</a>${row.photoName ? `<br />Reference: ${escapeHTML(row.photoName)}` : ''}${row.notes ? `<br />“${escapeHTML(row.notes)}”` : ''}</p>
           ${row.photoData ? `<img class="reference-thumb" src="${row.photoData}" alt="Reference photo from ${escapeHTML(row.name)}" />` : ''}
-          <div class="request-actions">${actions}<button class="button danger" data-delete-booking="${escapeHTML(row.id)}" type="button"><span data-icon="trash"></span> Delete booking</button></div>
+          <div class="request-actions">${actions}${actions ? `<button class="button secondary" data-reschedule="${escapeHTML(row.id)}" type="button">Reschedule</button>` : ''}<button class="button danger" data-delete-booking="${escapeHTML(row.id)}" type="button"><span data-icon="trash"></span> Delete booking</button></div>
         </article>`;
       }).join('');
     renderIcons(list);
+
+    list.querySelectorAll('[data-reschedule]').forEach(button => button.addEventListener('click', () => {
+      bookingToMove = requests.find(row => row.id === button.dataset.reschedule);
+      const today = manilaDate(new Date());
+      rescheduleDate.disabled = false;
+      rescheduleDate.min = today;
+      rescheduleDate.value = bookingToMove.date >= today ? bookingToMove.date : today;
+      document.getElementById('reschedule-current').textContent = `${bookingToMove.name} · ${bookingToMove.date} at ${formatTime(bookingToMove.time)}`;
+      rescheduleDialog.showModal();
+      loadRescheduleTimes();
+    }));
 
     list.querySelectorAll('[data-delete-booking]').forEach(button => button.addEventListener('click', () => {
       const booking = requests.find(row => row.id === button.dataset.deleteBooking);

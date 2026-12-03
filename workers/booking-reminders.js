@@ -17,6 +17,7 @@ export default {
         INSERT INTO booking_reminders (appointment_id)
         SELECT id FROM appointments WHERE id = ${id}::uuid AND status = 'confirmed'
           AND (appointment_date + start_time) AT TIME ZONE 'Asia/Manila' > now()
+          AND (appointment_date + start_time) AT TIME ZONE 'Asia/Manila' <= now() + interval '24 hours'
         ON CONFLICT DO NOTHING RETURNING appointment_id
       )
       SELECT a.id, a.customer_name AS name, a.customer_email AS email,
