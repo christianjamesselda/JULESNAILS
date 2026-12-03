@@ -43,11 +43,31 @@
         <form id="booking-change-form" class="change-form" hidden>
           <h2 id="change-form-title" tabindex="-1">Request a change</h2>
           <p>Change the appointment time, the reference photo, or both. Julia will review your request.</p>
-          <div class="field-grid two-up">
-            <label class="field">New date (optional)<input name="date" type="date" /></label>
-            <label class="field">New start time<select name="time" disabled><option value="">Choose a date first</option></select></label>
+          <div class="panel-heading"><h3>Choose a date and time</h3></div>
+          <div class="date-picker">
+            <input name="date" type="hidden" />
+            <button class="booking-month" id="booking-month" type="button" popovertarget="booking-calendar" aria-haspopup="dialog" aria-controls="booking-calendar">
+              <span data-icon="calendar-days"></span><span id="booking-month-text">Choose a date</span><span data-icon="chevron-down"></span>
+            </button>
+            <div class="date-navigation">
+              <button class="date-arrow" id="date-previous" type="button" aria-label="Earlier dates"><span data-icon="chevron-left"></span></button>
+              <div class="date-strip" id="date-strip" role="group" aria-label="Appointment dates"></div>
+              <button class="date-arrow" id="date-next" type="button" aria-label="Later dates"><span data-icon="chevron-right"></span></button>
+            </div>
+            <p class="date-status" id="date-status" role="status" hidden></p>
+            <div class="booking-calendar" id="booking-calendar" popover="auto" role="dialog" aria-label="Choose an appointment date" hidden>
+              <div class="calendar-heading">
+                <label class="field">Month and year <select id="calendar-month" autofocus></select></label>
+                <button class="date-arrow" id="calendar-close" type="button" aria-label="Close calendar"><span data-icon="x"></span></button>
+              </div>
+              <div class="calendar-weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+              <div class="calendar-days" id="calendar-days" role="group" aria-label="Days in month"></div>
+              <p class="date-status" id="calendar-status" role="status" hidden></p>
+            </div>
           </div>
-          <p id="change-slots" role="status"></p>
+          <div class="field slot-field"><span class="field-title">Available start times</span><div class="time-slots" id="change-times" role="group" aria-label="Available start times"><span class="slot-placeholder">Choose a date first</span></div></div>
+          <p class="slot-note" id="change-slots" role="status">Choose a new time only if you want to move your appointment.</p>
+          <button id="clear-change-time" type="button" class="button secondary" hidden>Keep current date and time</button>
           <p id="change-photo-label">Current reference photo</p>
           <img id="change-current-photo" class="change-photo" alt="Current nail design reference" hidden />
           <label class="field">Replacement photo (optional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" /></label>
@@ -59,6 +79,6 @@
       <a class="studio-location-link" href="mailto:diegajuliamay@gmail.com">Email Julia for help</a>
     </section>
   </main>
-  <script type="module" src="lib/booking-status-page.js?v=2"></script>
+  <script type="module" src="lib/booking-status-page.js?v=3"></script>
 </body>
 </html>

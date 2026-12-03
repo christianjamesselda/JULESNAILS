@@ -2,6 +2,7 @@ import { getSql, json, methodNotAllowed, requireAdmin, getSettings, availableSta
 import { appointmentMinutes, formatTime, timeMinutes } from '../../lib/time.js';
 import { bookingEmail } from '../../lib/booking-email.js';
 import { readBookingChanges } from '../../lib/booking-changes.js';
+import { availableDates, openStarts } from '../../lib/booking-availability.js';
 
 const bookingId = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
@@ -105,36 +106,6 @@ async function reschedule(sql, env, { id, date, time, originalDate, originalTime
     if (error?.code === '23505') return json({ error: 'That slot was just booked. Choose another time.' }, 409);
     throw error;
   }
-}
-
-function openStarts(date, settings, reserved) {
-  return availableStarts(date, settings).filter(time =>
-    reserved.every(start => Math.abs(start - timeMinutes(time)) >= appointmentMinutes));
-}
-
-async function availableDates(sql, month) {
-  const first = `${month}-01`;
-  const settings = await getSettings(sql);
-  const reservations = await sql`SELECT to_char(appointment_date,'YYYY-MM-DD') AS date,
-      to_char(start_time,'HH24:MI') AS time
-    FROM appointments WHERE appointment_date >= ${first}::date
-      AND appointment_date < ${first}::date + interval '1 month' AND status IN ('pending','confirmed')`;
-  const reserved = new Map();
-  for (const { date, time } of reservations) {
-    if (!reserved.has(date)) reserved.set(date, []);
-    reserved.get(date).push(timeMinutes(time));
-  }
-  const today = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit',
-  }).format(new Date());
-  const dates = [];
-  const day = new Date(`${first}T12:00:00Z`);
-  while (day.toISOString().slice(0, 7) === month) {
-    const date = day.toISOString().slice(0, 10);
-    if (date >= today && openStarts(date, settings, reserved.get(date) || []).length) dates.push(date);
-    day.setUTCDate(day.getUTCDate() + 1);
-  }
-  return dates;
 }
 
 export async function onRequest({ request, env }) {

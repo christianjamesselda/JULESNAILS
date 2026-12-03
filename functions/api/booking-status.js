@@ -1,6 +1,7 @@
-import { getSql, json, methodNotAllowed, getSettings, availableStarts, sendEmail } from '../../lib/shared.js';
-import { appointmentMinutes, timeMinutes, formatTime } from '../../lib/time.js';
+import { getSql, json, methodNotAllowed, getSettings, sendEmail } from '../../lib/shared.js';
+import { timeMinutes, formatTime } from '../../lib/time.js';
 import { ensureBookingChanges, readBookingChanges, privateBookingId } from '../../lib/booking-changes.js';
+import { availableDates, openStarts } from '../../lib/booking-availability.js';
 
 async function changeSlots(sql, id, date) {
   if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return [];
@@ -11,8 +12,8 @@ async function changeSlots(sql, id, date) {
     sql`SELECT to_char(start_time,'HH24:MI') AS time FROM appointments
       WHERE appointment_date=${date}::date AND id<>${id}::uuid AND status IN ('pending','confirmed')`,
   ]);
-  return availableStarts(date, settings).filter(time => new Date(`${date}T${time}:00+08:00`) > new Date() &&
-    occupied.every(row => Math.abs(timeMinutes(time) - timeMinutes(row.time)) >= appointmentMinutes));
+  return openStarts(date, settings, occupied.map(row => timeMinutes(row.time)))
+    .filter(time => new Date(`${date}T${time}:00+08:00`) > new Date());
 }
 
 export async function onRequest({ request, env }) {
@@ -36,6 +37,12 @@ export async function onRequest({ request, env }) {
       return json({ ...booking, canChange, pendingChange: pending ? { date: pending.date, time: pending.time, photoName: pending.photoName } : null });
     }
     if (!canChange) return json({ error: 'This appointment can no longer be changed online.' }, 409);
+    if (body.action === 'dates') {
+      if (typeof body.month !== 'string' || !/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(body.month)) {
+        return json({ error: 'Choose a valid month.' }, 400);
+      }
+      return json({ dates: await availableDates(sql, body.month, { ...booking, id }) });
+    }
     if (body.action === 'slots') {
       const slots = await changeSlots(sql, id, body.date);
       return json({ slots: slots.filter(time => body.date !== booking.date || time !== booking.time) });
