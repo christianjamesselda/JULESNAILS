@@ -523,6 +523,8 @@ import { compressImage } from './lib/compress-image.js?v=1';
     pullStart.distance = dy;
     if (dy < 10) { pullIndicator.hidden = true; return; }
     if (event.cancelable) event.preventDefault();
+    pullIndicator.classList.add('is-pulling');
+    pullIndicator.style.setProperty('--pull-offset', `${Math.min(dy, pullThreshold)}px`);
     showPullMessage(dy >= pullThreshold ? 'Release to refresh' : 'Pull to refresh');
   }, { passive: false });
 
@@ -530,6 +532,7 @@ import { compressImage } from './lib/compress-image.js?v=1';
     if (!pullStart) return;
     const ready = pullStart.distance >= pullThreshold;
     pullStart = undefined;
+    pullIndicator.classList.remove('is-pulling');
     if (!ready) { pullIndicator.hidden = true; return; }
     refreshingOwner = true;
     pullIndicator.classList.add('is-loading');

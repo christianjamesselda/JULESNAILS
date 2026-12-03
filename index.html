@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=owner-signin" />
+  <link rel="modulepreload" href="app.js?v=owner-refresh-spinner" />
   <link rel="modulepreload" href="lib/portfolio.js?v=fast-start" />
   <link rel="modulepreload" href="lib/studio-highlights.js?v=16" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=3" />
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=uniform-field-focus" />
+  <link rel="stylesheet" href="styles.css?v=owner-refresh-spinner" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -226,7 +226,7 @@
       <div class="admin-toolbar">
         <button class="admin-menu-button" id="admin-menu" type="button" aria-controls="admin-drawer" aria-expanded="false" aria-haspopup="dialog"><span data-icon="menu"></span> Menu</button>
         <button class="dialog-close" id="admin-close" aria-label="Close owner dashboard" type="button" autofocus><span data-icon="x"></span></button>
-        <div class="owner-pull-indicator" id="owner-pull-indicator" role="status" hidden><span class="owner-pull-icon" data-icon="refresh"></span><span id="owner-pull-label"></span></div>
+        <div class="owner-pull-indicator" id="owner-pull-indicator" role="status" hidden><span class="owner-pull-icon" aria-hidden="true"></span><span id="owner-pull-label"></span></div>
       </div>
       <aside class="admin-sidebar" id="admin-sidebar">
         <div class="admin-navigation" id="admin-navigation">
@@ -378,6 +378,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=owner-signin"></script>
+  <script type="module" src="app.js?v=owner-refresh-spinner"></script>
 </body>
 </html>

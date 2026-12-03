@@ -430,9 +430,39 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
 .booking-pages .button { min-width: 0; min-height: 44px; padding: 5px; gap: 6px; line-height: 1.25; }
 .booking-pages .studio-icon { width: 16px; height: 16px; }
 .owner-pull-indicator { position: absolute; z-index: 1; inset: calc(100% + 8px) auto auto 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; max-width: calc(100% - 24px); width: max-content; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--accent-dark); font-size: .8rem; box-shadow: 0 3px 10px #49223616; pointer-events: none; }
-.owner-pull-indicator .studio-icon { width: 16px; height: 16px; }
+.owner-pull-indicator:is(.is-pulling, .is-loading) {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: #211e18;
+  color: #e0cf83;
+  box-shadow: 0 4px 14px rgb(33 30 24 / 20%);
+}
+.owner-pull-indicator.is-pulling {
+  transform: translate(-50%, calc(var(--pull-offset, 0px) - 65px));
+}
+.owner-pull-indicator:is(.is-pulling, .is-loading) #owner-pull-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.owner-pull-icon { display: none; }
+.owner-pull-indicator:is(.is-pulling, .is-loading) .owner-pull-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border: 3px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .owner-pull-indicator.is-loading .studio-icon { animation: owner-pull-spin .8s linear infinite; }
+  .owner-pull-indicator.is-loading .owner-pull-icon { animation: owner-pull-spin .8s linear infinite; }
 }
 @keyframes owner-pull-spin { to { transform: rotate(360deg); } }
 @media (max-width: 380px) { .booking-pages .studio-icon { display: none; } }
