@@ -463,9 +463,9 @@ import { compressImage } from './lib/compress-image.js?v=1';
         });
         const statusText = row.status === 'pending' ? 'Needs review' : row.status === 'confirmed' ? 'Confirmed' : 'Cancelled';
         const actions = row.status === 'pending'
-          ? `<button class="button primary" data-status="confirmed" data-id="${escapeHTML(row.id)}" type="button">Confirm & email</button><button class="button secondary" data-status="cancelled" data-id="${escapeHTML(row.id)}" type="button">Decline</button>`
+          ? `<button class="button primary" data-status="confirmed" data-id="${escapeHTML(row.id)}" type="button">Confirm & email</button>`
           : row.status === 'confirmed'
-            ? `<button class="button secondary" data-status="confirmed" data-id="${escapeHTML(row.id)}" type="button">Resend confirmation</button><button class="button secondary" data-status="cancelled" data-id="${escapeHTML(row.id)}" type="button">Cancel</button>`
+            ? `<button class="button secondary" data-status="confirmed" data-id="${escapeHTML(row.id)}" type="button">Resend confirmation</button>`
             : '';
         const change = row.change;
         const review = change ? `<section class="availability-card">
@@ -482,7 +482,13 @@ import { compressImage } from './lib/compress-image.js?v=1';
           <p>${escapeHTML(readableDate)} · ${formatTime(row.time)}–${formatTime(row.time, appointmentMinutes)}<br /><a href="mailto:${encodeURIComponent(row.email)}">${escapeHTML(row.email)}</a>${row.photoName ? `<br />Reference: ${escapeHTML(row.photoName)}` : ''}${row.notes ? `<br />“${escapeHTML(row.notes)}”` : ''}</p>
           ${row.photoData ? `<img class="reference-thumb" src="${row.photoData}" alt="Reference photo from ${escapeHTML(row.name)}" />` : ''}
           ${review}
-          <div class="request-actions">${actions}${actions ? `<button class="button secondary" data-reschedule="${escapeHTML(row.id)}" type="button">Reschedule</button>` : ''}<button class="button danger" data-delete-booking="${escapeHTML(row.id)}" type="button"><span data-icon="trash"></span> Delete booking</button></div>
+          <div class="booking-card-actions">
+            ${actions ? `<div class="request-actions booking-card-edit">${actions}<button class="button secondary" data-reschedule="${escapeHTML(row.id)}" type="button">Reschedule</button></div>` : ''}
+            <div class="request-actions booking-card-remove">
+              ${actions ? `<button class="button secondary" data-status="cancelled" data-id="${escapeHTML(row.id)}" type="button">${row.status === 'pending' ? 'Decline' : 'Cancel booking'}</button>` : ''}
+              <button class="button danger" data-delete-booking="${escapeHTML(row.id)}" type="button"><span data-icon="trash"></span> Delete booking</button>
+            </div>
+          </div>
         </article>`;
       }).join('');
     renderIcons(list);
