@@ -1,6 +1,6 @@
 # Jules & Nails — Cloudflare Pages setup
 
-The site uses Cloudflare Pages Functions for its API and Neon PostgreSQL for shared bookings. A database constraint prevents duplicate appointments. Julia confirms requests from the studio dashboard; email uses Google Apps Script under Julia’s Gmail account.
+The site uses Cloudflare Pages Functions for its API and Neon PostgreSQL for shared bookings. A database constraint prevents duplicate appointments. Jules confirms requests from the studio dashboard; email uses Google Apps Script under Jules’ Gmail account.
 
 ## Connect GitHub and Cloudflare
 
@@ -13,28 +13,28 @@ Cloudflare’s [static HTML Pages guide](https://developers.cloudflare.com/pages
 ## Database and booking email
 
 1. Create a Neon PostgreSQL database and run `schema.sql` once in Neon’s SQL Editor. Copy its pooled connection string.
-2. Create a Google Apps Script project from `mailer/Code.gs` while signed in to Julia’s Gmail account. Add a Script Property named `MAIL_WEBHOOK_KEY` with a long random value. Deploy it as a Web app that executes as Julia and allows anyone to access it; approve email sending and copy its `/exec` URL. Google documents [web app deployment](https://developers.google.com/apps-script/guides/web).
+2. Create a Google Apps Script project from `mailer/Code.gs` while signed in to Jules’ Gmail account. Add a Script Property named `MAIL_WEBHOOK_KEY` with a long random value. Deploy it as a Web app that executes as Jules and allows anyone to access it; approve email sending and copy its `/exec` URL. Google documents [web app deployment](https://developers.google.com/apps-script/guides/web).
 3. In the Cloudflare Pages project, open **Settings → Variables and Secrets** and add `DATABASE_URL`, `ADMIN_PASSWORD`, `GOOGLE_MAILER_URL`, `GOOGLE_MAILER_KEY` (the same value as the Apps Script key), and `JULIA_EMAIL=diegajuliamay@gmail.com`.
 4. Redeploy after adding environment variables. The booking API also accepts `MAIL_WEBHOOK_URL` and `MAIL_WEBHOOK_KEY` as fallback Cloudflare variable names.
 
-Customers don’t need accounts. Julia opens **Julia’s studio** and enters the private admin password. Pending requests reserve their slot until Julia confirms, declines, or cancels them. Scheduling uses the `Asia/Manila` timezone. Keep passwords and service keys private; enter them in the provider dashboards, not in chat.
+Customers don’t need accounts. Jules opens **Owner** and enters the private admin password. Pending requests reserve their slot until Jules confirms, declines, or cancels them. Scheduling uses the `Asia/Manila` timezone. Keep passwords and service keys private; enter them in the provider dashboards, not in chat.
 
 ## Switch booking email to Cloudflare Email Sending
 
 1. In Cloudflare, enable **Email Sending** and onboard a sending domain, such as `mail.julesnails.shop`. Complete the DNS setup shown by Cloudflare. Sending to customers’ email addresses requires **Workers Paid**. See [Cloudflare Email Sending setup](https://developers.cloudflare.com/email-service/get-started/send-emails/).
 2. Create a Cloudflare API token limited to this account with **Email Sending: Edit** permission.
 3. In the Pages project’s **Production** variables and secrets, set `CF_EMAIL_ACCOUNT_ID` to the account ID, `CF_EMAIL_FROM` to an address on the onboarded sending domain (such as `bookings@mail.julesnails.shop`), and `CF_EMAIL_API_TOKEN` as an encrypted secret. Set the token last, then redeploy Pages. A configured token switches all booking emails to Cloudflare. Before the token is configured, the API continues to use the existing Google mailer.
-4. Submit a booking using a test inbox and verify the receipt and Julia’s alert. Select **Confirm & email** on the test booking, or **Resend confirmation** on an existing confirmed booking. Check **Email Sending → Activity** for the send status.
+4. Submit a booking using a test inbox and verify the receipt and Jules’ alert. Select **Confirm & email** on the test booking, or **Resend confirmation** on an existing confirmed booking. Check **Email Sending → Activity** for the send status.
 
 ## Verify Google Apps Script booking email
 
-In Julia’s Apps Script editor, run `authorizeMailer` and grant the requested permission. The execution log shows the remaining daily email quota. For an existing deployment, go to **Deploy → Manage deployments → Edit**, select **New version**, then deploy so the existing `/exec` URL serves the updated script. Set **Execute as** to Julia and **Who has access** to **Anyone** so Cloudflare can call the script without signing in.
+In Jules’ Apps Script editor, run `authorizeMailer` and grant the requested permission. The execution log shows the remaining daily email quota. For an existing deployment, go to **Deploy → Manage deployments → Edit**, select **New version**, then deploy so the existing `/exec` URL serves the updated script. Set **Execute as** to Jules and **Who has access** to **Anyone** so Cloudflare can call the script without signing in.
 
-Confirm the Cloudflare Pages **Production** settings contain the deployed `/exec` URL and that the configured mailer key matches the Apps Script `MAIL_WEBHOOK_KEY`. Redeploy Pages. Submit a booking with a test inbox, verify the request receipt and Julia’s notification, then choose **Confirm & email** and verify the separate confirmation arrives. If a message fails, check Apps Script **Executions** and Cloudflare Pages Functions logs for the error code.
+Confirm the Cloudflare Pages **Production** settings contain the deployed `/exec` URL and that the configured mailer key matches the Apps Script `MAIL_WEBHOOK_KEY`. Redeploy Pages. Submit a booking with a test inbox, verify the request receipt and Jules’ notification, then choose **Confirm & email** and verify the separate confirmation arrives. If a message fails, check Apps Script **Executions** and Cloudflare Pages Functions logs for the error code.
 
 ## Customer change requests
 
-The `booking_changes` table is created on the first change request if the database user can create tables. Otherwise run its `CREATE TABLE IF NOT EXISTS booking_changes` statement from `schema.sql` in Neon. Julia reviews requests under **Owner → Booking requests**. A requested time is reserved only after approval.
+The `booking_changes` table is created on the first change request if the database user can create tables. Otherwise run its `CREATE TABLE IF NOT EXISTS booking_changes` statement from `schema.sql` in Neon. Jules reviews requests under **Owner → Booking requests**. A requested time is reserved only after approval.
 
 ## Enable automatic appointment reminders
 
@@ -48,18 +48,18 @@ Add the purchased domain to Cloudflare, update its nameservers in Hostinger to t
 
 ## Enable partial-day availability blocks
 
-The first time Julia saves a partial-day block, the booking API adds the database column if it is missing. If the database role cannot alter the table, run this statement in the Neon SQL Editor for the database used by Cloudflare Pages Production. New databases get the column from `schema.sql`.
+The first time Jules saves a partial-day block, the booking API adds the database column if it is missing. If the database role cannot alter the table, run this statement in the Neon SQL Editor for the database used by Cloudflare Pages Production. New databases get the column from `schema.sql`.
 
 ```sql
 ALTER TABLE jules_settings
   ADD COLUMN IF NOT EXISTS time_blocks jsonb NOT NULL DEFAULT '[]'::jsonb;
 ```
 
-In Julia’s **Availability** page, choose a date and a start and end time, then select **Block availability**. A time block hides every three-hour appointment that would overlap it. Leave both times blank to block the full day.
+In Jules’ **Availability** page, choose a date and a start and end time, then select **Block availability**. A time block hides every three-hour appointment that would overlap it. Leave both times blank to block the full day.
 
 ## Nail Art Portfolio
 
-In Julia’s dashboard, open **Portfolio**, select one or more photos, add titles or descriptions if desired, and click **Upload photos**. Uploads are stored in Neon as web-sized JPEGs. Newly uploaded photos are hidden until you choose **Publish**. Use **Move up** and **Move down** to change their order.
+In Jules’ dashboard, open **Portfolio**, select one or more photos, add titles or descriptions if desired, and click **Upload photos**. Uploads are stored in Neon as web-sized JPEGs. Newly uploaded photos are hidden until you choose **Publish**. Use **Move up** and **Move down** to change their order.
 
 The first upload creates the `nail_portfolio` table on existing sites. If the database role cannot create the table, run the `CREATE TABLE IF NOT EXISTS nail_portfolio` statement from `schema.sql` in the Neon SQL Editor for the production database.
 

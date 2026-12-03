@@ -19,7 +19,7 @@ async function reviewChange(sql, env, { id, changeId, action }) {
       RETURNING booking.customer_email AS email`;
     if (!booking) return json({ error: 'This change request has already been reviewed.' }, 409);
     const delivery = await sendEmail(env, booking.email, 'Jules Nail Studio booking change update',
-      'Julia was unable to approve your requested change. Your original appointment details still apply. Check your private booking link for the latest status.');
+      'Jules was unable to approve your requested change. Your original appointment details still apply. Check your private booking link for the latest status.');
     return json(delivery);
   }
   if (change.date && (new Date(`${change.date}T${change.time}:00+08:00`) <= new Date() ||
@@ -123,7 +123,7 @@ export async function onRequest({ request, env }) {
     }
     if (verifyOwner) return json({ ok: true });
     const sql = getSql(env);
-    if (!sql) return json({ error: 'Booking service setup is incomplete. Please contact Julia directly.' }, 503);
+    if (!sql) return json({ error: 'Booking service setup is incomplete. Please contact Jules directly.' }, 503);
     if (request.method === 'GET') {
       const month = url.searchParams.get('month');
       if (month !== null) {

@@ -87,7 +87,7 @@ import { compressImage } from './lib/compress-image.js?v=1';
           timeSlots.querySelectorAll('.time-option').forEach(option => {
             option.setAttribute('aria-pressed', String(option === button));
           });
-          document.getElementById('slot-note').textContent = `${formatTime(time)} selected. Julia will confirm your request by email.`;
+          document.getElementById('slot-note').textContent = `${formatTime(time)} selected. Jules will confirm your request by email.`;
         });
         return button;
       }));
@@ -168,9 +168,9 @@ import { compressImage } from './lib/compress-image.js?v=1';
       }
       revealStudioContent(successPanel);
       const messages = result.receiptSent
-        ? ['We emailed your receipt. Julia will send a separate email if she confirms your appointment.']
-        : ['Your request was saved, but the receipt email could not be sent. Check your email address and contact Julia directly if you need to make sure she received it.'];
-      if (!result.notificationSent) messages.push('Julia’s email alert could not be sent, so please contact her directly about your request.');
+        ? ['We emailed your receipt. Jules will send a separate email if she confirms your appointment.']
+        : ['Your request was saved, but the receipt email could not be sent. Check your email address and contact Jules directly if you need to make sure she received it.'];
+      if (!result.notificationSent) messages.push('Jules’ email alert could not be sent, so please contact her directly about your request.');
       document.getElementById('success-message').textContent = messages.join(' ');
       const date = new Date(`${bookingDate}T12:00:00+08:00`);
       const appointment = document.getElementById('success-appointment');

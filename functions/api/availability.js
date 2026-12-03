@@ -2,11 +2,11 @@ import { getSql, json, methodNotAllowed, requireAdmin, getSettings } from '../..
 
 export async function onRequest({ request, env }) {
   const sql = getSql(env);
-  if (!sql) return json({ error: 'Booking service setup is incomplete. Please contact Julia directly.' }, 503);
+  if (!sql) return json({ error: 'Booking service setup is incomplete. Please contact Jules directly.' }, 503);
   try {
     if (request.method === 'GET') return json(await getSettings(sql));
     if (!['PUT', 'PATCH'].includes(request.method)) return methodNotAllowed('GET, PUT, PATCH');
-    if (!requireAdmin(request, env)) return json({ error: 'Julia’s studio password is incorrect.' }, 401);
+    if (!requireAdmin(request, env)) return json({ error: 'Jules’ studio password is incorrect.' }, 401);
     const body = await request.json();
     if (request.method === 'PATCH') {
       const { action, date, start, end, note } = body;
