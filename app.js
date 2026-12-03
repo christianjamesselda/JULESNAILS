@@ -335,6 +335,25 @@ import { compressImage } from './lib/compress-image.js?v=1';
   const previousBookingPage = document.getElementById('booking-page-previous');
   const nextBookingPage = document.getElementById('booking-page-next');
   const deleteBookingDialog = document.getElementById('booking-delete-dialog');
+  const referenceDialog = document.getElementById('booking-reference-viewer');
+  const referenceImage = document.getElementById('booking-reference-image');
+  const referenceTitle = document.getElementById('booking-reference-title');
+  const referenceDownload = document.getElementById('booking-reference-download');
+  const referenceFormat = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+  document.getElementById('booking-reference-close').addEventListener('click', () => referenceDialog.close());
+  referenceDialog.addEventListener('close', () => {
+    referenceImage.removeAttribute('src');
+    referenceDownload.removeAttribute('href');
+  });
+
+  function referenceThumbnail(photo, replacement = false) {
+    if (!referenceFormat.test(photo || '')) return '';
+    const label = replacement ? 'View replacement photo' : 'View reference photo';
+    return `<button type="button" class="reference-preview" data-reference="${replacement ? 'replacement' : 'original'}">
+      <img class="reference-thumb" src="${escapeHTML(photo)}" alt="" loading="lazy" decoding="async" />
+      <span>${label}</span>
+    </button>`;
+  }
   const rescheduleDialog = document.getElementById('reschedule-dialog');
   const rescheduleForm = document.getElementById('reschedule-form');
   const rescheduleDate = rescheduleForm.elements.date;
@@ -495,7 +514,7 @@ import { compressImage } from './lib/compress-image.js?v=1';
         const review = change ? `<section class="availability-card">
           <h3>Requested change</h3>
           <p>${change.date ? `New time: ${escapeHTML(change.date)} at ${formatTime(change.time)}` : 'Keep the current appointment time.'}</p>
-          ${change.photoData ? `<p>Replacement photo</p><img class="reference-thumb" src="${escapeHTML(change.photoData)}" alt="Requested replacement reference" />` : ''}
+          ${referenceThumbnail(change.photoData, true)}
           <div class="request-actions">
             <button class="button primary" type="button" data-review="approve-change" data-booking="${escapeHTML(row.id)}">Approve change</button>
             <button class="button secondary" type="button" data-review="decline-change" data-booking="${escapeHTML(row.id)}">Decline change</button>
@@ -504,7 +523,7 @@ import { compressImage } from './lib/compress-image.js?v=1';
         return `<article class="request-card" data-booking-card="${escapeHTML(row.id)}" tabindex="-1" aria-label="Booking for ${escapeHTML(row.name)}">
           <div class="request-head"><strong>${escapeHTML(row.name)}</strong><span class="status-pill ${change ? 'change-requested' : escapeHTML(row.status)}">${change ? 'Change requested' : statusText}</span></div>
           <p>${escapeHTML(readableDate)} · ${formatTime(row.time)}–${formatTime(row.time, appointmentMinutes)}<br /><a href="mailto:${encodeURIComponent(row.email)}">${escapeHTML(row.email)}</a>${row.photoName ? `<br />Reference: ${escapeHTML(row.photoName)}` : ''}${row.notes ? `<br />“${escapeHTML(row.notes)}”` : ''}</p>
-          ${row.photoData ? `<img class="reference-thumb" src="${row.photoData}" alt="Reference photo from ${escapeHTML(row.name)}" />` : ''}
+          ${referenceThumbnail(row.photoData)}
           ${review}
           <div class="booking-card-actions">
             ${actions ? `<div class="request-actions booking-card-edit">${actions}<button class="button secondary" data-reschedule="${escapeHTML(row.id)}" type="button">Reschedule</button></div>` : ''}
@@ -516,6 +535,22 @@ import { compressImage } from './lib/compress-image.js?v=1';
         </article>`;
       }).join('');
     renderIcons(list);
+
+    list.querySelectorAll('[data-reference]').forEach(button => button.addEventListener('click', () => {
+      const row = requests.find(item => item.id === button.closest('[data-booking-card]').dataset.bookingCard);
+      const changed = button.dataset.reference === 'replacement';
+      const photo = changed ? row.change : row;
+      const format = referenceFormat.exec(photo.photoData)?.[1];
+      if (!format) return;
+      const label = changed ? 'Replacement reference photo' : 'Reference photo';
+      const name = (photo.photoName || 'nail-reference').replace(/\.[^.]+$/, '').replace(/[^\p{L}\p{N} _-]/gu, '-').slice(0, 90);
+      referenceTitle.textContent = label;
+      referenceImage.alt = label;
+      referenceImage.src = photo.photoData;
+      referenceDownload.href = photo.photoData;
+      referenceDownload.download = `${name || 'nail-reference'}.${format === 'jpeg' ? 'jpg' : format}`;
+      referenceDialog.showModal();
+    }));
 
     list.querySelectorAll('[data-review]').forEach(button => button.addEventListener('click', async () => {
       const row = requests.find(item => item.id === button.dataset.booking);

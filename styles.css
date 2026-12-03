@@ -445,6 +445,10 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
 .booking-card-remove .button.danger:hover { background: #fff2f7; }
 .booking-card-remove .studio-icon { width: 16px; height: 16px; }
 .reference-thumb { display: block; max-width: 150px; max-height: 150px; margin: 8px 0; border: 1px solid var(--line); border-radius: 7px; object-fit: cover; }
+.reference-preview { display: grid; justify-items: start; gap: 5px; margin-block: 8px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--accent-dark); font-size: .8rem; font-weight: 750; text-decoration: underline; cursor: zoom-in; }
+.reference-preview .reference-thumb { margin: 0; }
+.booking-reference-viewer figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.booking-reference-viewer figure img { max-height: 65dvh; }
 .availability-card, .share-card { margin: 19px 0; padding: 17px; border: 1px solid var(--line); border-radius: 8px; background: #fdfcfb; }
 .availability-card h3 { margin: 0 0 12px; font: 500 17px var(--serif); }
 .weekday-grid { margin: 15px 0 19px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
