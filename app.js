@@ -24,7 +24,11 @@ import { compressImage } from './lib/compress-image.js?v=1';
       headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers }
     });
     const body = await response.json().catch(() => ({ error: 'The server returned an invalid response.' }));
-    if (!response.ok) throw new Error(body.error || 'Something went wrong. Please try again.');
+    if (!response.ok) {
+      const error = new Error(body.error || 'Something went wrong. Please try again.');
+      error.status = response.status;
+      throw error;
+    }
     return body;
   };
   const auth = () => ({ 'x-admin-key': adminKey });
@@ -199,6 +203,8 @@ import { compressImage } from './lib/compress-image.js?v=1';
   const signInForm = document.getElementById('owner-sign-in-form');
   const passwordInput = document.getElementById('owner-password');
   const signInError = document.getElementById('owner-sign-in-error');
+  const signInStatus = document.getElementById('owner-sign-in-status');
+  const passwordToggle = document.getElementById('owner-password-toggle');
   let signInRequest;
 
   function placeOwnerNavigation() {
@@ -229,9 +235,25 @@ import { compressImage } from './lib/compress-image.js?v=1';
     if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) drawer.close();
   });
 
-  async function openOwnerDashboard() {
-    await renderAdmin();
+  function openOwnerDashboard() {
     dialog.showModal();
+    document.getElementById('request-list').textContent = 'Loading bookings…';
+    renderAdmin().catch(() => {
+      document.getElementById('request-list').textContent = 'The dashboard could not load. Please reopen it to try again.';
+    });
+  }
+
+  async function verifyOwner(password, controller = new AbortController()) {
+    let expired = false;
+    const timeout = setTimeout(() => { expired = true; controller.abort(); }, 10000);
+    try {
+      await api('/api/bookings?verify-owner=1', { headers: { 'x-admin-key': password }, signal: controller.signal });
+    } catch (error) {
+      if (expired) throw new Error('Sign-in took too long. Please try again.');
+      throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
   }
 
   ownerButton.addEventListener('click', async () => {
@@ -241,11 +263,15 @@ import { compressImage } from './lib/compress-image.js?v=1';
     }
     ownerButton.disabled = true;
     try {
-      await api('/api/bookings', { headers: auth() });
-      await openOwnerDashboard();
-    } catch {
-      adminKey = '';
-      sessionStorage.removeItem('jules-admin-key');
+      await verifyOwner(adminKey);
+      openOwnerDashboard();
+    } catch (error) {
+      if (error.status === 401) {
+        adminKey = '';
+        sessionStorage.removeItem('jules-admin-key');
+      } else {
+        signInError.textContent = error.message;
+      }
       signInDialog.showModal();
     } finally {
       ownerButton.disabled = false;
@@ -254,34 +280,53 @@ import { compressImage } from './lib/compress-image.js?v=1';
 
   signInForm.addEventListener('submit', async event => {
     event.preventDefault();
+    if (signInRequest) return;
     const submit = event.submitter || signInForm.querySelector('[type="submit"]');
     const password = passwordInput.value;
     passwordInput.blur();
     signInError.textContent = '';
+    passwordInput.removeAttribute('aria-invalid');
+    signInStatus.textContent = 'Signing in…';
     submit.disabled = true;
     const controller = new AbortController();
     signInRequest = controller;
     try {
-      await api('/api/bookings', { headers: { 'x-admin-key': password }, signal: controller.signal });
+      await verifyOwner(password, controller);
       if (controller.signal.aborted || !signInDialog.open) return;
       adminKey = password;
       sessionStorage.setItem('jules-admin-key', adminKey);
       signInDialog.close();
-      await openOwnerDashboard();
+      openOwnerDashboard();
     } catch (error) {
-      if (signInDialog.open && !controller.signal.aborted) {
+      if (signInDialog.open && error.name !== 'AbortError') {
         signInError.textContent = error.message;
+        if (error.status === 401) {
+          passwordInput.setAttribute('aria-invalid', 'true');
+          passwordInput.focus();
+          passwordInput.select();
+        }
       }
     } finally {
       submit.disabled = false;
+      signInStatus.textContent = '';
       if (signInRequest === controller) signInRequest = undefined;
     }
+  });
+
+  passwordToggle.addEventListener('click', () => {
+    const show = passwordInput.type === 'password';
+    passwordInput.type = show ? 'text' : 'password';
+    passwordToggle.textContent = show ? 'Hide' : 'Show';
   });
 
   document.getElementById('owner-sign-in-cancel').addEventListener('click', () => signInDialog.close());
   signInDialog.addEventListener('close', () => {
     signInRequest?.abort();
     signInForm.reset();
+    passwordInput.type = 'password';
+    passwordInput.removeAttribute('aria-invalid');
+    passwordToggle.textContent = 'Show';
+    signInStatus.textContent = '';
     signInError.textContent = '';
   });
   document.getElementById('admin-close').addEventListener('click', () => dialog.close());

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=owner-pull-refresh" />
+  <link rel="modulepreload" href="app.js?v=owner-signin" />
   <link rel="modulepreload" href="lib/portfolio.js?v=fast-start" />
   <link rel="modulepreload" href="lib/studio-highlights.js?v=16" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=3" />
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=owner-pull-refresh" />
+  <link rel="stylesheet" href="styles.css?v=owner-signin" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -208,7 +208,11 @@
     <form id="owner-sign-in-form">
       <h2 id="owner-sign-in-title">Owner sign-in</h2>
       <label class="field" for="owner-password">Studio password</label>
-      <input id="owner-password" type="password" autocomplete="current-password" enterkeyhint="done" autocapitalize="none" required autofocus />
+      <div class="owner-password-row">
+        <input id="owner-password" name="password" type="password" autocomplete="current-password" enterkeyhint="done" autocapitalize="none" spellcheck="false" aria-describedby="owner-sign-in-error" required autofocus />
+        <button class="button secondary" id="owner-password-toggle" type="button" aria-controls="owner-password">Show</button>
+      </div>
+      <p class="owner-sign-in-status" id="owner-sign-in-status" role="status"></p>
       <p id="owner-sign-in-error" class="owner-sign-in-error" role="alert"></p>
       <div class="owner-sign-in-actions">
         <button class="button secondary" id="owner-sign-in-cancel" type="button">Cancel</button>
@@ -374,6 +378,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=owner-pull-refresh"></script>
+  <script type="module" src="app.js?v=owner-signin"></script>
 </body>
 </html>

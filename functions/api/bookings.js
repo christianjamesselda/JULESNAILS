@@ -109,12 +109,11 @@ async function reschedule(sql, env, { id, date, time, originalDate, originalTime
 }
 
 export async function onRequest({ request, env }) {
-  const sql = getSql(env);
-  if (!sql) return json({ error: 'Booking service setup is incomplete. Please contact Julia directly.' }, 503);
   try {
     const url = new URL(request.url);
+    const verifyOwner = request.method === 'GET' && url.searchParams.get('verify-owner') === '1';
     const rescheduleId = url.searchParams.get('reschedule');
-    const ownerRequest = ['PATCH', 'DELETE'].includes(request.method) || rescheduleId !== null ||
+    const ownerRequest = verifyOwner || ['PATCH', 'DELETE'].includes(request.method) || rescheduleId !== null ||
       (request.method === 'GET' && !url.searchParams.has('date') && !url.searchParams.has('month'));
     if (ownerRequest) {
       if (!env.ADMIN_PASSWORD?.trim()) {
@@ -122,6 +121,9 @@ export async function onRequest({ request, env }) {
       }
       if (!requireAdmin(request, env)) return json({ error: 'Wrong password. Please try again.' }, 401);
     }
+    if (verifyOwner) return json({ ok: true });
+    const sql = getSql(env);
+    if (!sql) return json({ error: 'Booking service setup is incomplete. Please contact Julia directly.' }, 503);
     if (request.method === 'GET') {
       const month = url.searchParams.get('month');
       if (month !== null) {
