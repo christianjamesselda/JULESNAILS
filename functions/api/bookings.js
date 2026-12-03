@@ -1,9 +1,70 @@
 import { getSql, json, methodNotAllowed, requireAdmin, getSettings, availableStarts, sendEmail } from '../../lib/shared.js';
 import { appointmentMinutes, formatTime, timeMinutes } from '../../lib/time.js';
 import { bookingEmail } from '../../lib/booking-email.js';
+import { readBookingChanges } from '../../lib/booking-changes.js';
 
 const bookingId = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
+
+async function reviewChange(sql, env, { id, changeId, action }) {
+  if (![id, changeId].every(value => typeof value === 'string' && bookingId.test(value))) {
+    return json({ error: 'Invalid change request.' }, 400);
+  }
+  const [change] = await readBookingChanges(sql, id);
+  if (change?.id !== changeId) return json({ error: 'This change request has already been reviewed.' }, 409);
+  if (action === 'decline-change') {
+    const [booking] = await sql`DELETE FROM booking_changes AS change USING appointments AS booking
+      WHERE change.id=${changeId}::uuid AND change.appointment_id=booking.id
+      RETURNING booking.customer_email AS email`;
+    if (!booking) return json({ error: 'This change request has already been reviewed.' }, 409);
+    const delivery = await sendEmail(env, booking.email, 'Jules Nail Studio booking change update',
+      'Julia was unable to approve your requested change. Your original appointment details still apply. Check your private booking link for the latest status.');
+    return json(delivery);
+  }
+  if (change.date && (new Date(`${change.date}T${change.time}:00+08:00`) <= new Date() ||
+      !availableStarts(change.date, await getSettings(sql)).includes(change.time))) {
+    return json({ error: 'The requested time is no longer available. Decline this request or arrange a different time.' }, 409);
+  }
+  try {
+    const [, rows] = await sql.transaction([
+      sql`SELECT pg_advisory_xact_lock(764221, ${change.date || change.originalDate}::date - DATE '2000-01-01')`,
+      sql`WITH requested AS (
+        SELECT * FROM booking_changes WHERE id=${changeId}::uuid AND appointment_id=${id}::uuid FOR UPDATE
+      ), moved AS (
+        UPDATE appointments AS target SET
+          appointment_date=coalesce(requested.requested_date,target.appointment_date),
+          start_time=coalesce(requested.requested_time,target.start_time),
+          reference_name=CASE WHEN requested.photo_data<>'' THEN requested.photo_name ELSE target.reference_name END,
+          reference_data=CASE WHEN requested.photo_data<>'' THEN requested.photo_data ELSE target.reference_data END
+        FROM requested WHERE target.id=requested.appointment_id AND target.status IN ('pending','confirmed')
+          AND (target.appointment_date + target.start_time) AT TIME ZONE 'Asia/Manila' > now()
+          AND target.appointment_date=requested.original_date AND target.start_time=requested.original_time
+          AND (requested.requested_date IS NULL OR (
+            (requested.requested_date + requested.requested_time) AT TIME ZONE 'Asia/Manila' > now()
+            AND NOT EXISTS (
+              SELECT 1 FROM appointments AS other WHERE other.appointment_date=requested.requested_date
+                AND other.id<>target.id AND other.status IN ('pending','confirmed')
+                AND abs(extract(epoch FROM (other.start_time - requested.requested_time))) < ${appointmentMinutes * 60}
+            )
+          ))
+        RETURNING target.id, target.customer_name AS name, target.customer_email AS email, target.status,
+          to_char(target.appointment_date,'YYYY-MM-DD') AS date, to_char(target.start_time,'HH24:MI') AS time
+      ), reviewed AS (
+        DELETE FROM booking_changes USING moved WHERE booking_changes.appointment_id=moved.id RETURNING booking_changes.requested_date, moved.id
+      ), reset_reminder AS (
+        DELETE FROM booking_reminders USING reviewed WHERE booking_reminders.appointment_id=reviewed.id AND reviewed.requested_date IS NOT NULL
+      ) SELECT * FROM moved`,
+    ], { isolationLevel: 'ReadCommitted' });
+    if (!rows.length) return json({ error: 'The requested slot or original booking changed. No changes were applied.' }, 409);
+    const booking = rows[0];
+    const message = bookingEmail(booking, booking.status === 'confirmed', false, change.date ? 'schedule' : 'photo');
+    const delivery = await sendEmail(env, booking.email, 'Your Jules Nail Studio booking change was approved', message.text, message.html);
+    return json(delivery);
+  } catch (error) {
+    if (error?.code === '23505') return json({ error: 'The requested slot is already booked. No changes were applied.' }, 409);
+    throw error;
+  }
+}
 
 async function reschedule(sql, env, { id, date, time, originalDate, originalTime }) {
   if (![id, date, time, originalDate, originalTime].every(value => typeof value === 'string') ||
@@ -104,7 +165,8 @@ export async function onRequest({ request, env }) {
         return json({ slots: openStarts(date, settings, taken.map(row => timeMinutes(row.time))) });
       }
       const rows = await sql`SELECT id,customer_name AS name,customer_email AS email,to_char(appointment_date,'YYYY-MM-DD') AS date,to_char(start_time,'HH24:MI') AS time,notes,reference_name AS "photoName",reference_data AS "photoData",status,created_at AS created FROM appointments ORDER BY appointment_date DESC,start_time DESC,created_at DESC`;
-      return json(rows);
+      const changes = new Map((await readBookingChanges(sql)).map(change => [change.appointmentId, change]));
+      return json(rows.map(row => ({ ...row, change: row.status !== 'cancelled' ? changes.get(row.id) : undefined })));
     }
     if (request.method === 'POST') {
       const b = await request.json(), name = String(b.name || '').trim(), email = String(b.email || '').trim(), date = String(b.date || ''), time = String(b.time || ''), notes = String(b.notes || '').trim(), photo = String(b.photoData || '');
@@ -138,6 +200,7 @@ export async function onRequest({ request, env }) {
     if (request.method === 'PATCH') {
       const update = await request.json();
       if (update?.action === 'reschedule') return await reschedule(sql, env, update);
+      if (['approve-change', 'decline-change'].includes(update?.action)) return await reviewChange(sql, env, update);
       const { id,status } = update;
       if (!/^[0-9a-f-]{36}$/i.test(String(id)) || !['confirmed','cancelled'].includes(status)) return json({ error: 'Invalid booking update.' }, 400);
       const rows = await sql`UPDATE appointments SET status=${status} WHERE id=${id}::uuid AND status IN ('pending','confirmed') RETURNING customer_name AS name,customer_email AS email,to_char(appointment_date,'YYYY-MM-DD') AS date,to_char(start_time,'HH24:MI') AS time`;

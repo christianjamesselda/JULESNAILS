@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=reschedule" />
+  <link rel="modulepreload" href="app.js?v=booking-changes" />
   <link rel="modulepreload" href="lib/portfolio.js?v=fast-start" />
   <link rel="modulepreload" href="lib/studio-highlights.js?v=16" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=3" />
@@ -144,7 +144,7 @@
           </div>
           <div class="success-actions">
             <a class="button primary" id="success-booking-link" hidden>Check my booking</a>
-            <button class="button secondary" id="book-another" type="button">Request another time</button>
+            <a class="button secondary" id="success-change-link" hidden>Request a change</a>
           </div>
           <a class="studio-location-link" href="#location">View studio location <span data-icon="arrow-right"></span></a>
         </section>
@@ -361,6 +361,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=reschedule"></script>
+  <script type="module" src="app.js?v=booking-changes"></script>
 </body>
 </html>

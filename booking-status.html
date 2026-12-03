@@ -17,6 +17,13 @@
     .booking-status dt { font-weight: 800; }
     .booking-status dd { margin: 0; }
     .booking-status .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .change-form { display: grid; gap: 14px; margin-block: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .change-form h2, .change-form p { margin: 0; }
+    .change-photo { display: block; width: min(100%, 220px); max-height: 220px; object-fit: contain; border-radius: 7px; }
+    .change-form .field { font-size: .875rem; }
+    .change-form .field input[type="file"] { padding: 8px; }
+    .change-form .button { justify-self: start; }
+    @media (max-width: 480px) { .booking-status .actions, .change-form .actions { display: grid; } }
   </style>
 </head>
 <body>
@@ -28,15 +35,30 @@
       <noscript><p>Enable JavaScript to check your booking, or email Julia for help.</p></noscript>
       <div id="booking-details" hidden>
         <dl><dt>Date</dt><dd id="booking-date"></dd><dt>Start time</dt><dd id="booking-time"></dd><dt>Location</dt><dd>Macky Store, Republic Avenue, Quezon City</dd></dl>
-        <p id="booking-change-note" hidden>If you need to reschedule, cancel, or change your nail design, email Julia before your visit. Wait for her reply before treating any booking change as confirmed.</p>
+        <p id="booking-change-note" role="status" hidden></p>
         <div class="actions">
-          <a id="booking-change" class="button primary" hidden>Request a change</a>
+          <button id="booking-change" type="button" class="button primary" aria-expanded="false" aria-controls="booking-change-form" hidden>Request a change</button>
           <a class="button secondary" href="https://www.google.com/maps/search/?api=1&amp;query=Macky%20Store%2C%20Republic%20Avenue%2C%20Quezon%20City">Open in Google Maps</a>
         </div>
+        <form id="booking-change-form" class="change-form" hidden>
+          <h2 id="change-form-title" tabindex="-1">Request a change</h2>
+          <p>Change the appointment time, the reference photo, or both. Julia will review your request.</p>
+          <div class="field-grid two-up">
+            <label class="field">New date (optional)<input name="date" type="date" /></label>
+            <label class="field">New start time<select name="time" disabled><option value="">Choose a date first</option></select></label>
+          </div>
+          <p id="change-slots" role="status"></p>
+          <p id="change-photo-label">Current reference photo</p>
+          <img id="change-current-photo" class="change-photo" alt="Current nail design reference" hidden />
+          <label class="field">Replacement photo (optional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+          <img id="change-preview" class="change-photo" alt="Replacement reference preview" hidden />
+          <button type="submit" class="button primary">Send change request</button>
+          <p id="change-result" role="status"></p>
+        </form>
       </div>
       <a class="studio-location-link" href="mailto:diegajuliamay@gmail.com">Email Julia for help</a>
     </section>
   </main>
-  <script type="module" src="lib/booking-status-page.js?v=1"></script>
+  <script type="module" src="lib/booking-status-page.js?v=2"></script>
 </body>
 </html>

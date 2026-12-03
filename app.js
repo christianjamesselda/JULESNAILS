@@ -2,6 +2,7 @@ import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
 import { setupDatePicker } from './lib/date-picker.js?v=studio-4';
 import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=3';
 import { setupOwnerCalendar } from './lib/owner-calendar.js?v=1';
+import { compressImage } from './lib/compress-image.js?v=1';
 
 (() => {
   const form = document.getElementById('booking-form');
@@ -154,8 +155,12 @@ import { setupOwnerCalendar } from './lib/owner-calendar.js?v=1';
       form.hidden = true;
       successPanel.hidden = false;
       const statusLink = document.getElementById('success-booking-link');
-      statusLink.hidden = !result.id;
-      if (result.id) statusLink.href = `booking-status.html#${encodeURIComponent(result.id)}`;
+      const changeLink = document.getElementById('success-change-link');
+      statusLink.hidden = changeLink.hidden = !result.id;
+      if (result.id) {
+        statusLink.href = `booking-status.html#${encodeURIComponent(result.id)}`;
+        changeLink.href = `${statusLink.href}/change`;
+      }
       revealStudioContent(successPanel);
       const messages = result.receiptSent
         ? ['We emailed your receipt. Julia will send a separate email if she confirms your appointment.']
@@ -180,17 +185,6 @@ import { setupOwnerCalendar } from './lib/owner-calendar.js?v=1';
       submit.disabled = false;
       submit.replaceChildren(...submitContent);
     }
-  });
-
-  document.getElementById('book-another').addEventListener('click', () => {
-    form.reset();
-    datePicker.clear();
-    form.hidden = false;
-    bookingError.hidden = true;
-    successPanel.hidden = true;
-    document.getElementById('file-name').textContent = 'JPG, PNG, or WebP. Maximum 8 MB.';
-    fillSlots();
-    document.getElementById('booking-month').focus();
   });
 
   const dialog = document.getElementById('admin-dialog');
@@ -459,14 +453,45 @@ import { setupOwnerCalendar } from './lib/owner-calendar.js?v=1';
           : row.status === 'confirmed'
             ? `<button class="button secondary" data-status="confirmed" data-id="${escapeHTML(row.id)}" type="button">Resend confirmation</button><button class="button secondary" data-status="cancelled" data-id="${escapeHTML(row.id)}" type="button">Cancel</button>`
             : '';
+        const change = row.change;
+        const review = change ? `<section class="availability-card">
+          <h3>Requested change</h3>
+          <p>${change.date ? `New time: ${escapeHTML(change.date)} at ${formatTime(change.time)}` : 'Keep the current appointment time.'}</p>
+          ${change.photoData ? `<p>Replacement photo</p><img class="reference-thumb" src="${escapeHTML(change.photoData)}" alt="Requested replacement reference" />` : ''}
+          <div class="request-actions">
+            <button class="button primary" type="button" data-review="approve-change" data-booking="${escapeHTML(row.id)}">Approve change</button>
+            <button class="button secondary" type="button" data-review="decline-change" data-booking="${escapeHTML(row.id)}">Decline change</button>
+          </div><p class="muted" role="status"></p>
+        </section>` : '';
         return `<article class="request-card">
           <div class="request-head"><strong>${escapeHTML(row.name)}</strong><span class="status-pill ${escapeHTML(row.status)}">${statusText}</span></div>
           <p>${escapeHTML(readableDate)} · ${formatTime(row.time)}–${formatTime(row.time, appointmentMinutes)}<br /><a href="mailto:${encodeURIComponent(row.email)}">${escapeHTML(row.email)}</a>${row.photoName ? `<br />Reference: ${escapeHTML(row.photoName)}` : ''}${row.notes ? `<br />“${escapeHTML(row.notes)}”` : ''}</p>
           ${row.photoData ? `<img class="reference-thumb" src="${row.photoData}" alt="Reference photo from ${escapeHTML(row.name)}" />` : ''}
+          ${review}
           <div class="request-actions">${actions}${actions ? `<button class="button secondary" data-reschedule="${escapeHTML(row.id)}" type="button">Reschedule</button>` : ''}<button class="button danger" data-delete-booking="${escapeHTML(row.id)}" type="button"><span data-icon="trash"></span> Delete booking</button></div>
         </article>`;
       }).join('');
     renderIcons(list);
+
+    list.querySelectorAll('[data-review]').forEach(button => button.addEventListener('click', async () => {
+      const row = requests.find(item => item.id === button.dataset.booking);
+      const review = button.closest('section');
+      const status = review.querySelector('[role="status"]');
+      const buttons = review.querySelectorAll('button');
+      buttons.forEach(item => { item.disabled = true; });
+      status.textContent = 'Saving your decision…';
+      try {
+        const result = await api('/api/bookings', { method: 'PATCH', headers: auth(), body: JSON.stringify({
+          id: row.id, changeId: row.change.id, action: button.dataset.review,
+        }) });
+        await Promise.all([renderRequests(), refreshBookingAvailability()]);
+        document.getElementById('booking-filter').focus();
+        if (!result.emailSent) alert('Your decision was saved. Email delivery could not be verified.');
+      } catch (error) {
+        status.textContent = error.message;
+        buttons.forEach(item => { item.disabled = false; });
+      }
+    }));
 
     list.querySelectorAll('[data-reschedule]').forEach(button => button.addEventListener('click', () => {
       bookingToMove = requests.find(row => row.id === button.dataset.reschedule);
@@ -644,27 +669,6 @@ import { setupOwnerCalendar } from './lib/owner-calendar.js?v=1';
       alert('Enter a valid website link first.');
     }
   });
-
-  function compressImage(file, maxSize = 1200) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = reject;
-      reader.onload = () => {
-        const image = new Image();
-        image.onerror = reject;
-        image.onload = () => {
-          const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(image.width * scale);
-          canvas.height = Math.round(image.height * scale);
-          canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL('image/jpeg', 0.72));
-        };
-        image.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
-  }
 
   loadSettings();
   import('./lib/portfolio.js?v=fast-start').then(({ setupPortfolio }) => {

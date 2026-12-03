@@ -37,6 +37,18 @@ CREATE TABLE IF NOT EXISTS booking_reminders (
   sent_at timestamptz
 );
 
+CREATE TABLE IF NOT EXISTS booking_changes (
+  appointment_id uuid PRIMARY KEY REFERENCES appointments(id) ON DELETE CASCADE,
+  id uuid NOT NULL UNIQUE DEFAULT gen_random_uuid(),
+  original_date date NOT NULL,
+  original_time time NOT NULL,
+  requested_date date,
+  requested_time time,
+  photo_name text NOT NULL DEFAULT '',
+  photo_data text NOT NULL DEFAULT '',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
 CREATE TABLE IF NOT EXISTS nail_portfolio (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   title text NOT NULL DEFAULT '',
