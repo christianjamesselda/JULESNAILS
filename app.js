@@ -19,7 +19,7 @@ import { setupOwnerCalendar } from './lib/owner-calendar.js?v=1';
   const api = async (path, options = {}) => {
     const response = await fetch(path, {
       ...options,
-      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
+      headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers }
     });
     const body = await response.json().catch(() => ({ error: 'The server returned an invalid response.' }));
     if (!response.ok) throw new Error(body.error || 'Something went wrong. Please try again.');
@@ -595,7 +595,7 @@ import { setupOwnerCalendar } from './lib/owner-calendar.js?v=1';
   }
 
   loadSettings();
-  import('./lib/portfolio.js?v=highlight-clean').then(({ setupPortfolio }) => {
+  import('./lib/portfolio.js?v=fast-start').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
     if (dialog.open && document.querySelector('[data-page="highlights"]').classList.contains('active')) portfolio.loadHighlights();

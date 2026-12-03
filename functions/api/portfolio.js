@@ -14,14 +14,25 @@ async function createPortfolio(sql) {
   )`;
 }
 
-async function getPortfolio(sql, owner, id) {
+async function getPortfolio(sql, owner, id, request) {
   if (id !== null) {
     if (!idPattern.test(id)) return json({ error: 'Photo not found.' }, 404);
-    const [image] = await sql`SELECT image_base64 FROM nail_portfolio
+    // Image bytes are immutable for a given ID. Still check publication on each request.
+    const etag = `"portfolio-${id.toLowerCase()}"`;
+    const validators = request.headers.get('If-None-Match')?.split(',') || [];
+    const unchanged = !owner && validators.some(value => {
+      const tag = value.trim().replace(/^W\//, '');
+      return tag === etag || tag === '*';
+    });
+    const [image] = await sql`SELECT CASE WHEN ${unchanged} THEN NULL ELSE image_base64 END AS image_base64 FROM nail_portfolio
       WHERE id = ${id}::uuid AND (${owner} OR published)`;
     if (!image) return json({ error: 'Photo not found.' }, 404);
+    const headers = { 'Cache-Control': owner ? 'no-store' : 'private, no-cache', 'X-Content-Type-Options': 'nosniff' };
+    if (!owner) headers.ETag = etag;
+    if (unchanged) return new Response(null, { status: 304, headers });
+    headers['Content-Type'] = 'image/jpeg';
     return new Response(Uint8Array.from(atob(image.image_base64), character => character.charCodeAt(0)), {
-      headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
+      headers,
     });
   }
   const rows = await sql`SELECT id, title, description, published FROM nail_portfolio
@@ -84,7 +95,7 @@ export async function onRequest({ request, env }) {
   const sql = getSql(env);
   if (!sql) return json({ error: 'The portfolio database is unavailable.' }, 503);
   try {
-    if (method === 'GET') return await getPortfolio(sql, owner, params.get('id'));
+    if (method === 'GET') return await getPortfolio(sql, owner, params.get('id'), request);
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== 'object') return json({ error: 'Invalid portfolio request.' }, 400);
     return await writePortfolio(sql, method, body);
