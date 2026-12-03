@@ -15,6 +15,8 @@ import { compressImage } from './lib/compress-image.js?v=1';
   let adminKey = sessionStorage.getItem('jules-admin-key') || '';
   let adminRequests = [];
   const needsReview = row => row.status === 'pending' || Boolean(row.change);
+  let bookingPage = 0;
+  const bookingsPerPage = 5;
 
   const api = async (path, options = {}) => {
     const response = await fetch(path, {
@@ -320,6 +322,9 @@ import { compressImage } from './lib/compress-image.js?v=1';
     if (!booking) return;
     const filter = document.getElementById('booking-filter');
     filter.value = needsReview(booking) ? 'pending' : booking.status;
+    const index = requestsForFilter(filter.value).findIndex(row => row.id === id);
+    if (index < 0) return;
+    bookingPage = Math.floor(index / bookingsPerPage);
     activateAdminTab(document.querySelector('[data-tab="requests"]'), false);
     renderRequestCards();
     const card = [...document.querySelectorAll('[data-booking-card]')].find(item => item.dataset.bookingCard === id);
@@ -327,6 +332,8 @@ import { compressImage } from './lib/compress-image.js?v=1';
     card?.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
 
+  const previousBookingPage = document.getElementById('booking-page-previous');
+  const nextBookingPage = document.getElementById('booking-page-next');
   const deleteBookingDialog = document.getElementById('booking-delete-dialog');
   const referenceDialog = document.getElementById('booking-reference-viewer');
   const referenceImage = document.getElementById('booking-reference-image');
@@ -419,25 +426,90 @@ import { compressImage } from './lib/compress-image.js?v=1';
     }
   });
   document.getElementById('booking-filter').addEventListener('change', () => {
+    bookingPage = 0;
     renderRequestCards();
   });
   const reviewChanges = document.getElementById('review-changes');
   reviewChanges.addEventListener('click', () => {
     document.getElementById('booking-filter').value = 'pending';
+    bookingPage = 0;
     renderRequestCards();
     document.querySelector('#request-list [data-review]')?.focus();
   });
-  document.getElementById('refresh-bookings').addEventListener('click', async event => {
-    const button = event.currentTarget;
-    const status = document.getElementById('booking-refresh-status');
-    button.disabled = true;
-    status.textContent = 'Refreshing…';
+  const pullIndicator = document.getElementById('owner-pull-indicator');
+  const pullLabel = document.getElementById('owner-pull-label');
+  const pullThreshold = 65;
+  let pullStart;
+  let refreshingOwner = false;
+  let pullTimer;
+
+  function showPullMessage(message) {
+    clearTimeout(pullTimer);
+    pullIndicator.hidden = false;
+    if (pullLabel.textContent !== message) pullLabel.textContent = message;
+  }
+
+  dialog.addEventListener('touchstart', event => {
+    if (!compactDashboard.matches || dialog.scrollTop > 1 || refreshingOwner || event.touches.length !== 1 ||
+        !dialog.querySelector('[data-page="requests"]').classList.contains('active') ||
+        event.target.closest('input, select, textarea')) {
+      pullStart = undefined;
+      return;
+    }
+    const touch = event.touches[0];
+    pullStart = { x: touch.clientX, y: touch.clientY, distance: 0 };
+  }, { passive: true });
+
+  dialog.addEventListener('touchmove', event => {
+    if (!pullStart) return;
+    if (event.touches.length !== 1 || dialog.scrollTop > 1) {
+      pullStart = undefined;
+      pullIndicator.hidden = true;
+      return;
+    }
+    const touch = event.touches[0];
+    const dx = Math.abs(touch.clientX - pullStart.x);
+    const dy = touch.clientY - pullStart.y;
+    if (dy < -8 || (dx > 12 && dx > dy)) {
+      pullStart = undefined;
+      pullIndicator.hidden = true;
+      return;
+    }
+    pullStart.distance = dy;
+    if (dy < 10) { pullIndicator.hidden = true; return; }
+    if (event.cancelable) event.preventDefault();
+    showPullMessage(dy >= pullThreshold ? 'Release to refresh' : 'Pull to refresh');
+  }, { passive: false });
+
+  dialog.addEventListener('touchend', async () => {
+    if (!pullStart) return;
+    const ready = pullStart.distance >= pullThreshold;
+    pullStart = undefined;
+    if (!ready) { pullIndicator.hidden = true; return; }
+    refreshingOwner = true;
+    pullIndicator.classList.add('is-loading');
+    showPullMessage('Refreshing bookings…');
     try {
-      status.textContent = await renderRequests() ? 'Bookings updated.' : 'Bookings could not refresh.';
+      showPullMessage(await renderRequests() ? 'Bookings updated' : 'Could not refresh. Pull down to try again.');
     } finally {
-      button.disabled = false;
+      refreshingOwner = false;
+      pullIndicator.classList.remove('is-loading');
+      pullTimer = setTimeout(() => { pullIndicator.hidden = true; }, 2000);
     }
   });
+  dialog.addEventListener('touchcancel', () => {
+    pullStart = undefined;
+    if (!refreshingOwner) pullIndicator.hidden = true;
+  });
+  previousBookingPage.addEventListener('click', () => showBookingPage(-1));
+  nextBookingPage.addEventListener('click', () => showBookingPage(1));
+
+  function showBookingPage(direction) {
+    bookingPage += direction;
+    renderRequestCards();
+    const activated = direction < 0 ? previousBookingPage : nextBookingPage;
+    if (activated.disabled) (direction < 0 ? nextBookingPage : previousBookingPage).focus();
+  }
 
   async function renderAdmin() {
     const tasks = [renderRequests(), renderAvailability()];
@@ -465,6 +537,7 @@ import { compressImage } from './lib/compress-image.js?v=1';
       return true;
     } catch (error) {
       ownerCalendar.update([], error.message);
+      document.getElementById('booking-pages').hidden = true;
       list.innerHTML = `<div class="empty-state">${escapeHTML(error.message)}</div>`;
       return false;
     }
@@ -480,12 +553,19 @@ import { compressImage } from './lib/compress-image.js?v=1';
     const list = document.getElementById('request-list');
     const filter = document.getElementById('booking-filter');
     const requests = requestsForFilter(filter.value);
+    const pageCount = Math.ceil(requests.length / bookingsPerPage);
+    bookingPage = Math.max(0, Math.min(bookingPage, pageCount - 1));
+    document.getElementById('booking-pages').hidden = pageCount < 2;
+    previousBookingPage.disabled = bookingPage === 0;
+    nextBookingPage.disabled = bookingPage >= pageCount - 1;
+    document.getElementById('booking-page-status').textContent = pageCount > 1 ? `Page ${bookingPage + 1} of ${pageCount}` : '';
     if (!requests.length) {
       const empty = filter.value === 'pending' ? 'No bookings need review.' : `No ${filter.value} bookings yet.`;
       list.innerHTML = `<div class="empty-state">${empty}</div>`;
       return;
     }
-    list.innerHTML = requests.map(row => {
+    const start = bookingPage * bookingsPerPage;
+    list.innerHTML = requests.slice(start, start + bookingsPerPage).map(row => {
         const date = new Date(`${row.date}T12:00:00+08:00`);
         const readableDate = date.toLocaleDateString(undefined, {
           weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila'
