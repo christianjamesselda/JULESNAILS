@@ -381,6 +381,25 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
 .dialog-close:hover { background: var(--page); }
 .admin-page { display: none; max-width: 700px; }
 .admin-page.active { display: block; }
+.owner-calendar-panel { margin-top: 20px; padding: clamp(10px, 3vw, 24px); border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.owner-calendar-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+.owner-calendar-toolbar h3 { flex: 1 1 auto; margin: 0 8px 0 0; }
+.owner-calendar-toolbar .button { min-height: 44px; padding-inline: 10px; }
+.owner-calendar-toolbar h3, .owner-calendar-agenda h3 { font: 600 1.15rem/1.4 var(--serif); }
+.owner-calendar-week, .owner-calendar-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.owner-calendar-week { margin-bottom: 5px; text-align: center; color: var(--muted); font-size: .72rem; }
+.owner-calendar-days button { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; min-height: 48px; padding: 5px 0 3px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); font-weight: 700; cursor: pointer; }
+.owner-calendar-days button:hover { background: var(--accent-pale); }
+.owner-calendar-days button[aria-current="date"] { border-color: var(--accent); }
+.owner-calendar-days button[aria-pressed="true"] { background: var(--accent-dark); color: #fff; border-color: var(--accent-dark); }
+.owner-calendar-days small { border-radius: 20px; padding: 0 5px; background: var(--accent-pale); color: var(--accent-dark); font-size: .68rem; }
+.owner-calendar-agenda { margin-top: 18px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.owner-calendar-agenda h3 { margin: 14px 0 8px; }
+.owner-calendar-agenda ul { margin: 0; padding: 0; list-style: none; }
+.owner-calendar-agenda li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .85rem; }
+.owner-calendar-agenda time { color: var(--accent-dark); font-weight: 800; flex: 0 0 5rem; }
+.owner-calendar-agenda strong { flex: 1 1 7rem; min-width: 0; }
+.owner-calendar-state { color: var(--muted); text-transform: capitalize; }
 .admin-page > h2 { margin: 0 0 8px; font: 500 36px/1.15 var(--serif); letter-spacing: -.03em; }
 .muted { color: var(--muted); font-size: 12px; line-height: 1.7; }
 .stats-row { margin: 21px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--line); }

@@ -1,6 +1,7 @@
 import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
 import { setupDatePicker } from './lib/date-picker.js?v=studio-4';
 import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=3';
+import { setupOwnerCalendar } from './lib/owner-calendar.js?v=1';
 
 (() => {
   const form = document.getElementById('booking-form');
@@ -29,6 +30,7 @@ import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=3';
   const manilaDate = date => new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'
   }).format(date);
+  const ownerCalendar = setupOwnerCalendar(() => manilaDate(new Date()));
   const escapeHTML = value => String(value || '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
@@ -309,6 +311,7 @@ import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=3';
     revealStudioContent(page, 4);
     if (tab.dataset.tab === 'portfolio') portfolio?.loadOwner();
     if (tab.dataset.tab === 'highlights') portfolio?.loadHighlights();
+    if (tab.dataset.tab === 'calendar') renderRequests();
   }));
 
   const previousBookingPage = document.getElementById('booking-page-previous');
@@ -356,11 +359,13 @@ import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=3';
     const list = document.getElementById('request-list');
     try {
       adminRequests = await api('/api/bookings', { headers: auth() });
+      ownerCalendar.update(adminRequests);
       document.getElementById('pending-count').textContent = adminRequests.filter(row => row.status === 'pending').length;
       document.getElementById('confirmed-count').textContent = adminRequests.filter(row => row.status === 'confirmed').length;
       document.getElementById('cancelled-count').textContent = adminRequests.filter(row => row.status === 'cancelled').length;
       renderRequestCards();
     } catch (error) {
+      ownerCalendar.update([], error.message);
       document.getElementById('booking-pages').hidden = true;
       list.innerHTML = `<div class="empty-state">${escapeHTML(error.message)}</div>`;
     }
