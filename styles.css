@@ -182,7 +182,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
   .studio-hero-copy > p, .booking-intro p { font-size: 1rem; }
 }
 .booking-panel .client-details { margin-top: 24px; padding-top: 15px; border-top: 1px solid var(--line); }
-.booking-panel .field :is(input, select, textarea):focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
+.booking-panel .field :is(input, select, textarea):focus { border-color: transparent; outline: 2px solid var(--accent); outline-offset: -2px; }
 .booking-error { margin: 16px 0 0; padding: 11px 13px; border: 1px solid #d9aabe; border-radius: 7px; background: #fff1f6; color: #82254c; font-size: .85rem; line-height: 1.5; }
 #booking-success-title:focus-visible, .booking-error:focus-visible, .time-slots:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .panel-heading { margin-bottom: 18px; }
