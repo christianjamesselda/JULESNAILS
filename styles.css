@@ -355,7 +355,7 @@ dialog:modal { overscroll-behavior: contain; }
 dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(36 31 28 / 48%); backdrop-filter: blur(3px); }
 .admin-shell { min-height: min(650px, 88dvh); display: grid; grid-template-columns: 235px minmax(0, 1fr); }
 .admin-toolbar { display: contents; }
-.admin-menu-button, .admin-toolbar-label { display: none; }
+.admin-menu-button { display: none; }
 .admin-sidebar { padding: 27px 20px; border-right: 1px solid var(--line); background: #faedf3; }
 .admin-navigation { position: sticky; top: 24px; display: grid; gap: 28px; }
 .admin-drawer { position: fixed; inset: 0 auto 0 0; width: min(310px, calc(100% - 42px)); height: 100dvh; max-height: 100dvh; margin: 0; padding: 24px 16px max(18px, env(safe-area-inset-bottom)); border: 0; border-right: 1px solid var(--line); border-radius: 0; background: #faedf3; }
@@ -512,10 +512,9 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
   #admin-dialog { width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
   .admin-shell { min-height: 100%; display: block; padding-bottom: env(safe-area-inset-bottom, 0px); }
   .admin-sidebar { display: none; }
-  .admin-toolbar { position: sticky; z-index: 3; top: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; min-height: 61px; padding: 7px 12px; border-bottom: 1px solid var(--line); background: #faedf3; }
+  .admin-toolbar { position: sticky; z-index: 3; top: 0; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; min-height: 61px; padding: 7px 12px; border-bottom: 1px solid var(--line); background: #faedf3; }
   .admin-menu-button { display: inline-flex; justify-self: start; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font-size: 12px; font-weight: 800; cursor: pointer; }
   .admin-menu-button:hover { background: var(--accent-pale); }
-  .admin-toolbar-label { display: block; white-space: nowrap; font: 600 16px/1.2 var(--serif); }
   .admin-toolbar #admin-close { position: static; justify-self: end; }
   .admin-drawer .admin-tab { min-height: 48px; font-size: 13px; }
 }
