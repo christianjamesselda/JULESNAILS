@@ -158,14 +158,17 @@ import { setupOwnerCalendar } from './lib/owner-calendar.js?v=1';
       if (result.id) statusLink.href = `booking-status.html#${encodeURIComponent(result.id)}`;
       revealStudioContent(successPanel);
       const messages = result.receiptSent
-        ? [`A request receipt was sent to ${form.elements.email.value.trim()}. This is not a confirmed appointment; Julia will send a separate email if she accepts it.`]
+        ? ['We emailed your receipt. Julia will send a separate email if she confirms your appointment.']
         : ['Your request was saved, but the receipt email could not be sent. Check your email address and contact Julia directly if you need to make sure she received it.'];
       if (!result.notificationSent) messages.push('Julia’s email alert could not be sent, so please contact her directly about your request.');
       document.getElementById('success-message').textContent = messages.join(' ');
       const date = new Date(`${bookingDate}T12:00:00+08:00`);
-      document.getElementById('success-summary').textContent = `${date.toLocaleDateString(undefined, {
+      const appointment = document.getElementById('success-appointment');
+      appointment.dateTime = `${bookingDate}T${bookingTime}+08:00`;
+      appointment.textContent = `${date.toLocaleDateString(undefined, {
         weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila'
-      })} · ${formatTime(bookingTime)} · ${form.elements.email.value.trim()}`;
+      })} · ${formatTime(bookingTime)}`;
+      document.getElementById('success-email').textContent = form.elements.email.value.trim();
       datePicker.refresh();
       document.getElementById('booking-success-title').focus();
     } catch (error) {

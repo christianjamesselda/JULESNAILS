@@ -262,11 +262,18 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .submit-note { color: var(--faint); font-size: 10px; }
 .service-status { margin-bottom: 17px; padding: 12px 14px; display: grid; gap: 3px; border: 1px solid #e8d9ca; border-radius: 7px; background: #fbf7f1; color: #65594f; font-size: 12px; }
 .service-status a { width: max-content; color: var(--accent-dark); font-weight: 700; text-decoration: underline; }
-.success-panel { padding: 15px 0 2px; text-align: center; }
-.success-mark { width: 45px; height: 45px; margin: 0 auto 16px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-pale); color: var(--accent-dark); font-size: 22px; }
-.success-panel h2 { margin: 8px 0; font: 500 27px var(--serif); }
-.success-panel > p { margin: 0 auto; max-width: 390px; color: var(--muted); font-size: 13px; line-height: 1.7; }
-.success-summary { margin: 17px 0; padding: 13px; border-radius: 7px; background: var(--page); color: #5d554f; font-size: 12px; line-height: 1.7; }
+.booking-panel:has(.success-panel:not([hidden])) > .panel-heading { display: none; }
+.success-panel { max-width: 540px; margin-inline: auto; padding-block: 8px; }
+.success-mark { width: 44px; height: 44px; margin-bottom: 14px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-pale); color: var(--accent-dark); }
+.success-panel h2 { margin: 0 0 10px; font: 600 clamp(1.5rem, 4vw, 2.1rem)/1.18 var(--serif); }
+.success-panel > p { margin: 0; max-width: 48ch; color: var(--muted); font-size: .9rem; line-height: 1.55; }
+.success-summary { display: grid; gap: 3px; margin-block: 18px; padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--page); color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
+.success-summary time { color: var(--ink); font-weight: 750; }
+.success-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.success-panel .studio-location-link { margin-top: 14px; min-height: 44px; align-items: center; }
+@media (max-width: 480px) {
+  .success-actions { display: grid; }
+}
 
 footer { width: min(1176px, calc(100% - 64px)); min-height: 82px; margin: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--line); color: var(--ink); font-size: 13px; }
 .footer-contact { min-height: 44px; display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }

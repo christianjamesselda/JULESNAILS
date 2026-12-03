@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=booking-status" />
+  <link rel="modulepreload" href="app.js?v=booking-receipt" />
   <link rel="modulepreload" href="lib/portfolio.js?v=fast-start" />
   <link rel="modulepreload" href="lib/studio-highlights.js?v=16" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=3" />
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=owner-toolbar" />
+  <link rel="stylesheet" href="styles.css?v=booking-receipt" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -138,9 +138,14 @@
           <span class="success-mark"><span data-icon="circle-check"></span></span>
           <h2 id="booking-success-title" tabindex="-1">Appointment request sent</h2>
           <p id="success-message">Julia will review your request and email you if she can confirm the appointment.</p>
-          <div id="success-summary" class="success-summary"></div>
-          <a class="button primary" id="success-booking-link" hidden>Check my booking</a>
-          <button class="button secondary" id="book-another" type="button">Request another time</button>
+          <div class="success-summary">
+            <time id="success-appointment"></time>
+            <span id="success-email"></span>
+          </div>
+          <div class="success-actions">
+            <a class="button primary" id="success-booking-link" hidden>Check my booking</a>
+            <button class="button secondary" id="book-another" type="button">Request another time</button>
+          </div>
           <a class="studio-location-link" href="#location">View studio location <span data-icon="arrow-right"></span></a>
         </section>
       </div>
@@ -343,6 +348,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=booking-status"></script>
+  <script type="module" src="app.js?v=booking-receipt"></script>
 </body>
 </html>
