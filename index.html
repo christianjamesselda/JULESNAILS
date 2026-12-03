@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=booking-focus" />
+  <link rel="stylesheet" href="styles.css?v=request-toolbar" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -247,20 +247,22 @@
             <div class="stat-card"><span>CANCELLED</span><b id="cancelled-count">0</b></div>
           </div>
           <button class="button secondary review-shortcut" id="review-changes" type="button" hidden></button>
-          <div class="request-toolbar">
-            <label for="booking-filter">Show bookings</label>
-            <select id="booking-filter">
-              <option value="pending">Needs review</option>
-              <option value="confirmed">Confirmed</option>
-              <option value="cancelled">Cancelled</option>
-            </select>
-            <button class="button secondary refresh-bookings" id="refresh-bookings" type="button"><span data-icon="refresh"></span> Refresh</button>
+          <div class="booking-list-controls">
+            <div class="request-toolbar">
+              <label for="booking-filter">Show bookings</label>
+              <select id="booking-filter">
+                <option value="pending">Needs review</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+              <button class="button secondary refresh-bookings" id="refresh-bookings" type="button"><span data-icon="refresh"></span> Refresh</button>
+            </div>
+            <nav class="booking-pages" id="booking-pages" aria-label="Booking pages" hidden>
+              <button class="button secondary" id="booking-page-previous" type="button"><span data-icon="arrow-left"></span> Previous</button>
+              <span id="booking-page-status" role="status"></span>
+              <button class="button secondary" id="booking-page-next" type="button">Next <span data-icon="arrow-right"></span></button>
+            </nav>
           </div>
-          <nav class="booking-pages" id="booking-pages" aria-label="Booking pages" hidden>
-            <button class="button secondary" id="booking-page-previous" type="button"><span data-icon="arrow-left"></span> Previous</button>
-            <span id="booking-page-status" role="status"></span>
-            <button class="button secondary" id="booking-page-next" type="button">Next <span data-icon="arrow-right"></span></button>
-          </nav>
           <div id="request-list" class="request-list"></div>
         </section>
 

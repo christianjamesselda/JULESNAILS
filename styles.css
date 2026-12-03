@@ -418,12 +418,15 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
 .stat-card span { display: block; color: #89746a; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
 .stat-card b { display: block; margin: 5px 0 2px; font: 500 31px var(--serif); }
 .stat-card small { color: var(--muted); font-size: 10px; }
-.request-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin: 0 0 14px; }
-.request-toolbar label { color: var(--muted); font-size: 12px; font-weight: 600; }
-.request-toolbar select { min-height: 44px; min-width: 160px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); }
-.refresh-bookings { min-height: 44px; margin-left: auto; }
-.booking-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--muted); font-size: 13px; }
-.booking-pages .button { min-height: 44px; padding-inline: 12px; }
+.booking-list-controls { margin-bottom: 16px; padding: clamp(10px, 2.5vw, 16px); border: 1px solid var(--line); border-radius: 10px; background: var(--page); }
+.request-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 8px 10px; }
+.request-toolbar label { grid-column: 1 / -1; color: var(--ink); font-size: .8rem; font-weight: 750; }
+.request-toolbar select { width: 100%; min-width: 0; min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); font: inherit; font-size: 1rem; }
+.refresh-bookings { min-height: 44px; padding-inline: 10px; gap: 6px; }
+.booking-pages { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr); align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); text-align: center; font-size: .8rem; }
+.booking-pages .button { min-width: 0; min-height: 44px; padding: 5px; gap: 6px; line-height: 1.25; }
+.booking-pages .studio-icon, .refresh-bookings .studio-icon { width: 16px; height: 16px; }
+@media (max-width: 380px) { .booking-pages .studio-icon { display: none; } }
 .booking-pages .button:disabled, .portfolio-upload .button:disabled { cursor: default; }
 .request-list { display: grid; gap: 10px; }
 .empty-state { padding: 25px 15px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); text-align: center; font-size: 12px; }
@@ -502,9 +505,6 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
   .admin-content { padding: 28px 16px 24px; overflow: visible; }
   .admin-page > h2 { font-size: 28px; }
   .dialog-close { top: 9px; right: 9px; width: 44px; height: 44px; }
-  .request-toolbar label { flex-basis: 100%; }
-  .request-toolbar select { flex: 1 1 150px; min-width: 0; font-size: 16px; }
-  .refresh-bookings { margin-left: 0; }
   .weekday-grid { gap: 4px; }
   .day-toggle { min-height: 44px; font-size: 9px; }
   .block-date-row .button { justify-self: stretch; }
