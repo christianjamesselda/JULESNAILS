@@ -405,7 +405,9 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
 .owner-calendar-agenda ul { margin: 0; padding: 0; list-style: none; }
 .owner-calendar-agenda li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .85rem; }
 .owner-calendar-agenda time { color: var(--accent-dark); font-weight: 800; flex: 0 0 5rem; }
-.owner-calendar-agenda strong { flex: 1 1 7rem; min-width: 0; }
+.owner-calendar-booking-link { flex: 1 1 7rem; min-width: 0; min-height: 44px; padding: 5px 0; border: 0; border-radius: 4px; background: transparent; color: var(--accent-dark); font-weight: 750; text-align: left; text-decoration: underline; overflow-wrap: anywhere; cursor: pointer; }
+.owner-calendar-booking-link:hover { color: var(--accent); }
+.request-card[data-booking-card]:focus { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
 .owner-calendar-state { color: var(--muted); text-transform: capitalize; }
 .admin-page > h2 { margin: 0 0 8px; font: 500 36px/1.15 var(--serif); letter-spacing: -.03em; }
 .muted { color: var(--muted); font-size: 12px; line-height: 1.7; }

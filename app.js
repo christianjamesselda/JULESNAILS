@@ -1,7 +1,7 @@
 import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
 import { setupDatePicker } from './lib/date-picker.js?v=studio-4';
 import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=3';
-import { setupOwnerCalendar } from './lib/owner-calendar.js?v=1';
+import { setupOwnerCalendar } from './lib/owner-calendar.js?v=2';
 import { compressImage } from './lib/compress-image.js?v=1';
 
 (() => {
@@ -32,7 +32,7 @@ import { compressImage } from './lib/compress-image.js?v=1';
   const manilaDate = date => new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'
   }).format(date);
-  const ownerCalendar = setupOwnerCalendar(() => manilaDate(new Date()));
+  const ownerCalendar = setupOwnerCalendar(() => manilaDate(new Date()), openCalendarBooking);
   const escapeHTML = value => String(value || '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
@@ -293,7 +293,7 @@ import { compressImage } from './lib/compress-image.js?v=1';
     }
   });
 
-  document.querySelectorAll('.admin-tab').forEach(tab => tab.addEventListener('click', () => {
+  function activateAdminTab(tab, refresh = true) {
     document.querySelectorAll('.admin-tab').forEach(item => {
       item.classList.toggle('active', item === tab);
       if (item === tab) item.setAttribute('aria-current', 'page');
@@ -313,8 +313,24 @@ import { compressImage } from './lib/compress-image.js?v=1';
     if (tab.dataset.tab === 'portfolio') portfolio?.loadOwner();
     if (tab.dataset.tab === 'highlights') portfolio?.loadHighlights();
     if (tab.dataset.tab === 'calendar') renderRequests();
-    if (tab.dataset.tab === 'requests') renderRequests();
-  }));
+    if (tab.dataset.tab === 'requests' && refresh) renderRequests();
+  }
+  document.querySelectorAll('.admin-tab').forEach(tab => tab.addEventListener('click', () => activateAdminTab(tab)));
+
+  function openCalendarBooking(id) {
+    const booking = adminRequests.find(row => row.id === id);
+    if (!booking) return;
+    const filter = document.getElementById('booking-filter');
+    filter.value = needsReview(booking) ? 'pending' : booking.status;
+    const index = requestsForFilter(filter.value).findIndex(row => row.id === id);
+    if (index < 0) return;
+    bookingPage = Math.floor(index / bookingsPerPage);
+    activateAdminTab(document.querySelector('[data-tab="requests"]'), false);
+    renderRequestCards();
+    const card = [...document.querySelectorAll('[data-booking-card]')].find(item => item.dataset.bookingCard === id);
+    card?.focus({ preventScroll: true });
+    card?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
 
   const previousBookingPage = document.getElementById('booking-page-previous');
   const nextBookingPage = document.getElementById('booking-page-next');
@@ -430,7 +446,11 @@ import { compressImage } from './lib/compress-image.js?v=1';
       reviewChanges.textContent = changes === 1 ? 'Review 1 change request' : `Review ${changes} change requests`;
       document.getElementById('confirmed-count').textContent = adminRequests.filter(row => row.status === 'confirmed').length;
       document.getElementById('cancelled-count').textContent = adminRequests.filter(row => row.status === 'cancelled').length;
+      const focusedBooking = document.activeElement?.dataset.bookingCard;
       renderRequestCards();
+      if (focusedBooking) {
+        [...list.querySelectorAll('[data-booking-card]')].find(card => card.dataset.bookingCard === focusedBooking)?.focus({ preventScroll: true });
+      }
     } catch (error) {
       ownerCalendar.update([], error.message);
       document.getElementById('booking-pages').hidden = true;
@@ -438,12 +458,16 @@ import { compressImage } from './lib/compress-image.js?v=1';
     }
   }
 
+  function requestsForFilter(value) {
+    return value === 'pending'
+      ? adminRequests.filter(needsReview).sort((a, b) => Number(Boolean(b.change)) - Number(Boolean(a.change)))
+      : adminRequests.filter(row => row.status === value);
+  }
+
   function renderRequestCards() {
     const list = document.getElementById('request-list');
     const filter = document.getElementById('booking-filter');
-    const requests = filter.value === 'pending'
-      ? adminRequests.filter(needsReview).sort((a, b) => Number(Boolean(b.change)) - Number(Boolean(a.change)))
-      : adminRequests.filter(row => row.status === filter.value);
+    const requests = requestsForFilter(filter.value);
     const pageCount = Math.ceil(requests.length / bookingsPerPage);
     bookingPage = Math.max(0, Math.min(bookingPage, pageCount - 1));
     document.getElementById('booking-pages').hidden = pageCount < 2;
@@ -477,7 +501,7 @@ import { compressImage } from './lib/compress-image.js?v=1';
             <button class="button secondary" type="button" data-review="decline-change" data-booking="${escapeHTML(row.id)}">Decline change</button>
           </div><p class="muted" role="status"></p>
         </section>` : '';
-        return `<article class="request-card">
+        return `<article class="request-card" data-booking-card="${escapeHTML(row.id)}" tabindex="-1" aria-label="Booking for ${escapeHTML(row.name)}">
           <div class="request-head"><strong>${escapeHTML(row.name)}</strong><span class="status-pill ${change ? 'change-requested' : escapeHTML(row.status)}">${change ? 'Change requested' : statusText}</span></div>
           <p>${escapeHTML(readableDate)} · ${formatTime(row.time)}–${formatTime(row.time, appointmentMinutes)}<br /><a href="mailto:${encodeURIComponent(row.email)}">${escapeHTML(row.email)}</a>${row.photoName ? `<br />Reference: ${escapeHTML(row.photoName)}` : ''}${row.notes ? `<br />“${escapeHTML(row.notes)}”` : ''}</p>
           ${row.photoData ? `<img class="reference-thumb" src="${row.photoData}" alt="Reference photo from ${escapeHTML(row.name)}" />` : ''}
