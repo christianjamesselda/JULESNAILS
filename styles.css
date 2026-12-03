@@ -430,6 +430,8 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
 .status-pill { padding: 4px 8px; border-radius: 999px; background: #f5eee2; color: #806a42; font-size: 9px; }
 .status-pill.confirmed { background: #eaf0eb; color: #4e7058; }
 .status-pill.cancelled { background: #f1edef; color: #6b5d62; }
+.status-pill.change-requested, .review-shortcut.button.secondary { background: var(--accent-pale); color: var(--accent-dark); }
+.review-shortcut { margin: 0 0 12px; text-align: left; }
 .request-card p { margin: 7px 0; color: var(--muted); font-size: 11px; line-height: 1.65; overflow-wrap: anywhere; }
 .request-card p a { text-decoration: underline; }
 .request-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }

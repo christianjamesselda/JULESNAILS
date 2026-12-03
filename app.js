@@ -14,6 +14,7 @@ import { compressImage } from './lib/compress-image.js?v=1';
   let selectedTime = '';
   let adminKey = sessionStorage.getItem('jules-admin-key') || '';
   let adminRequests = [];
+  const needsReview = row => row.status === 'pending' || Boolean(row.change);
   let bookingPage = 0;
   const bookingsPerPage = 5;
 
@@ -312,6 +313,7 @@ import { compressImage } from './lib/compress-image.js?v=1';
     if (tab.dataset.tab === 'portfolio') portfolio?.loadOwner();
     if (tab.dataset.tab === 'highlights') portfolio?.loadHighlights();
     if (tab.dataset.tab === 'calendar') renderRequests();
+    if (tab.dataset.tab === 'requests') renderRequests();
   }));
 
   const previousBookingPage = document.getElementById('booking-page-previous');
@@ -392,6 +394,13 @@ import { compressImage } from './lib/compress-image.js?v=1';
     bookingPage = 0;
     renderRequestCards();
   });
+  const reviewChanges = document.getElementById('review-changes');
+  reviewChanges.addEventListener('click', () => {
+    document.getElementById('booking-filter').value = 'pending';
+    bookingPage = 0;
+    renderRequestCards();
+    document.querySelector('#request-list [data-review]')?.focus();
+  });
   document.getElementById('refresh-bookings').addEventListener('click', () => renderRequests());
   previousBookingPage.addEventListener('click', () => showBookingPage(-1));
   nextBookingPage.addEventListener('click', () => showBookingPage(1));
@@ -415,7 +424,10 @@ import { compressImage } from './lib/compress-image.js?v=1';
     try {
       adminRequests = await api('/api/bookings', { headers: auth() });
       ownerCalendar.update(adminRequests);
-      document.getElementById('pending-count').textContent = adminRequests.filter(row => row.status === 'pending').length;
+      document.getElementById('pending-count').textContent = adminRequests.filter(needsReview).length;
+      const changes = adminRequests.filter(row => row.change).length;
+      reviewChanges.hidden = changes === 0;
+      reviewChanges.textContent = changes === 1 ? 'Review 1 change request' : `Review ${changes} change requests`;
       document.getElementById('confirmed-count').textContent = adminRequests.filter(row => row.status === 'confirmed').length;
       document.getElementById('cancelled-count').textContent = adminRequests.filter(row => row.status === 'cancelled').length;
       renderRequestCards();
@@ -429,7 +441,9 @@ import { compressImage } from './lib/compress-image.js?v=1';
   function renderRequestCards() {
     const list = document.getElementById('request-list');
     const filter = document.getElementById('booking-filter');
-    const requests = adminRequests.filter(row => row.status === filter.value);
+    const requests = filter.value === 'pending'
+      ? adminRequests.filter(needsReview).sort((a, b) => Number(Boolean(b.change)) - Number(Boolean(a.change)))
+      : adminRequests.filter(row => row.status === filter.value);
     const pageCount = Math.ceil(requests.length / bookingsPerPage);
     bookingPage = Math.max(0, Math.min(bookingPage, pageCount - 1));
     document.getElementById('booking-pages').hidden = pageCount < 2;
@@ -464,7 +478,7 @@ import { compressImage } from './lib/compress-image.js?v=1';
           </div><p class="muted" role="status"></p>
         </section>` : '';
         return `<article class="request-card">
-          <div class="request-head"><strong>${escapeHTML(row.name)}</strong><span class="status-pill ${escapeHTML(row.status)}">${statusText}</span></div>
+          <div class="request-head"><strong>${escapeHTML(row.name)}</strong><span class="status-pill ${change ? 'change-requested' : escapeHTML(row.status)}">${change ? 'Change requested' : statusText}</span></div>
           <p>${escapeHTML(readableDate)} · ${formatTime(row.time)}–${formatTime(row.time, appointmentMinutes)}<br /><a href="mailto:${encodeURIComponent(row.email)}">${escapeHTML(row.email)}</a>${row.photoName ? `<br />Reference: ${escapeHTML(row.photoName)}` : ''}${row.notes ? `<br />“${escapeHTML(row.notes)}”` : ''}</p>
           ${row.photoData ? `<img class="reference-thumb" src="${row.photoData}" alt="Reference photo from ${escapeHTML(row.name)}" />` : ''}
           ${review}
