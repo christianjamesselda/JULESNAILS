@@ -505,6 +505,21 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
 .block-date-row .admin-label { min-width: 0; max-width: none; margin: 0; }
 .block-date-row input, .block-date-row select { min-width: 0; font-size: 16px; }
 .block-date-row input { margin: 0; }
+.block-date-field { position: relative; display: block; margin-top: 7px; }
+.block-date-placeholder {
+  display: none;
+  position: absolute;
+  inset-inline-start: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding-inline-end: 4px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 16px;
+  pointer-events: none;
+}
+#block-date:invalid:not(:focus) { color: transparent; }
+#block-date:invalid:not(:focus) + .block-date-placeholder { display: block; }
 .block-date-row .button { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
 .blocked-list { margin-top: 12px; display: grid; gap: 6px; }
 .blocked-item { padding: 9px 10px; display: flex; justify-content: space-between; gap: 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: #625a54; font-size: 11px; }

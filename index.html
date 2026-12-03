@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=owner-refresh-spinner" />
+  <link rel="stylesheet" href="styles.css?v=owner-block-date-label" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -302,7 +302,13 @@
               <label class="admin-label" for="block-end">End time<select id="block-end" aria-describedby="block-time-help" disabled><option value="">Full day</option></select></label>
             </div>
             <div class="block-date-row">
-              <input id="block-date" type="date" aria-label="Date to block" required />
+              <div class="admin-label">
+                <label for="block-date">Date to block</label>
+                <span class="block-date-field">
+                  <input id="block-date" type="date" required />
+                  <span class="block-date-placeholder" aria-hidden="true">Choose a date</span>
+                </span>
+              </div>
               <input id="block-reason" placeholder="Optional note" maxlength="60" aria-label="Note for blocked availability" />
               <button class="button secondary" id="block-date-btn" type="button">Block availability</button>
             </div>
