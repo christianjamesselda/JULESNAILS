@@ -32,6 +32,12 @@ In Julia’s Apps Script editor, run `authorizeMailer` and grant the requested p
 
 Confirm the Cloudflare Pages **Production** settings contain the deployed `/exec` URL and that the configured mailer key matches the Apps Script `MAIL_WEBHOOK_KEY`. Redeploy Pages. Submit a booking with a test inbox, verify the request receipt and Julia’s notification, then choose **Confirm & email** and verify the separate confirmation arrives. If a message fails, check Apps Script **Executions** and Cloudflare Pages Functions logs for the error code.
 
+## Enable automatic appointment reminders
+
+In Neon, run the `CREATE TABLE IF NOT EXISTS booking_reminders` statement from `schema.sql`. Then deploy the separate scheduled Worker with `npx wrangler deploy --config wrangler.reminders.toml`. Set `DATABASE_URL` and the same mailer variables used in Pages in the Worker's settings. For Google Apps Script, use `GOOGLE_MAILER_URL` and `GOOGLE_MAILER_KEY` or their existing `MAIL_WEBHOOK_*` equivalents. For Cloudflare Email Sending, use `CF_EMAIL_ACCOUNT_ID`, `CF_EMAIL_FROM` and `CF_EMAIL_API_TOKEN`. Keep credentials in Cloudflare secrets.
+
+The Worker checks every 30 minutes for confirmed appointments starting within the next 24 hours. Each booking gets one automatic delivery attempt, and the Worker records verified sends. A record with an empty `sent_at` means delivery was unverified. Check the existing mailer logs before sending a manual reminder. See [Cloudflare Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/) for schedule verification.
+
 ## Hostinger domain
 
 Add the purchased domain to Cloudflare, update its nameservers in Hostinger to the nameservers Cloudflare provides, then add the domain in the Pages project’s **Custom domains** settings. Do this after the Pages project has its first successful deploy.

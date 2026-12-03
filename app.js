@@ -153,6 +153,9 @@ import { setupOwnerCalendar } from './lib/owner-calendar.js?v=1';
       });
       form.hidden = true;
       successPanel.hidden = false;
+      const statusLink = document.getElementById('success-booking-link');
+      statusLink.hidden = !result.id;
+      if (result.id) statusLink.href = `booking-status.html#${encodeURIComponent(result.id)}`;
       revealStudioContent(successPanel);
       const messages = result.receiptSent
         ? [`A request receipt was sent to ${form.elements.email.value.trim()}. This is not a confirmed appointment; Julia will send a separate email if she accepts it.`]

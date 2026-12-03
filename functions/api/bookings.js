@@ -81,7 +81,7 @@ export async function onRequest({ request, env }) {
         ], { isolationLevel: 'ReadCommitted' });
         if (!rows.length) return json({ error: 'That time overlaps an existing booking. Please choose another start time.' }, 409);
         const id = rows[0].id, when = `${date} at ${formatTime(time)} (${appointmentMinutes / 60} hours)`;
-        const receipt = bookingEmail({ name, date, time }, false);
+        const receipt = bookingEmail({ name, date, time, id }, false);
         const msg = `New nail appointment request\n\n${name} (${email})\n${when}\n\nNotes: ${notes || 'None'}\nReference photo: ${b.photoName || 'None'}\n\nOpen the Jules Nail Studio owner dashboard to confirm or decline.`;
         const [receiptResult, notificationResult] = await Promise.all([
           sendEmail(env, email, 'We received your Jules Nail Studio booking request', receipt.text, receipt.html),
@@ -97,7 +97,7 @@ export async function onRequest({ request, env }) {
       if (!rows.length) return json({ error: 'Booking not found.' }, 404);
       if (status !== 'confirmed') return json({ status, emailSent: false });
       const b = rows[0];
-      const confirmation = bookingEmail(b, true);
+      const confirmation = bookingEmail({ ...b, id }, true);
       const delivery = await sendEmail(env, b.email, 'Your Jules Nail Studio appointment is confirmed', confirmation.text, confirmation.html);
       return json({ status, ...delivery });
     }

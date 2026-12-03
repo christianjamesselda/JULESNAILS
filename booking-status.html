@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Check my booking | Jules Nail Studio</title>
+  <link rel="stylesheet" href="styles.css?v=owner-toolbar" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&amp;family=Playfair+Display:wght@500..700&amp;display=swap" />
+  <style>
+    .booking-status { width: min(100% - 32px, 620px); margin: clamp(24px, 8vw, 90px) auto; min-width: 0; }
+    .booking-status .booking-panel { margin-top: 16px; }
+    .booking-status h1 { font: 600 clamp(1.8rem, 6vw, 2.7rem)/1.16 var(--serif); margin-top: 0; }
+    .booking-status p { line-height: 1.65; }
+    .booking-status dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 18px; padding: 15px; border-radius: 7px; background: var(--page); }
+    .booking-status dt { font-weight: 800; }
+    .booking-status dd { margin: 0; }
+    .booking-status .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  </style>
+</head>
+<body>
+  <main class="booking-status">
+    <a href="/" class="studio-location-link">Jules Nail Studio</a>
+    <section class="booking-panel" aria-labelledby="status-title">
+      <h1 id="status-title">Check my booking</h1>
+      <p id="booking-state" role="status">Checking your booking…</p>
+      <noscript><p>Enable JavaScript to check your booking, or email Julia for help.</p></noscript>
+      <div id="booking-details" hidden>
+        <dl><dt>Date</dt><dd id="booking-date"></dd><dt>Start time</dt><dd id="booking-time"></dd><dt>Location</dt><dd>Macky Store, Republic Avenue, Quezon City</dd></dl>
+        <p id="booking-change-note" hidden>If you need to reschedule, cancel, or change your nail design, email Julia before your visit. Wait for her reply before treating any booking change as confirmed.</p>
+        <div class="actions">
+          <a id="booking-change" class="button primary" hidden>Request a change</a>
+          <a class="button secondary" href="https://www.google.com/maps/search/?api=1&amp;query=Macky%20Store%2C%20Republic%20Avenue%2C%20Quezon%20City">Open in Google Maps</a>
+        </div>
+      </div>
+      <a class="studio-location-link" href="mailto:diegajuliamay@gmail.com">Email Julia for help</a>
+    </section>
+  </main>
+  <script type="module" src="lib/booking-status-page.js?v=1"></script>
+</body>
+</html>

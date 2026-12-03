@@ -31,6 +31,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS appointments_one_active_slot
   ON appointments (appointment_date, start_time)
   WHERE status IN ('pending','confirmed');
 
+CREATE TABLE IF NOT EXISTS booking_reminders (
+  appointment_id uuid PRIMARY KEY REFERENCES appointments(id) ON DELETE CASCADE,
+  claimed_at timestamptz NOT NULL DEFAULT now(),
+  sent_at timestamptz
+);
+
 CREATE TABLE IF NOT EXISTS nail_portfolio (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   title text NOT NULL DEFAULT '',
