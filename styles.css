@@ -20,7 +20,8 @@ body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 var
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; }
 button, a, summary, input, select, textarea { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button:focus-visible, a:focus-visible, summary:focus-visible, input:is([type="checkbox"], [type="radio"]):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+:is(input:not([type="checkbox"], [type="radio"]), select, textarea):focus { border-color: transparent; outline: 2px solid var(--accent); outline-offset: -2px; }
 [hidden] { display: none !important; }
 
 .studio-icon { display: inline-block; width: 20px; height: 20px; flex: none; vertical-align: middle; transition: transform .2s ease; }
@@ -182,7 +183,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
   .studio-hero-copy > p, .booking-intro p { font-size: 1rem; }
 }
 .booking-panel .client-details { margin-top: 24px; padding-top: 15px; border-top: 1px solid var(--line); }
-.booking-panel .field :is(input, select, textarea):focus { border-color: transparent; outline: 2px solid var(--accent); outline-offset: -2px; }
 .booking-error { margin: 16px 0 0; padding: 11px 13px; border: 1px solid #d9aabe; border-radius: 7px; background: #fff1f6; color: #82254c; font-size: .85rem; line-height: 1.5; }
 #booking-success-title:focus-visible, .booking-error:focus-visible, .time-slots:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .panel-heading { margin-bottom: 18px; }
@@ -228,7 +228,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .field { display: block; min-width: 0; color: #514b46; font-size: 12px; font-weight: 600; }
 .field input, .field select, .field textarea, .share-card input, .admin-label select, .block-date-row input { width: 100%; min-height: 48px; margin-top: 7px; padding: 0 13px; border: 1px solid #dedad4; border-radius: 7px; background: #fff; color: var(--ink); font-size: 16px; }
 .field input::placeholder, .field textarea::placeholder { color: #a49d96; }
-.field input:focus, .field select:focus, .field textarea:focus, .share-card input:focus, .admin-label select:focus, .block-date-row input:focus { border-color: #a9897f; outline: 3px solid #a9897f30; }
 .field select { cursor: pointer; }
 .field textarea { display: block; padding: 11px 13px; min-height: 82px; line-height: 1.5; resize: vertical; }
 .slot-note { min-height: 19px; margin: 8px 0 3px; color: var(--muted); font-size: 11px; }
@@ -351,7 +350,7 @@ dialog { width: min(1040px, calc(100vw - 36px)); max-width: none; max-height: mi
 .portfolio-file-heading { margin: 0 0 7px; }
 .portfolio-file-picker { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 #portfolio-files { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); }
-#portfolio-files:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 3px; }
+#portfolio-files:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -2px; }
 #portfolio-files:disabled + label { opacity: .65; cursor: wait; }
 #portfolio-file-selection { color: var(--muted); font-size: 13px; }
 .portfolio-previews, .portfolio-admin-list { display: grid; gap: 12px; }
