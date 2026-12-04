@@ -585,6 +585,7 @@ import { compressImage } from './lib/client/compress-image.js?v=1';
       reviewChanges.textContent = changes === 1 ? 'Review 1 change request' : `Review ${changes} change requests`;
       document.getElementById('confirmed-count').textContent = adminRequests.filter(row => row.status === 'confirmed').length;
       document.getElementById('cancelled-count').textContent = adminRequests.filter(row => row.status === 'cancelled').length;
+      document.getElementById('completed-count').textContent = adminRequests.filter(row => row.status === 'completed').length;
       const focusedBooking = document.activeElement?.dataset.bookingCard;
       renderRequestCards();
       if (focusedBooking) {

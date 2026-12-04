@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=booking-action-layout" />
+  <link rel="modulepreload" href="app.js?v=completed-total" />
   <link rel="modulepreload" href="lib/client/portfolio.js?v=fast-start" />
   <link rel="modulepreload" href="lib/client/studio-highlights.js?v=16" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=booking-action-layout" />
+  <link rel="stylesheet" href="styles.css?v=completed-total" />
   <link rel="stylesheet" href="satisfaction.css" />
 </head>
 <body>
@@ -248,6 +248,7 @@
             <div class="stat-card"><span>TO REVIEW</span><b id="pending-count">0</b><small>waiting for your reply</small></div>
             <div class="stat-card"><span>CONFIRMED</span><b id="confirmed-count">0</b><small>appointments booked</small></div>
             <div class="stat-card"><span>CANCELLED</span><b id="cancelled-count">0</b></div>
+            <div class="stat-card"><span>COMPLETED</span><b id="completed-count">0</b></div>
           </div>
           <button class="button secondary review-shortcut" id="review-changes" type="button" hidden></button>
           <div class="booking-list-controls">
@@ -390,6 +391,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=booking-action-layout"></script>
+  <script type="module" src="app.js?v=completed-total"></script>
 </body>
 </html>

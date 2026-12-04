@@ -416,12 +416,17 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
 .owner-calendar-state { color: var(--muted); text-transform: capitalize; }
 .admin-page > h2 { margin: 0 0 8px; font: 500 36px/1.15 var(--serif); letter-spacing: -.03em; }
 .muted { color: var(--muted); font-size: 12px; line-height: 1.7; }
-.stats-row { margin: 21px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--line); }
+.stats-row { margin: 21px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--line); }
 .stat-card { padding: 12px 8px; overflow-wrap: anywhere; }
-.stat-card + .stat-card { border-left: 1px solid var(--line); padding-left: 12px; }
+.stat-card + .stat-card { border-inline-start: 1px solid var(--line); padding-inline-start: 12px; }
 .stat-card span { display: block; color: #89746a; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
 .stat-card b { display: block; margin: 5px 0 2px; font: 500 31px var(--serif); }
 .stat-card small { color: var(--muted); font-size: 10px; }
+@media (max-width: 520px) {
+  .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-card:nth-child(n+3) { border-block-start: 1px solid var(--line); }
+  .stat-card:nth-child(3) { border-inline-start: 0; padding-inline-start: 8px; }
+}
 .booking-list-controls { margin-bottom: 16px; padding: clamp(10px, 2.5vw, 16px); border: 1px solid var(--line); border-radius: 10px; background: var(--page); }
 .request-toolbar { display: grid; gap: 8px; }
 .request-toolbar label { color: var(--ink); font-size: .8rem; font-weight: 750; }
