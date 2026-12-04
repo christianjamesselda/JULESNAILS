@@ -359,7 +359,7 @@ import { compressImage } from './lib/client/compress-image.js?v=1';
     if (tab.dataset.tab === 'portfolio') portfolio?.loadOwner();
     if (tab.dataset.tab === 'highlights') portfolio?.loadHighlights();
     if (tab.dataset.tab === 'reviews') {
-      loadOwnerReviews ??= import('./lib/client/satisfaction.js').then(({ setupOwnerReviews }) => setupOwnerReviews(auth));
+      loadOwnerReviews ??= import('./lib/client/satisfaction.js?v=inline-love-notes').then(({ setupOwnerReviews }) => setupOwnerReviews(auth));
       loadOwnerReviews.then(load => load()).catch(() => {
         loadOwnerReviews = undefined;
         document.getElementById('owner-review-status').textContent = 'Reviews could not load. Try opening this section again.';
@@ -902,6 +902,20 @@ import { compressImage } from './lib/client/compress-image.js?v=1';
   });
 
   loadSettings();
+  const notesWall = document.getElementById('home-love-notes');
+  const loadNotesWall = () => import('./lib/client/home-love-notes.js').then(({ setupHomeLoveNotes }) =>
+    setupHomeLoveNotes(notesWall)).catch(() => {
+    document.getElementById('home-love-notes-status').textContent = 'Love notes could not load right now.';
+  });
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      loadNotesWall();
+    }, { rootMargin: '320px 0px' });
+    observer.observe(notesWall);
+  } else loadNotesWall();
+
   import('./lib/client/portfolio.js?v=fast-start').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();

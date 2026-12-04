@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=completed-total" />
+  <link rel="modulepreload" href="app.js?v=inline-love-notes" />
   <link rel="modulepreload" href="lib/client/portfolio.js?v=fast-start" />
   <link rel="modulepreload" href="lib/client/studio-highlights.js?v=16" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
@@ -14,9 +14,9 @@
   <link rel="preload" href="/api/highlights" as="fetch" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=completed-total" />
-  <link rel="stylesheet" href="satisfaction.css?v=taped-notes" />
+  <link rel="stylesheet" href="satisfaction.css?v=inline-love-notes" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -53,6 +53,15 @@
       <div class="portfolio-track" id="portfolio-track" role="group" aria-roledescription="carousel" aria-label="Nail designs">
         <div class="portfolio-reel"></div>
       </div>
+    </section>
+
+    <section class="home-love-notes" id="home-love-notes" aria-labelledby="love-notes-heading" aria-roledescription="carousel">
+      <div class="home-love-notes-heading">
+        <h2 id="love-notes-heading">Love Notes Wall</h2>
+        <button class="button secondary" id="home-love-notes-playback" type="button" hidden>Pause rotation</button>
+      </div>
+      <div class="satisfaction-notes home-love-notes-track" id="home-published-reviews" role="group" aria-label="Published client notes" tabindex="0" hidden></div>
+      <p id="home-love-notes-status" role="status">Loading love notes…</p>
     </section>
 
     <section class="booking-layout" id="booking" aria-labelledby="appointment-title">
@@ -145,23 +154,6 @@
           <a class="studio-location-link" href="#location">View studio location <span data-icon="arrow-right"></span></a>
         </section>
       </div>
-    </section>
-
-    <section class="love-notes-preview" aria-labelledby="love-notes-heading">
-      <h2 id="love-notes-heading">Love Notes Wall</h2>
-      <details class="love-envelope">
-        <summary>
-          <span class="love-envelope-seal"><span data-icon="mail"></span></span>
-          <span class="love-envelope-open">Open the envelope</span>
-          <span class="love-envelope-close">Close the envelope</span>
-        </summary>
-        <div class="love-paper-stack love-envelope-letter">
-          <div class="love-paper-front">
-            <p>Handwritten notes from Jules Nail Studio clients.</p>
-            <a class="button primary" href="satisfaction.html">Read the love notes <span data-icon="arrow-right"></span></a>
-          </div>
-        </div>
-      </details>
     </section>
 
     <section class="studio-location" id="location" aria-labelledby="studio-location-title">
@@ -407,6 +399,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=completed-total"></script>
+  <script type="module" src="app.js?v=inline-love-notes"></script>
 </body>
 </html>
