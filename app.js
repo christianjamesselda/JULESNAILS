@@ -711,8 +711,8 @@ import { compressImage } from './lib/compress-image.js?v=1';
             method: 'PATCH', headers: auth(),
             body: JSON.stringify({ id: button.dataset.id, status: button.dataset.status })
           });
-          if (button.dataset.status === 'confirmed' && !result.emailSent) {
-            alert(`The booking is confirmed. Email delivery could not be verified.\n\n${result.emailError || 'Check Apps Script Executions for the latest doPost entry.'}`);
+          if (!result.emailSent) {
+            alert(`The booking is ${result.status}. Email delivery could not be verified.\n\n${result.emailError || 'Check Apps Script Executions for the latest doPost entry.'}`);
           }
           await renderRequests();
           await refreshBookingAvailability();

@@ -1,6 +1,6 @@
 import { getSql, json, methodNotAllowed, requireAdmin, getSettings, availableStarts, sendEmail } from '../../lib/shared.js';
 import { appointmentMinutes, formatTime, timeMinutes } from '../../lib/time.js';
-import { bookingEmail } from '../../lib/booking-email.js';
+import { bookingEmail, cancellationEmail } from '../../lib/booking-email.js';
 import { readBookingChanges } from '../../lib/booking-changes.js';
 import { availableDates, openStarts } from '../../lib/booking-availability.js';
 
@@ -178,10 +178,11 @@ export async function onRequest({ request, env }) {
       if (!/^[0-9a-f-]{36}$/i.test(String(id)) || !['confirmed','cancelled'].includes(status)) return json({ error: 'Invalid booking update.' }, 400);
       const rows = await sql`UPDATE appointments SET status=${status} WHERE id=${id}::uuid AND status IN ('pending','confirmed') RETURNING customer_name AS name,customer_email AS email,to_char(appointment_date,'YYYY-MM-DD') AS date,to_char(start_time,'HH24:MI') AS time`;
       if (!rows.length) return json({ error: 'Booking not found.' }, 404);
-      if (status !== 'confirmed') return json({ status, emailSent: false });
       const b = rows[0];
-      const confirmation = bookingEmail({ ...b, id }, true);
-      const delivery = await sendEmail(env, b.email, 'Your Jules Nail Studio appointment is confirmed', confirmation.text, confirmation.html);
+      const cancelled = status === 'cancelled';
+      const email = cancelled ? cancellationEmail(b) : bookingEmail({ ...b, id }, true);
+      const subject = cancelled ? 'Your Jules Nail Studio booking was cancelled' : 'Your Jules Nail Studio appointment is confirmed';
+      const delivery = await sendEmail(env, b.email, subject, email.text, email.html);
       return json({ status, ...delivery });
     }
     if (request.method === 'DELETE') {
