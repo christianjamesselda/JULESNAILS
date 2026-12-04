@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=love-notes-paper-lift" />
+  <link rel="modulepreload" href="app.js?v=urgent-booking-ui" />
   <link rel="modulepreload" href="lib/client/portfolio.js?v=fast-start" />
   <link rel="modulepreload" href="lib/client/studio-highlights.js?v=16" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
@@ -15,8 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=booking-photo-picker" />
-  <link rel="stylesheet" href="satisfaction.css?v=love-notes-paper-lift" />
+  <link rel="stylesheet" href="styles.css?v=urgent-booking-ui" />
+  <link rel="stylesheet" href="satisfaction.css?v=love-notes-photo-detail" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -381,24 +381,25 @@
   </dialog>
   <dialog class="booking-delete-dialog extra-booking-dialog" id="extra-booking-dialog" aria-labelledby="extra-booking-title" aria-describedby="extra-booking-intro">
     <div class="extra-booking-heading">
-      <h2 id="extra-booking-title">Request an urgent appointment</h2>
+      <h2 id="extra-booking-title" tabindex="-1" autofocus>Request an urgent appointment</h2>
       <button class="button secondary" id="extra-booking-close" type="button" aria-label="Close booking form"><span data-icon="x"></span></button>
     </div>
     <p id="extra-booking-intro"></p>
     <form id="extra-booking-form">
+      <div class="extra-booking-schedule">
+        <label class="field"><span id="extra-booking-date-label">Preferred date</span><input name="date" type="date" required /></label>
+        <label class="field">
+          <span id="extra-booking-time-label">Preferred time</span>
+          <span class="extra-booking-time-picker">
+            <input name="time" type="time" step="60" required />
+            <span class="extra-booking-time-prompt" aria-hidden="true">Choose a time</span>
+          </span>
+        </label>
+      </div>
       <div class="field-grid two-up">
-        <label class="field"><span id="extra-booking-name-label">Your name</span><input name="name" autocomplete="name" maxlength="80" required autofocus /></label>
+        <label class="field"><span id="extra-booking-name-label">Your name</span><input name="name" autocomplete="name" maxlength="80" required /></label>
         <label class="field">Email address<input name="email" type="email" autocomplete="email" maxlength="120" required /></label>
       </div>
-      <label class="field"><span id="extra-booking-date-label">Preferred date</span><input name="date" type="date" required /></label>
-      <fieldset class="extra-booking-clock">
-        <legend id="extra-booking-time-label">Preferred start time</legend>
-        <div>
-          <label class="field">Hour<input name="hour" type="number" inputmode="numeric" min="1" max="12" required /></label>
-          <label class="field">Minute<input name="minute" type="number" inputmode="numeric" min="0" max="59" value="0" required /></label>
-          <label class="field">AM or PM<select name="period"><option value="AM">AM</option><option value="PM">PM</option></select></label>
-        </div>
-      </fieldset>
       <fieldset class="field-grid two-up extra-booking-owner" id="extra-booking-owner" disabled hidden>
         <label class="field">Duration in minutes<input name="duration" type="number" inputmode="numeric" min="15" max="720" value="180" required /></label>
         <label class="field">Status<select name="status"><option value="confirmed">Confirmed</option><option value="completed">Completed</option></select></label>
@@ -442,6 +443,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=love-notes-paper-lift"></script>
+  <script type="module" src="app.js?v=urgent-booking-ui"></script>
 </body>
 </html>

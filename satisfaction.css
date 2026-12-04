@@ -264,7 +264,7 @@
   grid-column: 2;
   grid-row: 1 / span 3;
   align-self: center;
-  width: clamp(76px, 24vw, 124px);
+  width: clamp(86px, 29vw, 154px);
   max-inline-size: 100%;
   aspect-ratio: 4 / 5;
   margin: 0;
