@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=organized-client" />
+  <link rel="modulepreload" href="app.js?v=satisfaction" />
   <link rel="modulepreload" href="lib/client/portfolio.js?v=fast-start" />
   <link rel="modulepreload" href="lib/client/studio-highlights.js?v=16" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
@@ -16,6 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=owner-block-date-label" />
+  <link rel="stylesheet" href="satisfaction.css" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -157,6 +158,7 @@
   </main>
 
   <footer>
+    <a class="footer-contact" href="satisfaction.html">Satisfaction Wall</a>
     <a class="footer-contact" href="mailto:diegajuliamay@gmail.com"><span data-icon="mail"></span> Email Jules</a>
     <div class="footer-actions">
       <!-- From Uiverse.io by vinodjangid07 -->
@@ -232,6 +234,7 @@
             <button class="admin-tab" data-tab="availability" type="button"><span data-icon="clock"></span> Availability</button>
             <button class="admin-tab" data-tab="portfolio" type="button"><span data-icon="image"></span> Portfolio</button>
             <button class="admin-tab" data-tab="highlights" type="button"><span data-icon="image"></span> Highlights</button>
+            <button class="admin-tab" data-tab="reviews" type="button"><span data-icon="circle-check"></span> Review management</button>
             <button class="admin-tab" data-tab="share" type="button"><span data-icon="link"></span> Share booking link</button>
           </nav>
         </div>
@@ -253,6 +256,7 @@
               <select id="booking-filter">
                 <option value="pending">Needs review</option>
                 <option value="confirmed">Confirmed</option>
+                <option value="completed">Completed</option>
                 <option value="cancelled">Cancelled</option>
               </select>
             </div>
@@ -343,6 +347,13 @@
           <p class="muted" role="status" id="highlights-status"></p>
         </section>
 
+        <section class="admin-page" data-page="reviews">
+          <h2>Review management</h2>
+          <p class="muted">Read client notes and publish reviews when the client has given permission.</p>
+          <p id="owner-review-status" role="status"></p>
+          <div class="request-list" id="owner-reviews"></div>
+          <button class="button secondary" id="owner-review-more" type="button" hidden>Load more reviews</button>
+        </section>
         <section class="admin-page" data-page="share">
           <h2>Share your booking link</h2>
           <p class="muted">Copy your website link or make a QR code for your studio and socials.</p>
@@ -379,6 +390,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=organized-client"></script>
+  <script type="module" src="app.js?v=satisfaction"></script>
 </body>
 </html>

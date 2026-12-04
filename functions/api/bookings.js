@@ -1,6 +1,7 @@
 import { getSql, json, methodNotAllowed, requireAdmin, getSettings, availableStarts, sendEmail } from '../../lib/shared.js';
 import { appointmentMinutes, formatTime, timeMinutes } from '../../lib/time.js';
 import { bookingEmail, cancellationEmail } from '../../lib/booking-email.js';
+import { completeAppointment, readCompletedFeedback } from '../../lib/appointment-feedback.js';
 import { readBookingChanges } from '../../lib/booking-changes.js';
 import { availableDates, openStarts } from '../../lib/booking-availability.js';
 
@@ -15,7 +16,7 @@ async function reviewChange(sql, env, { id, changeId, action }) {
   if (change?.id !== changeId) return json({ error: 'This change request has already been reviewed.' }, 409);
   if (action === 'decline-change') {
     const [booking] = await sql`DELETE FROM booking_changes AS change USING appointments AS booking
-      WHERE change.id=${changeId}::uuid AND change.appointment_id=booking.id
+      WHERE change.id=${changeId}::uuid AND change.appointment_id=booking.id AND booking.status IN ('pending','confirmed')
       RETURNING booking.customer_email AS email`;
     if (!booking) return json({ error: 'This change request has already been reviewed.' }, 409);
     const delivery = await sendEmail(env, booking.email, 'Jules Nail Studio booking change update',
@@ -139,7 +140,10 @@ export async function onRequest({ request, env }) {
       }
       const rows = await sql`SELECT id,customer_name AS name,customer_email AS email,to_char(appointment_date,'YYYY-MM-DD') AS date,to_char(start_time,'HH24:MI') AS time,notes,reference_name AS "photoName",reference_data AS "photoData",status,created_at AS created FROM appointments ORDER BY appointment_date DESC,start_time DESC,created_at DESC`;
       const changes = new Map((await readBookingChanges(sql)).map(change => [change.appointmentId, change]));
-      return json(rows.map(row => ({ ...row, change: row.status !== 'cancelled' ? changes.get(row.id) : undefined })));
+      const feedback = new Map((rows.some(row => row.status === 'completed') ? await readCompletedFeedback(sql) : [])
+        .map(review => [review.appointmentId, review]));
+      return json(rows.map(row => ({ ...row, change: ['pending', 'confirmed'].includes(row.status) ? changes.get(row.id) : undefined,
+        feedback: feedback.get(row.id) })));
     }
     if (request.method === 'POST') {
       const b = await request.json(), name = String(b.name || '').trim(), email = String(b.email || '').trim(), date = String(b.date || ''), time = String(b.time || ''), notes = String(b.notes || '').trim(), photo = String(b.photoData || '');
@@ -172,6 +176,9 @@ export async function onRequest({ request, env }) {
     }
     if (request.method === 'PATCH') {
       const update = await request.json();
+      if (['complete', 'resend-completion'].includes(update?.action)) {
+        return await completeAppointment(sql, env, update.id, update.action === 'resend-completion');
+      }
       if (update?.action === 'reschedule') return await reschedule(sql, env, update);
       if (['approve-change', 'decline-change'].includes(update?.action)) return await reviewChange(sql, env, update);
       const { id,status } = update;

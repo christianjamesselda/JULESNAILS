@@ -31,7 +31,7 @@ export async function onRequest({ request, env }) {
       CASE WHEN ${!body.action} THEN reference_data ELSE '' END AS "photoData"
       FROM appointments WHERE id=${id}::uuid`;
     if (!booking) return json({ error: 'This booking could not be found.' }, 404);
-    const canChange = booking.status !== 'cancelled' && new Date(`${booking.date}T${booking.time}:00+08:00`) > new Date();
+    const canChange = ['pending', 'confirmed'].includes(booking.status) && new Date(`${booking.date}T${booking.time}:00+08:00`) > new Date();
     if (!body.action) {
       const [pending] = canChange ? await readBookingChanges(sql, id) : [];
       return json({ ...booking, canChange, pendingChange: pending ? { date: pending.date, time: pending.time, photoName: pending.photoName } : null });

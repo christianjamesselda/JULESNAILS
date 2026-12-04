@@ -33,6 +33,7 @@ import { compressImage } from './lib/client/compress-image.js?v=1';
   };
   const auth = () => ({ 'x-admin-key': adminKey });
   let portfolio;
+  let loadOwnerReviews;
   const manilaDate = date => new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'
   }).format(date);
@@ -357,6 +358,13 @@ import { compressImage } from './lib/client/compress-image.js?v=1';
     revealStudioContent(page, 4);
     if (tab.dataset.tab === 'portfolio') portfolio?.loadOwner();
     if (tab.dataset.tab === 'highlights') portfolio?.loadHighlights();
+    if (tab.dataset.tab === 'reviews') {
+      loadOwnerReviews ??= import('./lib/client/satisfaction.js').then(({ setupOwnerReviews }) => setupOwnerReviews(auth));
+      loadOwnerReviews.then(load => load()).catch(() => {
+        loadOwnerReviews = undefined;
+        document.getElementById('owner-review-status').textContent = 'Reviews could not load. Try opening this section again.';
+      });
+    }
     if (tab.dataset.tab === 'calendar') renderRequests();
     if (tab.dataset.tab === 'requests' && refresh) renderRequests();
   }
@@ -618,13 +626,23 @@ import { compressImage } from './lib/client/compress-image.js?v=1';
         const readableDate = date.toLocaleDateString(undefined, {
           weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila'
         });
-        const statusText = row.status === 'pending' ? 'Needs review' : row.status === 'confirmed' ? 'Confirmed' : 'Cancelled';
+        const statusText = { pending: 'Needs review', confirmed: 'Confirmed', cancelled: 'Cancelled', completed: 'Completed' }[row.status];
         const actions = row.status === 'pending'
           ? `<button class="button primary" data-status="confirmed" data-id="${escapeHTML(row.id)}" type="button">Confirm & email</button>`
           : row.status === 'confirmed'
             ? `<button class="button secondary" data-status="confirmed" data-id="${escapeHTML(row.id)}" type="button">Resend confirmation</button>`
             : '';
         const change = row.change;
+        const feedback = row.feedback;
+        const completion = row.status === 'completed' ? `<section class="availability-card">
+          <h3>Completion and feedback</h3>
+          <p>${feedback?.emailError ? escapeHTML(feedback.emailError) : feedback?.sentAt ? 'Completion email sent.' : 'Completion email delivery is unverified.'}
+          ${feedback?.sentAt ? `<br>Last sent ${escapeHTML(new Date(feedback.sentAt).toLocaleString(undefined, { timeZone: 'Asia/Manila' }))}` : ''}</p>
+          <p>${feedback?.rating ? `${feedback.rating} out of 5 stars · ${feedback.approved ? 'Published' : feedback.consent ? 'Awaiting approval' : 'Private feedback'}` : 'No feedback submitted yet.'}</p>
+          ${feedback?.note ? `<p>${escapeHTML(feedback.note)}</p>` : ''}
+          <button class="button secondary" type="button" data-completion="resend-completion" data-booking="${escapeHTML(row.id)}">Resend completion email</button>
+        </section>` : '';
+        const canComplete = row.status === 'confirmed' && new Date(`${row.date}T${row.time}:00+08:00`) <= new Date();
         const review = change ? `<section class="availability-card">
           <h3>Requested change</h3>
           <p>${change.date ? `New time: ${escapeHTML(change.date)} at ${formatTime(change.time)}` : 'Keep the current appointment time.'}</p>
@@ -639,8 +657,10 @@ import { compressImage } from './lib/client/compress-image.js?v=1';
           <p>${escapeHTML(readableDate)} · ${formatTime(row.time)}–${formatTime(row.time, appointmentMinutes)}<br /><a href="mailto:${encodeURIComponent(row.email)}">${escapeHTML(row.email)}</a>${row.photoName ? `<br />Reference: ${escapeHTML(row.photoName)}` : ''}${row.notes ? `<br />“${escapeHTML(row.notes)}”` : ''}</p>
           ${referenceThumbnail(row.photoData)}
           ${review}
+          ${completion}
           <div class="booking-card-actions">
-            ${actions ? `<div class="request-actions booking-card-edit">${actions}<button class="button secondary" data-reschedule="${escapeHTML(row.id)}" type="button">Reschedule</button></div>` : ''}
+            ${actions ? `<div class="request-actions booking-card-edit">${actions}<button class="button secondary" data-reschedule="${escapeHTML(row.id)}" type="button">Reschedule</button>
+              ${canComplete ? `<button class="button primary" type="button" data-completion="complete" data-booking="${escapeHTML(row.id)}">Mark completed &amp; email</button>` : ''}</div>` : ''}
             <div class="request-actions booking-card-remove">
               ${actions ? `<button class="button secondary" data-status="cancelled" data-id="${escapeHTML(row.id)}" type="button">${row.status === 'pending' ? 'Decline' : 'Cancel booking'}</button>` : ''}
               <button class="button danger" data-delete-booking="${escapeHTML(row.id)}" type="button"><span data-icon="trash"></span> Delete booking</button>
@@ -649,6 +669,23 @@ import { compressImage } from './lib/client/compress-image.js?v=1';
         </article>`;
       }).join('');
     renderIcons(list);
+    list.querySelectorAll('[data-completion]').forEach(button => button.addEventListener('click', async () => {
+      button.disabled = true;
+      try {
+        const result = await api('/api/bookings', {
+          method: 'PATCH', headers: auth(),
+          body: JSON.stringify({ id: button.dataset.booking, action: button.dataset.completion })
+        });
+        if (button.dataset.completion === 'complete') {
+          document.getElementById('booking-filter').value = 'completed';
+          bookingPage = 0;
+        }
+        await renderRequests();
+        if (!result.emailSent) alert('The appointment is completed. Email delivery could not be verified. You can retry from Completed.');
+        else if (button.dataset.completion === 'resend-completion') alert('Completion email sent.');
+      } catch (error) { alert(error.message); }
+      finally { button.disabled = false; }
+    }));
 
     list.querySelectorAll('[data-reference]').forEach(button => button.addEventListener('click', () => {
       const row = requests.find(item => item.id === button.closest('[data-booking-card]').dataset.bookingCard);

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Satisfaction Wall | Jules Nail Studio</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Manrope:wght@400..800&family=Playfair+Display:wght@500..700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="satisfaction.css">
+</head>
+<body class="satisfaction">
+  <main class="satisfaction-shell">
+    <a class="studio-location-link" href="/">Jules Nail Studio</a>
+    <h1>Satisfaction Wall</h1>
+    <p>Handwritten notes from Jules Nail Studio clients.</p>
+    <button class="button primary" id="write-review" type="button" hidden>Write your note</button>
+    <p id="review-link-status" role="status"></p>
+    <section class="satisfaction-notes" id="published-reviews" aria-label="Client notes"></section>
+    <p id="wall-status" role="status"></p>
+    <button class="button secondary" id="more-reviews" type="button" hidden>Load more notes</button>
+  </main>
+  <dialog id="write-review-dialog" class="satisfaction-sheet" aria-labelledby="write-review-title">
+    <div class="satisfaction-sheet-heading">
+      <h2 id="write-review-title"><span data-icon="mail"></span> Share your experience</h2>
+      <form method="dialog"><button class="button secondary" aria-label="Close review form"><span data-icon="x"></span></button></form>
+    </div>
+    <form id="write-review-form">
+      <fieldset class="satisfaction-rating">
+        <legend>How was your appointment?</legend>
+        <label><input name="rating" type="radio" value="1" required autofocus> 1 <span aria-hidden="true">★</span></label>
+        <label><input name="rating" type="radio" value="2"> 2 <span aria-hidden="true">★</span></label>
+        <label><input name="rating" type="radio" value="3"> 3 <span aria-hidden="true">★</span></label>
+        <label><input name="rating" type="radio" value="4"> 4 <span aria-hidden="true">★</span></label>
+        <label><input name="rating" type="radio" value="5"> 5 <span aria-hidden="true">★</span></label>
+      </fieldset>
+      <label class="field" for="review-paper">Paper color</label>
+      <select id="review-paper" name="paper">
+        <option value="blush">Blush pink</option><option value="cream">Cream</option><option value="lavender">Lavender</option>
+      </select>
+      <label class="field">Your note<textarea name="note" rows="4" maxlength="1200" required></textarea></label>
+      <div class="satisfaction-envelope" aria-hidden="true"></div>
+      <div class="satisfaction-paper" id="review-preview" data-paper="blush" aria-hidden="true">Your handwritten note will appear here.</div>
+      <label class="field">Nail photograph (optional)<input type="file" name="photo" accept="image/*"></label>
+      <img class="satisfaction-photo" id="review-photo-preview" alt="Attached nail photograph" hidden>
+      <label class="consent"><input type="checkbox" name="consent"><span>Jules may publish my rating, note, and photo on the Satisfaction Wall.</span></label>
+      <button class="button primary" type="submit">Send with Love <span data-icon="arrow-right"></span></button>
+      <p id="review-submit-status" role="status"></p>
+    </form>
+  </dialog>
+  <script type="module" src="lib/client/satisfaction.js"></script>
+</body>
+</html>

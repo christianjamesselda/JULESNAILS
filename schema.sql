@@ -62,3 +62,28 @@ CREATE TABLE IF NOT EXISTS studio_highlights (
   id integer PRIMARY KEY CHECK (id = 1),
   settings jsonb NOT NULL
 );
+
+-- Completion and Satisfaction Wall. Safe to run on the existing database.
+BEGIN;
+ALTER TABLE appointments DROP CONSTRAINT IF EXISTS appointments_status_check;
+ALTER TABLE appointments ADD CONSTRAINT appointments_status_check
+  CHECK (status IN ('pending','confirmed','cancelled','completed'));
+
+CREATE TABLE IF NOT EXISTS appointment_feedback (
+  appointment_id uuid PRIMARY KEY REFERENCES appointments(id) ON DELETE CASCADE,
+  token uuid NOT NULL UNIQUE DEFAULT gen_random_uuid(),
+  public_id uuid NOT NULL UNIQUE DEFAULT gen_random_uuid(),
+  email_attempted_at timestamptz NOT NULL DEFAULT now(),
+  email_sent_at timestamptz,
+  email_error text,
+  rating smallint CHECK (rating BETWEEN 1 AND 5),
+  note text,
+  paper text CHECK (paper IN ('blush','cream','lavender')),
+  photo text NOT NULL DEFAULT '',
+  consent boolean NOT NULL DEFAULT false,
+  approved boolean NOT NULL DEFAULT false,
+  submitted_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS appointment_feedback_published
+  ON appointment_feedback (submitted_at DESC, appointment_id DESC) WHERE approved AND consent;
+COMMIT;
