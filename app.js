@@ -659,9 +659,9 @@ import { compressImage } from './lib/client/compress-image.js?v=1';
           ${review}
           ${completion}
           <div class="booking-card-actions">
-            ${actions ? `<div class="request-actions booking-card-edit">${actions}<button class="button secondary" data-reschedule="${escapeHTML(row.id)}" type="button">Reschedule</button>
-              ${canComplete ? `<button class="button primary" type="button" data-completion="complete" data-booking="${escapeHTML(row.id)}">Mark completed &amp; email</button>` : ''}</div>` : ''}
-            <div class="request-actions booking-card-remove">
+            ${canComplete ? `<button class="button primary booking-card-primary" type="button" data-completion="complete" data-booking="${escapeHTML(row.id)}">Mark completed &amp; email</button>` : ''}
+            ${actions ? `<div class="booking-card-edit">${actions}<button class="button secondary" data-reschedule="${escapeHTML(row.id)}" type="button">Reschedule</button></div>` : ''}
+            <div class="booking-card-remove">
               ${actions ? `<button class="button secondary" data-status="cancelled" data-id="${escapeHTML(row.id)}" type="button">${row.status === 'pending' ? 'Decline' : 'Cancel booking'}</button>` : ''}
               <button class="button danger" data-delete-booking="${escapeHTML(row.id)}" type="button"><span data-icon="trash"></span> Delete booking</button>
             </div>
