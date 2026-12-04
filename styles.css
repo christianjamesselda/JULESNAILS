@@ -366,11 +366,13 @@ dialog { width: min(1040px, calc(100vw - 36px)); max-width: none; max-height: mi
 .portfolio-viewer p { margin-top: 4px; color: var(--muted); white-space: pre-wrap; }
 .portfolio-upload > .button { margin-top: 12px; }
 .portfolio-file-heading { margin: 0 0 7px; }
-.portfolio-file-picker { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-#portfolio-files { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); }
-#portfolio-files:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -2px; }
+.portfolio-file-picker, .extra-booking-file-picker { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.extra-booking-file-picker { margin-top: 6px; }
+#portfolio-files, #extra-booking-photo { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); }
+#portfolio-files:focus-visible + label, #extra-booking-photo:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -2px; }
 #portfolio-files:disabled + label { opacity: .65; cursor: wait; }
-#portfolio-file-selection { color: var(--muted); font-size: 13px; }
+#portfolio-file-selection, #extra-booking-photo-selection { color: var(--muted); font-size: 13px; }
+#extra-booking-photo-selection { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .portfolio-previews, .portfolio-admin-list { display: grid; gap: 12px; }
 .portfolio-editor { display: grid; grid-template-columns: 130px minmax(0, 1fr); align-items: start; gap: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
 .portfolio-editor img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--accent-pale); }
