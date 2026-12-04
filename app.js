@@ -903,7 +903,7 @@ import { compressImage } from './lib/client/compress-image.js?v=1';
 
   loadSettings();
   const notesWall = document.getElementById('home-love-notes');
-  const loadNotesWall = () => import('./lib/client/home-love-notes.js').then(({ setupHomeLoveNotes }) =>
+  const loadNotesWall = () => import('./lib/client/home-love-notes.js?v=three-seconds').then(({ setupHomeLoveNotes }) =>
     setupHomeLoveNotes(notesWall)).catch(() => {
     document.getElementById('home-love-notes-status').textContent = 'Love notes could not load right now.';
   });
