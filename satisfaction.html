@@ -5,56 +5,70 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Love Notes Wall | Jules Nail Studio</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Manrope:wght@400..800&family=Playfair+Display:wght@500..700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Manrope:wght@400..800&family=Playfair+Display:ital,wght@0,500..700;1,500..700&display=swap">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="satisfaction.css?v=love-envelope">
+  <link rel="stylesheet" href="satisfaction.css?v=taped-notes">
 </head>
 <body class="satisfaction">
   <main class="satisfaction-shell">
     <a class="studio-location-link" href="/">Jules Nail Studio</a>
-    <header class="love-notes-preview love-notes-heading">
-      <div class="love-paper-stack">
-        <div class="love-paper-front">
-          <span class="love-paper-icon"><span data-icon="mail"></span></span>
-          <h1>Love Notes Wall</h1>
-          <p>Handwritten notes from Jules Nail Studio clients.</p>
-          <button class="button primary" id="write-review" type="button" hidden>Write your note</button>
-          <p id="review-link-status" role="status"></p>
-        </div>
-      </div>
+    <header class="love-notes-heading">
+      <h1>Love notes from <em>our clients.</em></h1>
+      <p>Little messages that make our day.</p>
+      <button class="button primary" id="write-review" type="button" hidden>Write your note</button>
+      <p class="review-sent" id="review-sent" hidden><span aria-hidden="true">♡</span> Sent with love!</p>
+      <p id="review-link-status" role="status"></p>
     </header>
     <section class="satisfaction-notes" id="published-reviews" aria-label="Client notes"></section>
+    <aside class="satisfaction-paper love-note-empty" id="love-note-empty" data-paper="blush" hidden>
+      <p>Your note goes here!</p>
+      <span aria-hidden="true">♡</span>
+      <small>Use the link in your appointment completion email to write a note.</small>
+    </aside>
     <p id="wall-status" role="status"></p>
     <button class="button secondary" id="more-reviews" type="button" hidden>Load more notes</button>
   </main>
   <dialog id="write-review-dialog" class="satisfaction-sheet" aria-labelledby="write-review-title">
     <div class="satisfaction-sheet-heading">
-      <h2 id="write-review-title"><span data-icon="mail"></span> Share your experience</h2>
+      <h2 id="write-review-title">Write a little love note</h2>
       <form method="dialog"><button class="button secondary" aria-label="Close review form"><span data-icon="x"></span></button></form>
     </div>
     <form id="write-review-form">
       <fieldset class="satisfaction-rating">
-        <legend>How was your appointment?</legend>
-        <label><input name="rating" type="radio" value="1" required autofocus> 1 <span aria-hidden="true">★</span></label>
-        <label><input name="rating" type="radio" value="2"> 2 <span aria-hidden="true">★</span></label>
-        <label><input name="rating" type="radio" value="3"> 3 <span aria-hidden="true">★</span></label>
-        <label><input name="rating" type="radio" value="4"> 4 <span aria-hidden="true">★</span></label>
-        <label><input name="rating" type="radio" value="5"> 5 <span aria-hidden="true">★</span></label>
+        <legend>How was your nail experience?</legend>
+        <label><input name="rating" type="radio" value="1" aria-label="1 star" required><span aria-hidden="true"></span></label>
+        <label><input name="rating" type="radio" value="2" aria-label="2 stars"><span aria-hidden="true"></span></label>
+        <label><input name="rating" type="radio" value="3" aria-label="3 stars"><span aria-hidden="true"></span></label>
+        <label><input name="rating" type="radio" value="4" aria-label="4 stars"><span aria-hidden="true"></span></label>
+        <label><input name="rating" type="radio" value="5" aria-label="5 stars"><span aria-hidden="true"></span></label>
       </fieldset>
-      <label class="field" for="review-paper">Paper color</label>
-      <select id="review-paper" name="paper">
-        <option value="blush">Blush pink</option><option value="cream">Cream</option><option value="lavender">Lavender</option>
-      </select>
-      <label class="field">Your note<textarea name="note" rows="4" maxlength="1200" required></textarea></label>
+      <fieldset class="satisfaction-swatches">
+        <legend>Choose your paper</legend>
+        <label title="Blush pink"><input name="paper" type="radio" value="blush" aria-label="Blush pink" checked><span data-paper="blush" aria-hidden="true"></span></label>
+        <label title="Cream"><input name="paper" type="radio" value="cream" aria-label="Cream"><span data-paper="cream" aria-hidden="true"></span></label>
+        <label title="Lavender"><input name="paper" type="radio" value="lavender" aria-label="Lavender"><span data-paper="lavender" aria-hidden="true"></span></label>
+      </fieldset>
       <div class="satisfaction-envelope" aria-hidden="true"></div>
-      <div class="satisfaction-paper" id="review-preview" data-paper="blush" aria-hidden="true">Your handwritten note will appear here.</div>
+      <div class="satisfaction-paper love-note-letter" id="review-letter" data-paper="blush">
+        <label class="field" for="review-note"><span class="love-note-salutation">Dear Jules,</span><span class="love-note-label">Your note</span></label>
+        <textarea id="review-note" name="note" rows="4" maxlength="1200" placeholder="Tell us about your nails…" required></textarea>
+        <label class="field" for="review-signature"><span class="love-note-salutation">With love,</span><span class="love-note-label">First name or nickname (optional)</span></label>
+        <input id="review-signature" name="signature" type="text" maxlength="40" autocomplete="off">
+        <small class="love-note-count" id="review-count" aria-hidden="true">0 / 1,200 characters</small>
+      </div>
+      <details class="love-note-preview">
+        <summary><span aria-hidden="true"></span>Preview my love note</summary>
+        <div class="satisfaction-paper" id="review-preview" data-paper="blush">
+          <p id="review-preview-note">Your handwritten note will appear here.</p>
+        </div>
+      </details>
       <label class="field">Nail photograph (optional)<input type="file" name="photo" accept="image/*"></label>
       <img class="satisfaction-photo" id="review-photo-preview" alt="Attached nail photograph" hidden>
-      <label class="consent"><input type="checkbox" name="consent"><span>Jules may publish my rating, note, and photo on the Love Notes Wall.</span></label>
+      <label class="consent"><input type="checkbox" name="consent"><span>Jules may publish my rating, note, signature, and photo on the Love Notes Wall.</span></label>
       <button class="button primary" type="submit">Send with Love <span data-icon="arrow-right"></span></button>
       <p id="review-submit-status" role="status"></p>
     </form>
   </dialog>
-  <script type="module" src="lib/client/satisfaction.js"></script>
+  <script type="module" src="lib/client/satisfaction.js?v=taped-notes"></script>
 </body>
 </html>

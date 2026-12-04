@@ -54,15 +54,18 @@ export async function onRequest({ request, env }) {
     if (!booking) return json({ error: 'This feedback link is invalid.' }, 404);
     if (body.action === 'verify') return json(booking);
     if (booking.submitted) return json({ error: 'Feedback has already been submitted for this appointment.' }, 409);
-    const { rating, paper, consent, photo = '' } = body;
+    const { rating, paper, consent, photo = '', signature = '' } = body;
     const note = typeof body.note === 'string' ? body.note.trim() : '';
     if (body.action !== 'submit' || !Number.isInteger(rating) || rating < 1 || rating > 5 ||
-        !note || note.length > 1200 || !papers.includes(paper) || typeof consent !== 'boolean' ||
+        !note || note.length > 1200 || typeof signature !== 'string' || signature.length > 40 ||
+        !papers.includes(paper) || typeof consent !== 'boolean' ||
         typeof photo !== 'string' || photo.length > 2_000_000 ||
         (photo && (photo.length % 4 !== 3 || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(photo)))) {
       return json({ error: 'Check your rating, note, and optional photo.' }, 400);
     }
-    const [saved] = await sql`UPDATE appointment_feedback SET rating=${rating}, note=${note}, paper=${paper},
+    const signOff = signature.trim().replace(/\s+/g, ' ');
+    const signedNote = signOff ? `${note}\n\n— ${signOff}` : note;
+    const [saved] = await sql`UPDATE appointment_feedback SET rating=${rating}, note=${signedNote}, paper=${paper},
       consent=${consent}, photo=${photo}, submitted_at=now()
       WHERE token=${token}::uuid AND submitted_at IS NULL RETURNING appointment_id`;
     return saved ? json({ submitted: true }, 201) : json({ error: 'Feedback has already been submitted for this appointment.' }, 409);
