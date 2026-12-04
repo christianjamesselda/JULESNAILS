@@ -249,7 +249,8 @@
   grid-column: 2;
   grid-row: 1 / span 3;
   align-self: center;
-  width: clamp(56px, 16vw, 88px);
+  width: clamp(76px, 24vw, 124px);
+  max-inline-size: 100%;
   aspect-ratio: 4 / 5;
   margin: 0;
 }
@@ -258,5 +259,6 @@
 @media (max-width: 780px) {
   .home-love-notes { width: calc(100% - 32px); }
   .home-love-notes-track > .satisfaction-paper { flex-basis: min(90%, 320px); }
+  .home-love-notes-track > .satisfaction-paper:has(> .satisfaction-photo) { flex-basis: min(97%, 320px); }
   .home-love-notes-track > article:only-child { margin-inline: auto; }
 }
