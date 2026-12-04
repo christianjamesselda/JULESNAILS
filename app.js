@@ -1,8 +1,8 @@
 import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
-import { setupDatePicker } from './lib/date-picker.js?v=studio-4';
-import { renderIcons, revealStudioContent } from './lib/studio-design.js?v=3';
-import { setupOwnerCalendar } from './lib/owner-calendar.js?v=2';
-import { compressImage } from './lib/compress-image.js?v=1';
+import { setupDatePicker } from './lib/client/date-picker.js?v=studio-4';
+import { renderIcons, revealStudioContent } from './lib/client/studio-design.js?v=3';
+import { setupOwnerCalendar } from './lib/client/owner-calendar.js?v=2';
+import { compressImage } from './lib/client/compress-image.js?v=1';
 
 (() => {
   const form = document.getElementById('booking-form');
@@ -864,7 +864,7 @@ import { compressImage } from './lib/compress-image.js?v=1';
   });
 
   loadSettings();
-  import('./lib/portfolio.js?v=fast-start').then(({ setupPortfolio }) => {
+  import('./lib/client/portfolio.js?v=fast-start').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
     if (dialog.open && document.querySelector('[data-page="highlights"]').classList.contains('active')) portfolio.loadHighlights();

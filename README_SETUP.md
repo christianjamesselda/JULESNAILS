@@ -2,6 +2,13 @@
 
 The site uses Cloudflare Pages Functions for its API and Neon PostgreSQL for shared bookings. A database constraint prevents duplicate appointments. Jules confirms requests from the studio dashboard; email uses Google Apps Script under Jules’ Gmail account.
 
+## Project layout
+
+- `index.html`, `booking-status.html`, `app.js`, and `styles.css` are the website entry points and shared stylesheet.
+- `lib/client/` contains browser features for booking, the owner dashboard, Highlights, and the portfolio. `lib/vendor/` contains the checked-in browser bundle built with `npm run build:studio`.
+- `functions/api/` contains the Cloudflare Pages API routes. The other modules in `lib/` cover shared scheduling, database access, and email templates.
+- `workers/` contains the scheduled reminder Worker, `mailer/` contains the Google Apps Script mailer, and `schema.sql` defines the database tables.
+
 ## Connect GitHub and Cloudflare
 
 1. Create a **private** GitHub repository and push this project to its `main` branch. Do not upload `.env` files or credentials.
