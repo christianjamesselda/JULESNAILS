@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=completed-total" />
-  <link rel="stylesheet" href="satisfaction.css?v=paper-wall" />
+  <link rel="stylesheet" href="satisfaction.css?v=love-envelope" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -148,14 +148,20 @@
     </section>
 
     <section class="love-notes-preview" aria-labelledby="love-notes-heading">
-      <div class="love-paper-stack">
-        <div class="love-paper-front">
-          <span class="love-paper-icon"><span data-icon="mail"></span></span>
-          <h2 id="love-notes-heading">Love Notes Wall</h2>
-          <p>Handwritten notes from Jules Nail Studio clients.</p>
-          <a class="button primary" href="satisfaction.html">Read the love notes <span data-icon="arrow-right"></span></a>
+      <h2 id="love-notes-heading">Love Notes Wall</h2>
+      <details class="love-envelope">
+        <summary>
+          <span class="love-envelope-seal"><span data-icon="mail"></span></span>
+          <span class="love-envelope-open">Open the envelope</span>
+          <span class="love-envelope-close">Close the envelope</span>
+        </summary>
+        <div class="love-paper-stack love-envelope-letter">
+          <div class="love-paper-front">
+            <p>Handwritten notes from Jules Nail Studio clients.</p>
+            <a class="button primary" href="satisfaction.html">Read the love notes <span data-icon="arrow-right"></span></a>
+          </div>
         </div>
-      </div>
+      </details>
     </section>
 
     <section class="studio-location" id="location" aria-labelledby="studio-location-title">
@@ -169,7 +175,6 @@
   </main>
 
   <footer>
-    <a class="footer-contact" href="satisfaction.html">Love Notes Wall</a>
     <a class="footer-contact" href="mailto:diegajuliamay@gmail.com"><span data-icon="mail"></span> Email Jules</a>
     <div class="footer-actions">
       <!-- From Uiverse.io by vinodjangid07 -->

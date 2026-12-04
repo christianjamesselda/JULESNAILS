@@ -7,12 +7,80 @@
   border-radius: 8px;
 }
 .love-notes-heading { width: 100%; margin: 20px auto 32px; }
+.love-notes-preview > h2 {
+  margin: 0 0 clamp(20px, 4vw, 36px);
+  text-align: center;
+  color: var(--ink);
+  font: 600 clamp(1.85rem, 6vw, 3.75rem)/1.05 var(--serif);
+}
+.love-envelope { width: min(100%, 29rem); margin: auto; }
+.love-envelope summary {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 9px;
+  min-height: clamp(132px, 25vw, 200px);
+  padding: 18px 12px;
+  border: 1px solid #b06488;
+  border-radius: 5px;
+  background: #f7dce8;
+  box-shadow: 0 8px 20px #49223617;
+  color: var(--ink);
+  font-size: .85rem;
+  font-weight: 800;
+  list-style: none;
+  cursor: pointer;
+  perspective: 520px;
+}
+.love-envelope summary::-webkit-details-marker { display: none; }
+.love-envelope summary::before, .love-envelope summary::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-inline: 0;
+  pointer-events: none;
+}
+.love-envelope summary::before {
+  top: 0;
+  height: 56%;
+  background: #e9a8c4;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top;
+}
+.love-envelope summary::after {
+  bottom: 0;
+  height: 72%;
+  background: #fbe9f0;
+  clip-path: polygon(0 100%, 50% 4%, 100% 100%);
+}
+.love-envelope[open] summary::before { transform: rotateX(112deg); }
+.love-envelope-seal {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 3px 8px #49223624;
+}
+.love-envelope-seal .studio-icon { width: 22px; height: 22px; }
+.love-envelope-close, .love-envelope[open] .love-envelope-open { display: none; }
+.love-envelope[open] .love-envelope-close { display: inline; }
+@media (prefers-reduced-motion: no-preference) {
+  .love-envelope summary::before { transition: transform .38s ease; }
+  .love-envelope[open] .love-envelope-letter { animation: love-letter-reveal .42s ease-out both; }
+  @keyframes love-letter-reveal { from { opacity: 0; transform: translateY(-14px); } }
+}
 .love-paper-stack {
   position: relative;
   isolation: isolate;
   max-width: 36rem;
   margin: 0 auto;
 }
+.love-envelope-letter { width: calc(100% - 20px); margin-top: 16px; }
 .love-paper-stack::before, .love-paper-stack::after {
   content: "";
   position: absolute;
