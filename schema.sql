@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS studio_highlights (
   settings jsonb NOT NULL
 );
 
--- Completion and Satisfaction Wall. Safe to run on the existing database.
+-- Completion and Love Notes Wall. Safe to run on the existing database.
 BEGIN;
 ALTER TABLE appointments DROP CONSTRAINT IF EXISTS appointments_status_check;
 ALTER TABLE appointments ADD CONSTRAINT appointments_status_check

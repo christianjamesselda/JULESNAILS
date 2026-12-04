@@ -9,7 +9,7 @@ export async function onRequest({ request, env }) {
   const owner = url.searchParams.has('owner');
   if (owner && !requireAdmin(request, env)) return json({ error: 'Owner sign-in required.' }, 401);
   const sql = getSql(env);
-  if (!sql) return json({ error: 'The Satisfaction Wall is temporarily unavailable.' }, 503);
+  if (!sql) return json({ error: 'The Love Notes Wall is temporarily unavailable.' }, 503);
   try {
     if (request.method === 'GET') {
       const photoId = url.searchParams.get('photo');
@@ -70,6 +70,6 @@ export async function onRequest({ request, env }) {
     if (error?.code === '42P01' && request.method === 'GET' && !url.searchParams.has('photo')) {
       return json({ reviews: [], hasMore: false });
     }
-    return json({ error: 'The Satisfaction Wall is temporarily unavailable.' }, 503);
+    return json({ error: 'The Love Notes Wall is temporarily unavailable.' }, 503);
   }
 }

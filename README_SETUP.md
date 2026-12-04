@@ -72,9 +72,9 @@ The first upload creates the `nail_portfolio` table on existing sites. If the da
 
 In **Owner → Highlights**, edit text slides and reuse published portfolio photos. A slide with a **Show through** date stays visible through that date. The first save creates the `studio_highlights` table. If the database role cannot create it, run the matching statement in `schema.sql` in Neon.
 
-## Appointment completion and Satisfaction Wall
+## Appointment completion and Love Notes Wall
 
-In **Owner → Booking requests → Confirmed**, use **Mark completed & email** after the appointment has started. The first completion initializes the feedback table when the database role owns the appointments table. If the role lacks schema permissions, run the **Completion and Satisfaction Wall** block from `schema.sql` in the production Neon SQL Editor.
+In **Owner → Booking requests → Confirmed**, use **Mark completed & email** after the appointment has started. The first completion initializes the feedback table when the database role owns the appointments table. If the role lacks schema permissions, run the **Completion and Love Notes Wall** block from `schema.sql` in the production Neon SQL Editor.
 
 The **Completed** filter shows verified email delivery, the latest send time, and any feedback. Use **Resend completion email** if needed. Resends use the original private link and are limited to one attempt every two minutes. **Review management** lets the owner publish or hide feedback with public consent. Feedback without consent is visible only to the owner.
 
