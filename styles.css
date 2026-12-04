@@ -324,6 +324,7 @@ dialog { width: min(1040px, calc(100vw - 36px)); max-width: none; max-height: mi
 .extra-booking-heading { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
 .extra-booking-heading h2 { margin: 0; font: 600 clamp(1.4rem, 5vw, 1.85rem)/1.12 var(--serif); }
 .extra-booking-heading .button { flex: none; min-width: 44px; min-height: 44px; padding: 4px; }
+.extra-booking-dialog .notice { background: var(--page); font-size: .875rem; }
 #extra-booking-form { display: grid; gap: 12px; margin-top: 16px; }
 #extra-booking-form .field { margin: 0; min-width: 0; }
 #extra-booking-form .field textarea { padding-top: 8px; }

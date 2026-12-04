@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=urgent-booking-ui" />
+  <link rel="modulepreload" href="app.js?v=urgent-booking-fee" />
   <link rel="modulepreload" href="lib/client/portfolio.js?v=fast-start" />
   <link rel="modulepreload" href="lib/client/studio-highlights.js?v=16" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=urgent-booking-ui" />
+  <link rel="stylesheet" href="styles.css?v=urgent-booking-fee" />
   <link rel="stylesheet" href="satisfaction.css?v=love-notes-photo-detail" />
 </head>
 <body>
@@ -385,6 +385,7 @@
       <button class="button secondary" id="extra-booking-close" type="button" aria-label="Close booking form"><span data-icon="x"></span></button>
     </div>
     <p id="extra-booking-intro"></p>
+    <p class="notice" id="urgent-booking-fee" hidden><strong>Urgent appointments have an additional fee.</strong> Contact Jules for the total.</p>
     <form id="extra-booking-form">
       <div class="extra-booking-schedule">
         <label class="field"><span id="extra-booking-date-label">Preferred date</span><input name="date" type="date" required /></label>
@@ -443,6 +444,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=urgent-booking-ui"></script>
+  <script type="module" src="app.js?v=urgent-booking-fee"></script>
 </body>
 </html>
