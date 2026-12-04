@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=booking-photo-picker" />
+  <link rel="modulepreload" href="app.js?v=love-notes-stack" />
   <link rel="modulepreload" href="lib/client/portfolio.js?v=fast-start" />
   <link rel="modulepreload" href="lib/client/studio-highlights.js?v=16" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=booking-photo-picker" />
-  <link rel="stylesheet" href="satisfaction.css?v=love-notes-larger-photos" />
+  <link rel="stylesheet" href="satisfaction.css?v=love-notes-stack" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -58,9 +58,10 @@
     <section class="home-love-notes" id="home-love-notes" aria-labelledby="love-notes-heading" aria-roledescription="carousel">
       <div class="home-love-notes-heading">
         <h2 id="love-notes-heading">Love Notes Wall</h2>
-        <button class="button secondary" id="home-love-notes-playback" type="button" hidden>Pause rotation</button>
       </div>
-      <div class="satisfaction-notes home-love-notes-track" id="home-published-reviews" role="group" aria-label="Published client notes" tabindex="0" hidden></div>
+      <div class="satisfaction-notes home-love-notes-track" id="home-published-reviews" role="group" aria-label="Published client notes" aria-describedby="home-love-notes-keys" tabindex="0" hidden></div>
+      <span class="studio-sr-only" id="home-love-notes-keys">Use the up and down arrow keys to read the notes.</span>
+      <span class="studio-sr-only" id="home-love-notes-announcement" role="status"></span>
       <p id="home-love-notes-status" role="status">Loading love notes…</p>
     </section>
 
@@ -441,6 +442,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=booking-photo-picker"></script>
+  <script type="module" src="app.js?v=love-notes-stack"></script>
 </body>
 </html>
