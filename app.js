@@ -3,7 +3,7 @@ import { setupDatePicker } from './lib/client/date-picker.js?v=studio-4';
 import { renderIcons, revealStudioContent } from './lib/client/studio-design.js?v=3';
 import { setupOwnerCalendar } from './lib/client/owner-calendar.js?v=2';
 import { compressImage } from './lib/client/compress-image.js?v=1';
-import { setupExtraBooking } from './lib/client/extra-booking.js?v=urgent-fee';
+import { setupExtraBooking } from './lib/client/extra-booking.js?v=optional-reason';
 
 (() => {
   const form = document.getElementById('booking-form');
