@@ -1,8 +1,9 @@
-import { appointmentMinutes, formatTime } from './lib/time.js?v=3-hour-visits';
+import { appointmentMinutes, formatTime, timeMinutes } from './lib/time.js?v=3-hour-visits';
 import { setupDatePicker } from './lib/client/date-picker.js?v=studio-4';
 import { renderIcons, revealStudioContent } from './lib/client/studio-design.js?v=3';
 import { setupOwnerCalendar } from './lib/client/owner-calendar.js?v=2';
 import { compressImage } from './lib/client/compress-image.js?v=1';
+import { setupExtraBooking } from './lib/client/extra-booking.js';
 
 (() => {
   const form = document.getElementById('booking-form');
@@ -46,6 +47,15 @@ import { compressImage } from './lib/client/compress-image.js?v=1';
   const datePicker = setupDatePicker({ api, input: dateInput, today: manilaDate(new Date()), onSelect: fillSlots });
   renderIcons();
   revealStudioContent(document.querySelector('.studio-hero-copy'));
+  setupExtraBooking({
+    api, auth, today: () => manilaDate(new Date()),
+    onManualSaved(result) {
+      document.getElementById('booking-filter').value = result.status;
+      bookingPage = 0;
+      renderRequests();
+      refreshBookingAvailability();
+    },
+  });
 
   async function loadSettings() {
     try {
@@ -411,15 +421,22 @@ import { compressImage } from './lib/client/compress-image.js?v=1';
   const rescheduleForm = document.getElementById('reschedule-form');
   const rescheduleDate = rescheduleForm.elements.date;
   const rescheduleTime = rescheduleForm.elements.time;
+  const rescheduleFlex = rescheduleForm.elements.flexTime;
   const rescheduleStatus = document.getElementById('reschedule-status');
   const rescheduleSubmit = rescheduleForm.querySelector('[type="submit"]');
   const rescheduleClose = document.getElementById('reschedule-close');
   let bookingToMove;
   let slotRequest = 0;
+  const flexibleBooking = row => row?.kind === 'manual' || row?.kind === 'urgent';
 
   async function loadRescheduleTimes() {
     const request = ++slotRequest;
     const date = rescheduleDate.value;
+    if (flexibleBooking(bookingToMove)) {
+      rescheduleSubmit.disabled = !date || !rescheduleFlex.value;
+      rescheduleStatus.textContent = date && rescheduleFlex.value ? `${formatTime(rescheduleFlex.value)} selected.` : 'Choose a date and start time.';
+      return;
+    }
     rescheduleTime.replaceChildren(new Option('Choose a start time', ''));
     rescheduleTime.disabled = rescheduleSubmit.disabled = true;
     if (!date || !bookingToMove) { rescheduleStatus.textContent = 'Choose a new date.'; return; }
@@ -438,15 +455,18 @@ import { compressImage } from './lib/client/compress-image.js?v=1';
 
   rescheduleDate.addEventListener('change', loadRescheduleTimes);
   rescheduleTime.addEventListener('change', () => { rescheduleSubmit.disabled = !rescheduleTime.value; });
+  rescheduleFlex.addEventListener('input', loadRescheduleTimes);
   rescheduleClose.addEventListener('click', () => rescheduleDialog.close());
   rescheduleDialog.addEventListener('close', () => { slotRequest++; bookingToMove = undefined; });
   rescheduleDialog.addEventListener('cancel', event => { if (rescheduleClose.disabled) event.preventDefault(); });
   rescheduleForm.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!bookingToMove || !rescheduleTime.value) return;
+    const flexible = flexibleBooking(bookingToMove);
+    const time = flexible ? rescheduleFlex.value : rescheduleTime.value;
+    if (!bookingToMove || !time) return;
     const { id, date: originalDate, time: originalTime } = bookingToMove;
-    const body = JSON.stringify({ action: 'reschedule', id, originalDate, originalTime, date: rescheduleDate.value, time: rescheduleTime.value });
-    rescheduleDate.disabled = rescheduleTime.disabled = rescheduleSubmit.disabled = rescheduleClose.disabled = true;
+    const body = JSON.stringify({ action: 'reschedule', id, originalDate, originalTime, date: rescheduleDate.value, time });
+    rescheduleDate.disabled = rescheduleTime.disabled = rescheduleFlex.disabled = rescheduleSubmit.disabled = rescheduleClose.disabled = true;
     rescheduleStatus.textContent = 'Saving the new appointment time…';
     let saved = false;
     try {
@@ -457,7 +477,9 @@ import { compressImage } from './lib/client/compress-image.js?v=1';
     } catch (error) {
       rescheduleStatus.textContent = error.message;
     } finally {
-      rescheduleDate.disabled = rescheduleTime.disabled = rescheduleSubmit.disabled = saved;
+      rescheduleDate.disabled = rescheduleSubmit.disabled = saved;
+      rescheduleTime.disabled = saved || flexible;
+      rescheduleFlex.disabled = saved || !flexible;
       rescheduleClose.disabled = false;
       if (saved) rescheduleClose.focus();
     }
@@ -601,8 +623,9 @@ import { compressImage } from './lib/client/compress-image.js?v=1';
   }
 
   function requestsForFilter(value) {
+    const priority = row => row.kind === 'urgent' && row.status === 'pending' ? 2 : Number(Boolean(row.change));
     return value === 'pending'
-      ? adminRequests.filter(needsReview).sort((a, b) => Number(Boolean(b.change)) - Number(Boolean(a.change)))
+      ? adminRequests.filter(needsReview).sort((a, b) => priority(b) - priority(a))
       : adminRequests.filter(row => row.status === value);
   }
 
@@ -628,6 +651,9 @@ import { compressImage } from './lib/client/compress-image.js?v=1';
           weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila'
         });
         const statusText = { pending: 'Needs review', confirmed: 'Confirmed', cancelled: 'Cancelled', completed: 'Completed' }[row.status];
+        const urgent = row.kind === 'urgent' && row.status === 'pending';
+        const duration = row.duration ?? appointmentMinutes;
+        const nextDay = timeMinutes(row.time) + duration >= 1440 ? ' next day' : '';
         const actions = row.status === 'pending'
           ? `<button class="button primary" data-status="confirmed" data-id="${escapeHTML(row.id)}" type="button">Confirm & email</button>`
           : row.status === 'confirmed'
@@ -654,8 +680,8 @@ import { compressImage } from './lib/client/compress-image.js?v=1';
           </div><p class="muted" role="status"></p>
         </section>` : '';
         return `<article class="request-card" data-booking-card="${escapeHTML(row.id)}" tabindex="-1" aria-label="Booking for ${escapeHTML(row.name)}">
-          <div class="request-head"><strong>${escapeHTML(row.name)}</strong><span class="status-pill ${change ? 'change-requested' : escapeHTML(row.status)}">${change ? 'Change requested' : statusText}</span></div>
-          <p>${escapeHTML(readableDate)} · ${formatTime(row.time)}–${formatTime(row.time, appointmentMinutes)}<br /><a href="mailto:${encodeURIComponent(row.email)}">${escapeHTML(row.email)}</a>${row.photoName ? `<br />Reference: ${escapeHTML(row.photoName)}` : ''}${row.notes ? `<br />“${escapeHTML(row.notes)}”` : ''}</p>
+          <div class="request-head"><strong>${escapeHTML(row.name)}</strong><span class="status-pill ${urgent ? 'urgent-request' : change ? 'change-requested' : escapeHTML(row.status)}">${urgent ? 'Urgent request' : change ? 'Change requested' : statusText}</span></div>
+          <p>${escapeHTML(readableDate)} · ${formatTime(row.time)}–${formatTime(row.time, duration)}${nextDay}<br /><a href="mailto:${encodeURIComponent(row.email)}">${escapeHTML(row.email)}</a>${row.photoName ? `<br />Reference: ${escapeHTML(row.photoName)}` : ''}${row.notes ? `<br />“${escapeHTML(row.notes)}”` : ''}</p>
           ${referenceThumbnail(row.photoData)}
           ${review}
           ${completion}
@@ -726,6 +752,12 @@ import { compressImage } from './lib/client/compress-image.js?v=1';
 
     list.querySelectorAll('[data-reschedule]').forEach(button => button.addEventListener('click', () => {
       bookingToMove = requests.find(row => row.id === button.dataset.reschedule);
+      const flexible = flexibleBooking(bookingToMove);
+      document.getElementById('reschedule-slot-field').hidden = flexible;
+      document.getElementById('reschedule-flex-field').hidden = !flexible;
+      rescheduleTime.disabled = flexible;
+      rescheduleFlex.disabled = !flexible;
+      rescheduleFlex.value = '';
       const today = manilaDate(new Date());
       rescheduleDate.disabled = false;
       rescheduleDate.min = today;

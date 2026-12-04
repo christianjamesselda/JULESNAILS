@@ -25,11 +25,21 @@ CREATE TABLE IF NOT EXISTS appointments (
   reference_name text NOT NULL DEFAULT '',
   reference_data text NOT NULL DEFAULT '',
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','confirmed','cancelled')),
+  booking_kind text NOT NULL DEFAULT 'standard' CHECK (booking_kind IN ('standard','urgent','manual')),
+  duration_minutes integer NOT NULL DEFAULT 180 CHECK (duration_minutes BETWEEN 15 AND 720),
   created_at timestamptz NOT NULL DEFAULT now()
 );
-CREATE UNIQUE INDEX IF NOT EXISTS appointments_one_active_slot
-  ON appointments (appointment_date, start_time)
-  WHERE status IN ('pending','confirmed');
+-- Manual and urgent appointments. Existing appointments default to three hours.
+BEGIN;
+ALTER TABLE appointments
+  ADD COLUMN IF NOT EXISTS booking_kind text NOT NULL DEFAULT 'standard'
+    CHECK (booking_kind IN ('standard','urgent','manual')),
+  ADD COLUMN IF NOT EXISTS duration_minutes integer NOT NULL DEFAULT 180
+    CHECK (duration_minutes BETWEEN 15 AND 720);
+CREATE UNIQUE INDEX IF NOT EXISTS appointments_one_reserved_slot ON appointments (appointment_date, start_time)
+  WHERE status='confirmed' OR (status='pending' AND booking_kind<>'urgent');
+DROP INDEX IF EXISTS appointments_one_active_slot;
+COMMIT;
 
 CREATE TABLE IF NOT EXISTS booking_reminders (
   appointment_id uuid PRIMARY KEY REFERENCES appointments(id) ON DELETE CASCADE,

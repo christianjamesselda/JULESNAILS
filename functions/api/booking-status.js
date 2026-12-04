@@ -1,19 +1,13 @@
-import { getSql, json, methodNotAllowed, getSettings, sendEmail } from '../../lib/shared.js';
-import { timeMinutes, formatTime } from '../../lib/time.js';
+import { getSql, json, methodNotAllowed, sendEmail } from '../../lib/shared.js';
+import { formatTime } from '../../lib/time.js';
 import { ensureBookingChanges, readBookingChanges, privateBookingId } from '../../lib/booking-changes.js';
-import { availableDates, openStarts } from '../../lib/booking-availability.js';
+import { availableBookingStarts, availableDates } from '../../lib/booking-availability.js';
+import { bookingSchedule, bookingStart } from '../../lib/booking-schedule.js';
 
-async function changeSlots(sql, id, date) {
-  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return [];
-  const day = new Date(`${date}T12:00:00Z`);
-  if (!Number.isFinite(+day) || day.toISOString().slice(0, 10) !== date) return [];
-  const [settings, occupied] = await Promise.all([
-    getSettings(sql),
-    sql`SELECT to_char(start_time,'HH24:MI') AS time FROM appointments
-      WHERE appointment_date=${date}::date AND id<>${id}::uuid AND status IN ('pending','confirmed')`,
-  ]);
-  return openStarts(date, settings, occupied.map(row => timeMinutes(row.time)))
-    .filter(time => new Date(`${date}T${time}:00+08:00`) > new Date());
+async function changeSlots(sql, schedule, booking, date) {
+  if (!Number.isFinite(bookingStart(date, '00:00'))) return [];
+  const slots = await availableBookingStarts(sql, schedule, date, booking);
+  return slots.filter(time => bookingStart(date, time) > Date.now());
 }
 
 export async function onRequest({ request, env }) {
@@ -26,10 +20,12 @@ export async function onRequest({ request, env }) {
   const sql = getSql(env);
   if (!sql) return json({ error: 'Booking status is temporarily unavailable.' }, 503);
   try {
+    const schedule = await bookingSchedule(sql, env);
     const [booking] = await sql`SELECT status, to_char(appointment_date,'YYYY-MM-DD') AS date,
       to_char(start_time,'HH24:MI') AS time, reference_name AS "photoName",
+      ${schedule.duration('a')} AS duration, ${schedule.kind('a')} AS kind,
       CASE WHEN ${!body.action} THEN reference_data ELSE '' END AS "photoData"
-      FROM appointments WHERE id=${id}::uuid`;
+      FROM appointments a WHERE id=${id}::uuid`;
     if (!booking) return json({ error: 'This booking could not be found.' }, 404);
     const canChange = ['pending', 'confirmed'].includes(booking.status) && new Date(`${booking.date}T${booking.time}:00+08:00`) > new Date();
     if (!body.action) {
@@ -41,10 +37,10 @@ export async function onRequest({ request, env }) {
       if (typeof body.month !== 'string' || !/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(body.month)) {
         return json({ error: 'Choose a valid month.' }, 400);
       }
-      return json({ dates: await availableDates(sql, body.month, { ...booking, id }) });
+      return json({ dates: await availableDates(sql, schedule, body.month, { ...booking, id }) });
     }
     if (body.action === 'slots') {
-      const slots = await changeSlots(sql, id, body.date);
+      const slots = await changeSlots(sql, schedule, { ...booking, id }, body.date);
       return json({ slots: slots.filter(time => body.date !== booking.date || time !== booking.time) });
     }
     if (body.action !== 'request') return json({ error: 'Invalid change request.' }, 400);
@@ -54,7 +50,8 @@ export async function onRequest({ request, env }) {
         (photoData && !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(photoData))) {
       return json({ error: 'Choose a new appointment time, a replacement photo, or both.' }, 400);
     }
-    if (date && ((date === booking.date && time === booking.time) || !(await changeSlots(sql, id, date)).includes(time))) {
+    if (date && ((date === booking.date && time === booking.time) ||
+        !(await changeSlots(sql, schedule, { ...booking, id }, date)).includes(time))) {
       return json({ error: 'That time is unavailable. Choose another time.' }, 409);
     }
     const save = () => sql`INSERT INTO booking_changes (appointment_id, original_date, original_time, requested_date, requested_time, photo_name, photo_data)

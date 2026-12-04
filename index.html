@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=love-notes-three-seconds" />
+  <link rel="modulepreload" href="app.js?v=flexible-bookings" />
   <link rel="modulepreload" href="lib/client/portfolio.js?v=fast-start" />
   <link rel="modulepreload" href="lib/client/studio-highlights.js?v=16" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=completed-total" />
+  <link rel="stylesheet" href="styles.css?v=flexible-bookings" />
   <link rel="stylesheet" href="satisfaction.css?v=inline-love-notes" />
 </head>
 <body>
@@ -69,6 +69,7 @@
         <h2 id="appointment-title">Book your visit</h2>
         <p>Find a time that works for you. Jules will review your request and email you once it’s confirmed.</p>
         <span class="booking-duration"><span data-icon="clock"></span> Three-hour appointment</span>
+        <button class="button secondary urgent-booking-trigger" id="open-urgent-booking" type="button" aria-haspopup="dialog">Request an urgent appointment</button>
       </div>
       <div class="booking-panel">
         <div class="panel-heading">
@@ -252,6 +253,7 @@
         <section class="admin-page active" data-page="requests">
           <h2>Booking requests</h2>
           <p class="muted">Review new bookings and requested changes.</p>
+          <button class="button secondary" type="button" data-open-manual-booking aria-haspopup="dialog">Add manual booking <span data-icon="calendar-days"></span></button>
           <div class="stats-row">
             <div class="stat-card"><span>TO REVIEW</span><b id="pending-count">0</b><small>waiting for your reply</small></div>
             <div class="stat-card"><span>CONFIRMED</span><b id="confirmed-count">0</b><small>appointments booked</small></div>
@@ -281,6 +283,7 @@
         <section class="admin-page" data-page="calendar" id="owner-calendar">
           <h2>Booking calendar</h2>
           <p class="muted">Choose a date, then select a client’s name to open their booking and reference photos.</p>
+          <button class="button secondary manual-calendar-trigger" type="button" data-open-manual-booking aria-haspopup="dialog">Add manual booking <span data-icon="calendar-days"></span></button>
           <div class="owner-calendar-panel">
             <div class="owner-calendar-toolbar">
               <h3 id="owner-calendar-month" aria-live="polite"></h3>
@@ -375,12 +378,44 @@
       <button class="dialog-close" id="admin-drawer-close" type="button" aria-label="Close owner menu" autofocus><span data-icon="x"></span></button>
     </dialog>
   </dialog>
+  <dialog class="booking-delete-dialog extra-booking-dialog" id="extra-booking-dialog" aria-labelledby="extra-booking-title" aria-describedby="extra-booking-intro">
+    <div class="extra-booking-heading">
+      <h2 id="extra-booking-title">Request an urgent appointment</h2>
+      <button class="button secondary" id="extra-booking-close" type="button" aria-label="Close booking form"><span data-icon="x"></span></button>
+    </div>
+    <p id="extra-booking-intro"></p>
+    <form id="extra-booking-form">
+      <div class="field-grid two-up">
+        <label class="field"><span id="extra-booking-name-label">Your name</span><input name="name" autocomplete="name" maxlength="80" required autofocus /></label>
+        <label class="field">Email address<input name="email" type="email" autocomplete="email" maxlength="120" required /></label>
+      </div>
+      <label class="field"><span id="extra-booking-date-label">Preferred date</span><input name="date" type="date" required /></label>
+      <fieldset class="extra-booking-clock">
+        <legend id="extra-booking-time-label">Preferred start time</legend>
+        <div>
+          <label class="field">Hour<input name="hour" type="number" inputmode="numeric" min="1" max="12" required /></label>
+          <label class="field">Minute<input name="minute" type="number" inputmode="numeric" min="0" max="59" value="0" required /></label>
+          <label class="field">AM or PM<select name="period"><option value="AM">AM</option><option value="PM">PM</option></select></label>
+        </div>
+      </fieldset>
+      <fieldset class="field-grid two-up extra-booking-owner" id="extra-booking-owner" disabled hidden>
+        <label class="field">Duration in minutes<input name="duration" type="number" inputmode="numeric" min="15" max="720" value="180" required /></label>
+        <label class="field">Status<select name="status"><option value="confirmed">Confirmed</option><option value="completed">Completed</option></select></label>
+      </fieldset>
+      <label class="field"><span id="extra-booking-notes-label">Why do you need this time?</span><textarea name="notes" rows="3" maxlength="700"></textarea></label>
+      <label class="field">Reference photo (optional)<input name="photo" type="file" accept="image/*" /></label>
+      <button class="button primary" type="submit">Send urgent request</button>
+    </form>
+    <p id="extra-booking-status" role="status"></p>
+    <a class="button secondary" id="extra-booking-link" hidden>Check my booking</a>
+  </dialog>
   <dialog class="booking-delete-dialog" id="reschedule-dialog" aria-labelledby="reschedule-title">
     <form id="reschedule-form">
       <h2 id="reschedule-title">Reschedule booking</h2>
       <p id="reschedule-current"></p>
       <label class="field">New date <input name="date" type="date" required /></label>
-      <label class="field">New start time <select name="time" required disabled></select></label>
+      <label class="field" id="reschedule-slot-field">New start time <select name="time" required disabled></select></label>
+      <label class="field" id="reschedule-flex-field" hidden>New start time <input name="flexTime" type="time" required disabled /></label>
       <p id="reschedule-status" role="status"></p>
       <div class="request-actions">
         <button class="button secondary" type="button" id="reschedule-close">Close</button>
@@ -399,6 +434,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=love-notes-three-seconds"></script>
+  <script type="module" src="app.js?v=flexible-bookings"></script>
 </body>
 </html>

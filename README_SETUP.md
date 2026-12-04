@@ -72,6 +72,12 @@ The first upload creates the `nail_portfolio` table on existing sites. If the da
 
 In **Owner → Highlights**, edit text slides and reuse published portfolio photos. A slide with a **Show through** date stays visible through that date. The first save creates the `studio_highlights` table. If the database role cannot create it, run the matching statement in `schema.sql` in Neon.
 
+## Manual bookings and urgent requests
+
+Use **Owner → Booking requests → Add manual booking** to enter an after-hours appointment or record a completed visit. The form accepts an AM/PM start time and a duration in minutes. It sends the corresponding confirmation or completion email. Urgent customer requests appear first under **Needs review** and reserve their preferred time once confirmed.
+
+The API adds two scheduling columns and replaces the active-slot index when the database role has schema permissions. If manual or urgent booking reports a setup error, run the **Manual and urgent appointments** block from `schema.sql` in Neon.
+
 ## Appointment completion and Love Notes Wall
 
 In **Owner → Booking requests → Confirmed**, use **Mark completed & email** after the appointment has started. The first completion initializes the feedback table when the database role owns the appointments table. If the role lacks schema permissions, run the **Completion and Love Notes Wall** block from `schema.sql` in the production Neon SQL Editor.

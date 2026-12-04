@@ -1,10 +1,12 @@
 import { getSql, sendEmail } from '../lib/shared.js';
 import { bookingEmail } from '../lib/booking-email.js';
+import { bookingSchedule } from '../lib/booking-schedule.js';
 
 export default {
   async scheduled(_controller, env) {
     const sql = getSql(env);
     if (!sql) throw new Error('DATABASE_URL is required for booking reminders.');
+    const schedule = await bookingSchedule(sql, env);
     const candidates = await sql`SELECT id FROM appointments
       WHERE status = 'confirmed'
         AND (appointment_date + start_time) AT TIME ZONE 'Asia/Manila' > now()
@@ -21,7 +23,8 @@ export default {
         ON CONFLICT DO NOTHING RETURNING appointment_id
       )
       SELECT a.id, a.customer_name AS name, a.customer_email AS email,
-        to_char(a.appointment_date,'YYYY-MM-DD') AS date, to_char(a.start_time,'HH24:MI') AS time
+        to_char(a.appointment_date,'YYYY-MM-DD') AS date, to_char(a.start_time,'HH24:MI') AS time,
+        ${schedule.duration('a')} AS duration
       FROM appointments a JOIN claimed ON a.id = claimed.appointment_id`;
       if (!booking) continue;
 

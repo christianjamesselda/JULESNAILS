@@ -318,6 +318,24 @@ dialog { width: min(1040px, calc(100vw - 36px)); max-width: none; max-height: mi
 .owner-sign-in, .booking-delete-dialog { width: min(400px, calc(100% - 32px)); padding: 22px; }
 .owner-sign-in h2, .booking-delete-dialog h2 { margin: 0 0 16px; font-size: 22px; }
 .booking-delete-dialog p { margin: 8px 0; color: var(--muted); overflow-wrap: anywhere; }
+.booking-intro .urgent-booking-trigger { display: flex; width: fit-content; margin-top: 14px; }
+.manual-calendar-trigger { margin: 0 0 14px; }
+.extra-booking-dialog { width: min(540px, calc(100% - 24px)); padding: clamp(14px, 4vw, 24px); }
+.extra-booking-heading { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+.extra-booking-heading h2 { margin: 0; }
+.extra-booking-heading .button { flex: none; min-width: 44px; min-height: 44px; padding: 4px; }
+#extra-booking-form { display: grid; gap: 12px; margin-top: 16px; }
+#extra-booking-form .field { margin: 0; min-width: 0; }
+#extra-booking-form .field textarea { padding-top: 8px; }
+.extra-booking-owner, .extra-booking-clock { min-width: 0; margin: 0; padding: 0; border: 0; }
+.extra-booking-clock legend { padding: 0; color: var(--ink); font-weight: 750; }
+.extra-booking-clock > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.extra-booking-clock label { font-size: .8rem; }
+.extra-booking-clock .field :is(input, select) { padding-inline: 8px; }
+.status-pill.urgent-request { background: #f9e3ec; color: #891d43; }
+@media (max-width: 450px) {
+  #extra-booking-form .two-up { grid-template-columns: minmax(0, 1fr); }
+}
 .button.danger { color: #891d43; background: #fff2f7; border-color: #ebc2d1; }
 .button.danger:hover { background: #fbdde8; }
 .owner-sign-in input { width: 100%; min-height: 46px; margin-top: 6px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; }
