@@ -97,3 +97,20 @@ CREATE TABLE IF NOT EXISTS appointment_feedback (
 CREATE INDEX IF NOT EXISTS appointment_feedback_published
   ON appointment_feedback (submitted_at DESC, appointment_id DESC) WHERE approved AND consent;
 COMMIT;
+
+-- Private Love Note invitations for clients who booked outside the website.
+CREATE TABLE IF NOT EXISTS love_note_invitations (
+  public_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  token uuid NOT NULL UNIQUE DEFAULT gen_random_uuid(),
+  recipient text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  rating smallint CHECK (rating BETWEEN 1 AND 5),
+  note text,
+  paper text CHECK (paper IN ('blush','cream','lavender')),
+  photo text NOT NULL DEFAULT '',
+  consent boolean NOT NULL DEFAULT false,
+  approved boolean NOT NULL DEFAULT false,
+  submitted_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS love_note_invitations_published
+  ON love_note_invitations (submitted_at DESC, public_id DESC) WHERE approved AND consent;

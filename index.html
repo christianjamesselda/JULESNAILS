@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=visible-paper-lift" />
+  <link rel="modulepreload" href="app.js?v=love-note-invites" />
   <link rel="modulepreload" href="lib/client/portfolio.js?v=fast-start" />
   <link rel="modulepreload" href="lib/client/studio-highlights.js?v=16" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=urgent-booking-fee" />
-  <link rel="stylesheet" href="satisfaction.css?v=visible-paper-lift" />
+  <link rel="stylesheet" href="satisfaction.css?v=love-note-invites" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -363,6 +363,23 @@
         <section class="admin-page" data-page="reviews">
           <h2>Review management</h2>
           <p class="muted">Read client notes and publish reviews when the client has given permission.</p>
+          <form class="availability-card review-invite" id="review-invite-form" method="post" action="/api/satisfaction?owner" aria-labelledby="review-invite-heading">
+            <h3 id="review-invite-heading">Invite a client to leave a Love Note</h3>
+            <p class="muted">For clients who booked outside the website. Each private link accepts one note.</p>
+            <div class="review-invite-fields">
+              <label class="field" for="review-invite-name">Client name (private)
+                <input id="review-invite-name" name="name" maxlength="100" autocomplete="off" required>
+              </label>
+              <button class="button primary" type="submit">Create invite link</button>
+            </div>
+            <div class="review-invite-fields" id="review-invite-result" hidden>
+              <label class="field" for="review-invite-url">Private invite link
+                <input id="review-invite-url" type="text" readonly spellcheck="false">
+              </label>
+              <button class="button secondary" id="review-invite-copy" type="button">Copy link</button>
+            </div>
+            <p class="muted review-invite-status" id="review-invite-status" role="status"></p>
+          </form>
           <p id="owner-review-status" role="status"></p>
           <div class="request-list" id="owner-reviews"></div>
           <button class="button secondary" id="owner-review-more" type="button" hidden>Load more reviews</button>
@@ -444,6 +461,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=visible-paper-lift"></script>
+  <script type="module" src="app.js?v=love-note-invites"></script>
 </body>
 </html>

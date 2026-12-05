@@ -85,6 +85,16 @@
 .satisfaction-verified svg { width: 18px; }
 .satisfaction-stars { color: var(--accent); letter-spacing: .08em; }
 .satisfaction-photo { display: block; width: min(100%, 320px); max-height: 300px; margin: 12px 0; object-fit: contain; border-radius: 5px; }
+.availability-card.review-invite h3 { margin: 0; font-size: 1.25rem; }
+.review-invite > .muted { margin: 6px 0 12px; }
+.review-invite-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
+.review-invite-fields + .review-invite-fields { margin-top: 14px; }
+.review-invite-fields .field { flex: 1 0 min(100%, 14rem); font-size: .8rem; }
+.review-invite-fields .button { flex: 0 1 auto; min-height: 48px; }
+.review-invite > .review-invite-status { margin: 10px 0 0; }
+.review-invite > .review-invite-status:empty { margin: 0; }
+.review-invite-pending { display: grid; justify-items: start; gap: 8px; }
+.review-invite-pending h3 { margin: 0; }
 .satisfaction-sheet {
   width: min(100% - 24px, 38rem);
   max-height: 90dvh;

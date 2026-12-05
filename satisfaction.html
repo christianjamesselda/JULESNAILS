@@ -7,7 +7,7 @@
   <title>Love Notes Wall | Jules Nail Studio</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Manrope:wght@400..800&family=Playfair+Display:ital,wght@0,500..700;1,500..700&display=swap">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="satisfaction.css?v=inline-love-notes">
+  <link rel="stylesheet" href="satisfaction.css?v=love-note-invites">
 </head>
 <body class="satisfaction">
   <main class="satisfaction-shell">
@@ -16,14 +16,14 @@
       <h1>Love notes from <em>our clients.</em></h1>
       <p>Little messages that make our day.</p>
       <button class="button primary" id="write-review" type="button" hidden>Write your note</button>
-      <p class="review-sent" id="review-sent" hidden><span aria-hidden="true">♡</span> Sent with love!</p>
+      <p class="review-sent" id="review-sent" tabindex="-1" hidden><span aria-hidden="true">♡</span> Sent with love!</p>
       <p id="review-link-status" role="status"></p>
     </header>
     <section class="satisfaction-notes" id="published-reviews" aria-label="Client notes"></section>
     <aside class="satisfaction-paper love-note-empty" id="love-note-empty" data-paper="blush" hidden>
       <p>Your note goes here!</p>
       <span aria-hidden="true">♡</span>
-      <small>Use the link in your appointment completion email to write a note.</small>
+      <small>Use your private link from Jules to write a note.</small>
     </aside>
     <p id="wall-status" role="status"></p>
     <button class="button secondary" id="more-reviews" type="button" hidden>Load more notes</button>
@@ -33,7 +33,7 @@
       <h2 id="write-review-title">Write a little love note</h2>
       <form method="dialog"><button class="button secondary" aria-label="Close review form"><span data-icon="x"></span></button></form>
     </div>
-    <form id="write-review-form">
+    <form id="write-review-form" method="post" action="/api/satisfaction" aria-labelledby="write-review-title">
       <fieldset class="satisfaction-rating">
         <legend>How was your nail experience?</legend>
         <label><input name="rating" type="radio" value="1" aria-label="1 star" required><span aria-hidden="true"></span></label>
@@ -69,6 +69,6 @@
       <p id="review-submit-status" role="status"></p>
     </form>
   </dialog>
-  <script type="module" src="lib/client/satisfaction.js?v=inline-love-notes"></script>
+  <script type="module" src="lib/client/satisfaction.js?v=love-note-invites"></script>
 </body>
 </html>

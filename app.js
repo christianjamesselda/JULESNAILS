@@ -369,7 +369,7 @@ import { setupExtraBooking } from './lib/client/extra-booking.js?v=optional-reas
     if (tab.dataset.tab === 'portfolio') portfolio?.loadOwner();
     if (tab.dataset.tab === 'highlights') portfolio?.loadHighlights();
     if (tab.dataset.tab === 'reviews') {
-      loadOwnerReviews ??= import('./lib/client/satisfaction.js?v=inline-love-notes').then(({ setupOwnerReviews }) => setupOwnerReviews(auth));
+      loadOwnerReviews ??= import('./lib/client/satisfaction.js?v=love-note-invites').then(({ setupOwnerReviews }) => setupOwnerReviews(auth));
       loadOwnerReviews.then(load => load()).catch(() => {
         loadOwnerReviews = undefined;
         document.getElementById('owner-review-status').textContent = 'Reviews could not load. Try opening this section again.';
@@ -935,7 +935,7 @@ import { setupExtraBooking } from './lib/client/extra-booking.js?v=optional-reas
 
   loadSettings();
   const notesWall = document.getElementById('home-love-notes');
-  const loadNotesWall = () => import('./lib/client/home-love-notes.js?v=visible-paper-lift').then(({ setupHomeLoveNotes }) =>
+  const loadNotesWall = () => import('./lib/client/home-love-notes.js?v=love-note-invites').then(({ setupHomeLoveNotes }) =>
     setupHomeLoveNotes(notesWall)).catch(() => {
     document.getElementById('home-love-notes-status').textContent = 'Love notes could not load right now.';
   });

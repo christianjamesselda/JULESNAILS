@@ -84,6 +84,8 @@ In **Owner → Booking requests → Confirmed**, use **Mark completed & email** 
 
 The **Completed** filter shows verified email delivery, the latest send time, and any feedback. Use **Resend completion email** if needed. Resends use the original private link and are limited to one attempt every two minutes. **Review management** lets the owner publish or hide feedback with public consent. Feedback without consent is visible only to the owner.
 
+For a client who booked outside the website, open **Owner → Review management**, enter their name, and select **Create invite link**. Copy the private link and send it to the client. Each link accepts one note. Pending links can be opened again from the same section. The client can include a photo and choose whether to allow Jules to publish their note. The first invitation saves the database table automatically when the database role can create tables. If that permission is unavailable, run the **Private Love Note invitations** block in `schema.sql`.
+
 ## Browser design libraries
 
 The site serves Lucide, Motion, and Embla Carousel from the checked-in browser bundle in `lib/vendor/studio.js`. If you change the library versions or icon exports, run `npm ci` and `npm run build:studio` before committing the bundle. Cloudflare Pages can serve it with the existing build settings.
