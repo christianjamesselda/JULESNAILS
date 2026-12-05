@@ -215,14 +215,11 @@
   width: min(100%, 450px);
   margin: 5px auto 0;
   padding: 17px 10px 24px;
-  max-height: min(25rem, 70vh);
-  overflow: hidden auto;
-  scrollbar-width: thin;
+  overflow: visible;
   scroll-snap-type: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   .satisfaction-notes.home-love-notes-track.is-stacked {
-    max-height: none;
     overflow: clip;
     isolation: isolate;
   }
@@ -250,6 +247,7 @@
   padding: clamp(11px, 2vw, 19px);
   visibility: visible;
 }
+.home-love-notes-track:not(.is-stacked) > .satisfaction-paper { transform: none; }
 .home-love-notes-track .satisfaction-paper::before { top: -8px; width: 50px; height: 16px; }
 .home-love-notes-track .satisfaction-paper > p {
   margin: 5px 0 8px;
