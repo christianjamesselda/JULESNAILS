@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=love-note-shortcut" />
+  <link rel="modulepreload" href="app.js?v=love-note-shared-link" />
   <link rel="modulepreload" href="lib/client/portfolio.js?v=fast-start" />
   <link rel="modulepreload" href="lib/client/studio-highlights.js?v=16" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=love-note-shortcut" />
-  <link rel="stylesheet" href="satisfaction.css?v=love-note-invites" />
+  <link rel="stylesheet" href="satisfaction.css?v=love-note-shared-link" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -366,9 +366,24 @@
         <section class="admin-page" data-page="reviews">
           <h2>Review management</h2>
           <p class="muted">Read client notes and publish reviews when the client has given permission.</p>
+          <section class="availability-card review-invite" aria-labelledby="review-shared-heading">
+            <h3 id="review-shared-heading" tabindex="-1">Shared Love Note link</h3>
+            <p class="muted">Send the same link to anyone who wants to leave a note. They can use it without a website booking or an account.</p>
+            <button class="button primary" type="button" id="review-shared-create" disabled>Create shared link</button>
+            <div class="review-invite-fields" id="review-shared-result" hidden>
+              <label class="field" for="review-shared-url">Shared link
+                <input id="review-shared-url" type="text" readonly spellcheck="false">
+              </label>
+              <div class="review-link-actions">
+                <button class="button primary" id="review-shared-copy" type="button">Copy shared link</button>
+                <button class="button secondary" id="review-shared-replace" type="button" aria-haspopup="dialog">Replace shared link</button>
+              </div>
+            </div>
+            <p class="muted review-invite-status" id="review-shared-status" role="status"></p>
+          </section>
           <form class="availability-card review-invite" id="review-invite-form" method="post" action="/api/satisfaction?owner" aria-labelledby="review-invite-heading">
-            <h3 id="review-invite-heading" tabindex="-1">Invite a client to leave a Love Note</h3>
-            <p class="muted">For clients who booked outside the website. Each private link accepts one note.</p>
+            <h3 id="review-invite-heading">Personal invitation</h3>
+            <p class="muted">Create a one-use link for a specific client.</p>
             <div class="review-invite-fields">
               <label class="field" for="review-invite-name">Client name (private)
                 <input id="review-invite-name" name="name" maxlength="100" autocomplete="off" required>
@@ -379,7 +394,10 @@
               <label class="field" for="review-invite-url">Private invite link
                 <input id="review-invite-url" type="text" readonly spellcheck="false">
               </label>
-              <button class="button secondary" id="review-invite-copy" type="button">Copy link</button>
+              <div class="review-link-actions">
+                <button class="button secondary" id="review-invite-copy" type="button">Copy link</button>
+                <button class="button secondary" id="review-invite-replace" type="button" aria-haspopup="dialog">Replace invite link</button>
+              </div>
             </div>
             <p class="muted review-invite-status" id="review-invite-status" role="status"></p>
           </form>
@@ -398,6 +416,14 @@
     <dialog class="admin-drawer" id="admin-drawer" aria-label="Owner studio navigation" closedby="any">
       <button class="dialog-close" id="admin-drawer-close" type="button" aria-label="Close owner menu" autofocus><span data-icon="x"></span></button>
     </dialog>
+  </dialog>
+  <dialog class="booking-delete-dialog" id="review-replace-dialog" aria-labelledby="review-replace-title" aria-describedby="review-replace-note">
+    <h2 id="review-replace-title">Replace this Love Note link?</h2>
+    <p id="review-replace-note">The old link will stop accepting notes. Notes already sent will stay in Review Management.</p>
+    <form class="owner-sign-in-actions" method="dialog">
+      <button class="button secondary" value="cancel" autofocus>Keep current link</button>
+      <button class="button primary" value="replace">Replace link</button>
+    </form>
   </dialog>
   <dialog class="booking-delete-dialog extra-booking-dialog" id="extra-booking-dialog" aria-labelledby="extra-booking-title" aria-describedby="extra-booking-intro">
     <div class="extra-booking-heading">
@@ -464,6 +490,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=love-note-shortcut"></script>
+  <script type="module" src="app.js?v=love-note-shared-link"></script>
 </body>
 </html>
