@@ -369,7 +369,7 @@ import { setupExtraBooking } from './lib/client/extra-booking.js?v=optional-reas
     if (tab.dataset.tab === 'portfolio') portfolio?.loadOwner();
     if (tab.dataset.tab === 'highlights') portfolio?.loadHighlights();
     if (tab.dataset.tab === 'reviews') {
-      loadOwnerReviews ??= import('./lib/client/satisfaction.js?v=love-note-shared-link').then(({ setupOwnerReviews }) => setupOwnerReviews(auth));
+      loadOwnerReviews ??= import('./lib/client/satisfaction.js?v=love-note-delete').then(({ setupOwnerReviews }) => setupOwnerReviews(auth));
       loadOwnerReviews.then(load => load()).catch(() => {
         loadOwnerReviews = undefined;
         document.getElementById('owner-review-status').textContent = 'Reviews could not load. Try opening this section again.';
@@ -669,7 +669,7 @@ import { setupExtraBooking } from './lib/client/extra-booking.js?v=optional-reas
           <h3>Completion and feedback</h3>
           <p>${feedback?.emailError ? escapeHTML(feedback.emailError) : feedback?.sentAt ? 'Completion email sent.' : 'Completion email delivery is unverified.'}
           ${feedback?.sentAt ? `<br>Last sent ${escapeHTML(new Date(feedback.sentAt).toLocaleString(undefined, { timeZone: 'Asia/Manila' }))}` : ''}</p>
-          <p>${feedback?.rating ? `${feedback.rating} out of 5 stars · ${feedback.approved ? 'Published' : feedback.consent ? 'Awaiting approval' : 'Private feedback'}` : 'No feedback submitted yet.'}</p>
+          <p>${feedback?.rating ? `${feedback.rating} out of 5 stars · ${feedback.approved ? 'Published' : feedback.consent ? 'Awaiting approval' : 'Private feedback'}` : 'No review on file.'}</p>
           ${feedback?.note ? `<p>${escapeHTML(feedback.note)}</p>` : ''}
           <button class="button secondary" type="button" data-completion="resend-completion" data-booking="${escapeHTML(row.id)}">Resend completion email</button>
         </section>` : '';

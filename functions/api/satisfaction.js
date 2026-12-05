@@ -13,7 +13,7 @@ async function readReviews(sql, owner, page) {
         f.consent, f.approved, f.photo<>'' AS "hasPhoto", 'booking' AS source, NULL::text AS token,
         f.submitted_at AS listed_at
         FROM appointment_feedback f JOIN appointments a ON a.id=f.appointment_id
-        WHERE f.submitted_at IS NOT NULL`
+        WHERE f.submitted_at IS NOT NULL AND f.rating IS NOT NULL`
     : sql`SELECT public_id AS id, rating, note, paper, photo<>'' AS "hasPhoto", 'booking' AS source,
         submitted_at AS listed_at
         FROM appointment_feedback WHERE approved AND consent AND submitted_at IS NOT NULL`;
@@ -22,7 +22,7 @@ async function readReviews(sql, owner, page) {
         photo<>'' AS "hasPhoto", CASE WHEN recipient='' THEN 'shared' ELSE 'invitation' END AS source,
         CASE WHEN submitted_at IS NULL THEN ${invitePrefix} || token::text END AS token,
         COALESCE(submitted_at, created_at) AS listed_at
-        FROM love_note_invitations`
+        FROM love_note_invitations WHERE submitted_at IS NULL OR rating IS NOT NULL`
     : sql`SELECT public_id AS id, rating, note, paper, photo<>'' AS "hasPhoto",
         CASE WHEN recipient='' THEN 'shared' ELSE 'invitation' END AS source,
         submitted_at AS listed_at
@@ -45,17 +45,19 @@ function reviewTable(sql, invited) {
   return invited ? sql`love_note_invitations` : sql`appointment_feedback`;
 }
 
-async function replaceLoveNoteLink(sql, body) {
-  const shared = body.action === 'replace-shared-link';
+async function changeLoveNoteLink(sql, body) {
+  const shared = body.action.endsWith('shared-link');
+  const deleting = body.action.startsWith('delete-');
   const prefix = shared ? sharedPrefix : invitePrefix;
   const token = typeof body.token === 'string' && body.token.startsWith(prefix) ? body.token.slice(prefix.length) : '';
   if (!privateBookingId.test(token)) return json({ error: 'Invalid Love Note link.' }, 400);
-  const [link] = shared
-    ? await sql`UPDATE love_note_shared_link SET token=gen_random_uuid() WHERE id=1 AND token=${token}::uuid RETURNING token`
-    : await sql`UPDATE love_note_invitations SET token=gen_random_uuid()
-        WHERE token=${token}::uuid AND recipient<>'' AND submitted_at IS NULL RETURNING token`;
+  const table = shared ? sql`love_note_shared_link` : sql`love_note_invitations`;
+  const active = shared ? sql`id=1` : sql`recipient<>'' AND submitted_at IS NULL`;
+  const [link] = deleting
+    ? await sql`DELETE FROM ${table} WHERE token=${token}::uuid AND ${active} RETURNING token`
+    : await sql`UPDATE ${table} SET token=gen_random_uuid() WHERE token=${token}::uuid AND ${active} RETURNING token`;
   if (!link) return json({ error: 'This link changed or was used. Check the current link and try again.' }, 409);
-  return json({ token: prefix + link.token });
+  return json({ token: deleting ? null : prefix + link.token });
 }
 
 export async function onRequest({ request, env }) {
@@ -101,14 +103,26 @@ export async function onRequest({ request, env }) {
         const link = await createSharedLoveNoteLink(sql);
         return json({ token: sharedPrefix + link.token });
       }
-      if (['replace-invite', 'replace-shared-link'].includes(body?.action)) return await replaceLoveNoteLink(sql, body);
-      if (typeof body?.id !== 'string' || !privateBookingId.test(body.id) || typeof body.approved !== 'boolean') {
+      if (['replace-invite', 'replace-shared-link', 'delete-invite', 'delete-shared-link'].includes(body?.action)) {
+        return await changeLoveNoteLink(sql, body);
+      }
+      if (typeof body?.id !== 'string' || !privateBookingId.test(body.id)) {
         return json({ error: 'Invalid review update.' }, 400);
       }
       const invited = ['invitation', 'shared'].includes(body.source);
       const key = invited ? sql`public_id` : sql`appointment_id`;
-      const [updated] = await sql`UPDATE ${reviewTable(sql, invited)} SET approved=${body.approved}
-        WHERE ${key}=${body.id}::uuid AND submitted_at IS NOT NULL AND (consent OR ${!body.approved}) RETURNING 1`;
+      const table = reviewTable(sql, invited);
+      if (body.action === 'delete-review') {
+        if (!invited && body.source !== 'booking') return json({ error: 'Invalid review source.' }, 400);
+        // Keep the submission marker so an already used link cannot submit the deleted review again.
+        const [deleted] = await sql`UPDATE ${table} SET rating=NULL, note=NULL, paper=NULL, photo='', consent=false, approved=false
+          WHERE ${key}=${body.id}::uuid AND submitted_at IS NOT NULL RETURNING 1`;
+        return deleted ? json({ deleted: true }) : json({ error: 'Review not found.' }, 404);
+      }
+      if (typeof body.approved !== 'boolean') return json({ error: 'Invalid review update.' }, 400);
+      const [updated] = await sql`UPDATE ${table} SET approved=${body.approved}
+        WHERE ${key}=${body.id}::uuid AND submitted_at IS NOT NULL AND rating IS NOT NULL
+          AND (consent OR ${!body.approved}) RETURNING 1`;
       return updated ? json({ approved: body.approved }) : json({ error: 'This review cannot be published.' }, 409);
     }
     const link = typeof body?.token === 'string' ? body.token : '';

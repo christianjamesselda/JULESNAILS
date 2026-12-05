@@ -86,6 +86,8 @@ The **Completed** filter shows verified email delivery, the latest send time, an
 
 Choose **Invite to write a Love Note** from **Owner → Booking requests**, or open **Love Notes & reviews** in the owner menu. **Create shared link** gives you one URL to send to any number of clients. **Replace shared link** makes the old URL inactive and keeps the notes already submitted. Use **Personal invitation** for a named client who needs a one-use link. Unused personal links can also be replaced. Clients can attach a photo and choose whether to allow Jules to publish their note. The first link initializes the tables when the database role can create them. If that permission is unavailable, run the **Love Note invitations and the reusable link** block in `schema.sql`.
 
+**Delete shared link** and **Delete invite link** disable those URLs and keep submitted notes. **Delete review** removes that note, its rating, and any attached photo from Review Management and the public wall. The related booking and its email history stay on file.
+
 ## Browser design libraries
 
 The site serves Lucide, Motion, and Embla Carousel from the checked-in browser bundle in `lib/vendor/studio.js`. If you change the library versions or icon exports, run `npm ci` and `npm run build:studio` before committing the bundle. Cloudflare Pages can serve it with the existing build settings.
