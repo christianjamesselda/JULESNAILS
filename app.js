@@ -935,7 +935,7 @@ import { setupExtraBooking } from './lib/client/extra-booking.js?v=optional-reas
 
   loadSettings();
   const notesWall = document.getElementById('home-love-notes');
-  const loadNotesWall = () => import('./lib/client/home-love-notes.js?v=one-at-a-time').then(({ setupHomeLoveNotes }) =>
+  const loadNotesWall = () => import('./lib/client/home-love-notes.js?v=visible-paper-lift').then(({ setupHomeLoveNotes }) =>
     setupHomeLoveNotes(notesWall)).catch(() => {
     document.getElementById('home-love-notes-status').textContent = 'Love notes could not load right now.';
   });
