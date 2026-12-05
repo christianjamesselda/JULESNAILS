@@ -1,6 +1,6 @@
 import { getSql, json, methodNotAllowed, requireAdmin } from '../../lib/shared.js';
 import { privateBookingId } from '../../lib/booking-changes.js';
-import { createLoveNoteInvitation, createSharedLoveNoteLink, getSharedLoveNoteLink, saveSharedLoveNote } from '../../lib/love-note-invitations.js';
+import { createSharedLoveNoteLink, getSharedLoveNoteLink, saveSharedLoveNote } from '../../lib/love-note-invitations.js';
 
 const pageSize = 8;
 const papers = ['blush', 'cream', 'lavender'];
@@ -93,17 +93,11 @@ export async function onRequest({ request, env }) {
     if (request.method !== 'POST') return methodNotAllowed('GET, POST');
     const body = await request.json().catch(() => null);
     if (owner) {
-      if (body?.action === 'create-invite') {
-        const name = typeof body.name === 'string' ? body.name.trim().replace(/\s+/g, ' ') : '';
-        if (!name || name.length > 100) return json({ error: 'Enter a client name of up to 100 characters.' }, 400);
-        const invitation = await createLoveNoteInvitation(sql, name);
-        return json({ token: invitePrefix + invitation.token }, 201);
-      }
       if (body?.action === 'create-shared-link') {
         const link = await createSharedLoveNoteLink(sql);
         return json({ token: sharedPrefix + link.token });
       }
-      if (['replace-invite', 'replace-shared-link', 'delete-invite', 'delete-shared-link'].includes(body?.action)) {
+      if (['replace-shared-link', 'delete-invite', 'delete-shared-link'].includes(body?.action)) {
         return await changeLoveNoteLink(sql, body);
       }
       if (typeof body?.id !== 'string' || !privateBookingId.test(body.id)) {

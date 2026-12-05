@@ -88,7 +88,6 @@
 .availability-card.review-invite h3 { margin: 0; font-size: 1.25rem; }
 .review-invite > .muted { margin: 6px 0 12px; }
 .review-invite-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
-.review-invite-fields + .review-invite-fields { margin-top: 14px; }
 .review-invite-fields .field { flex: 1 0 min(100%, 14rem); font-size: .8rem; }
 .review-invite-fields .button { flex: 0 1 auto; min-height: 48px; }
 .review-link-actions { display: flex; flex-wrap: wrap; gap: 8px; }

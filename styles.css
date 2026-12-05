@@ -456,7 +456,6 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
 .owner-calendar-state { color: var(--muted); text-transform: capitalize; }
 .admin-page > h2 { margin: 0 0 8px; font: 500 36px/1.15 var(--serif); letter-spacing: -.03em; }
 .muted { color: var(--muted); font-size: 12px; line-height: 1.7; }
-.owner-request-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .stats-row { margin: 21px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--line); }
 .stat-card { padding: 12px 8px; overflow-wrap: anywhere; }
 .stat-card + .stat-card { border-inline-start: 1px solid var(--line); padding-inline-start: 12px; }

@@ -84,9 +84,9 @@ In **Owner → Booking requests → Confirmed**, use **Mark completed & email** 
 
 The **Completed** filter shows verified email delivery, the latest send time, and any feedback. Use **Resend completion email** if needed. Resends use the original private link and are limited to one attempt every two minutes. **Review management** lets the owner publish or hide feedback with public consent. Feedback without consent is visible only to the owner.
 
-Choose **Invite to write a Love Note** from **Owner → Booking requests**, or open **Love Notes & reviews** in the owner menu. **Create shared link** gives you one URL to send to any number of clients. **Replace shared link** makes the old URL inactive and keeps the notes already submitted. Use **Personal invitation** for a named client who needs a one-use link. Unused personal links can also be replaced. Clients can attach a photo and choose whether to allow Jules to publish their note. The first link initializes the tables when the database role can create them. If that permission is unavailable, run the **Love Note invitations and the reusable link** block in `schema.sql`.
+Open **Love Notes & reviews** in the owner menu. **Create shared link** gives you one URL to send to any number of clients. **Replace shared link** makes the old URL inactive and keeps the notes already submitted. Clients can attach a photo and choose whether to allow Jules to publish their note. The first link initializes the tables when the database role can create them. If that permission is unavailable, run the **Love Note invitations and the reusable link** block in `schema.sql`.
 
-**Delete shared link** and **Delete invite link** disable those URLs and keep submitted notes. **Delete review** removes that note, its rating, and any attached photo from Review Management and the public wall. The related booking and its email history stay on file.
+**Delete shared link** disables the shared URL. Previously issued personal invitations can be disabled with **Delete invite link**. Submitted notes stay on file when a link is deleted. **Delete review** removes that note, its rating, and any attached photo from Review Management and the public wall. The related booking and its email history stay on file.
 
 ## Browser design libraries
 
