@@ -379,6 +379,10 @@ import { setupExtraBooking } from './lib/client/extra-booking.js?v=optional-reas
     if (tab.dataset.tab === 'requests' && refresh) renderRequests();
   }
   document.querySelectorAll('.admin-tab').forEach(tab => tab.addEventListener('click', () => activateAdminTab(tab)));
+  document.getElementById('review-invite-shortcut').addEventListener('click', () => {
+    activateAdminTab(document.querySelector('.admin-tab[data-tab="reviews"]'));
+    document.getElementById('review-invite-heading').focus({ preventScroll: true });
+  });
 
   function openCalendarBooking(id) {
     const booking = adminRequests.find(row => row.id === id);

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=love-note-invites" />
+  <link rel="modulepreload" href="app.js?v=love-note-shortcut" />
   <link rel="modulepreload" href="lib/client/portfolio.js?v=fast-start" />
   <link rel="modulepreload" href="lib/client/studio-highlights.js?v=16" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=urgent-booking-fee" />
+  <link rel="stylesheet" href="styles.css?v=love-note-shortcut" />
   <link rel="stylesheet" href="satisfaction.css?v=love-note-invites" />
 </head>
 <body>
@@ -244,7 +244,7 @@
             <button class="admin-tab" data-tab="availability" type="button"><span data-icon="clock"></span> Availability</button>
             <button class="admin-tab" data-tab="portfolio" type="button"><span data-icon="image"></span> Portfolio</button>
             <button class="admin-tab" data-tab="highlights" type="button"><span data-icon="image"></span> Highlights</button>
-            <button class="admin-tab" data-tab="reviews" type="button"><span data-icon="circle-check"></span> Review management</button>
+            <button class="admin-tab" data-tab="reviews" type="button"><span data-icon="circle-check"></span> Love Notes &amp; reviews</button>
             <button class="admin-tab" data-tab="share" type="button"><span data-icon="link"></span> Share booking link</button>
           </nav>
         </div>
@@ -254,7 +254,10 @@
         <section class="admin-page active" data-page="requests">
           <h2>Booking requests</h2>
           <p class="muted">Review new bookings and requested changes.</p>
-          <button class="button secondary" type="button" data-open-manual-booking aria-haspopup="dialog">Add manual booking <span data-icon="calendar-days"></span></button>
+          <div class="owner-request-actions">
+            <button class="button secondary" type="button" data-open-manual-booking aria-haspopup="dialog">Add manual booking <span data-icon="calendar-days"></span></button>
+            <button class="button secondary" id="review-invite-shortcut" type="button">Invite to write a Love Note <span data-icon="mail"></span></button>
+          </div>
           <div class="stats-row">
             <div class="stat-card"><span>TO REVIEW</span><b id="pending-count">0</b><small>waiting for your reply</small></div>
             <div class="stat-card"><span>CONFIRMED</span><b id="confirmed-count">0</b><small>appointments booked</small></div>
@@ -364,7 +367,7 @@
           <h2>Review management</h2>
           <p class="muted">Read client notes and publish reviews when the client has given permission.</p>
           <form class="availability-card review-invite" id="review-invite-form" method="post" action="/api/satisfaction?owner" aria-labelledby="review-invite-heading">
-            <h3 id="review-invite-heading">Invite a client to leave a Love Note</h3>
+            <h3 id="review-invite-heading" tabindex="-1">Invite a client to leave a Love Note</h3>
             <p class="muted">For clients who booked outside the website. Each private link accepts one note.</p>
             <div class="review-invite-fields">
               <label class="field" for="review-invite-name">Client name (private)
@@ -461,6 +464,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=love-note-invites"></script>
+  <script type="module" src="app.js?v=love-note-shortcut"></script>
 </body>
 </html>
