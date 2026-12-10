@@ -6,16 +6,16 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=lookbook-owner" />
-  <link rel="modulepreload" href="lib/client/portfolio.js?v=manual-lookbook" />
+  <link rel="modulepreload" href="app.js?v=owner-photo-alignment" />
+  <link rel="modulepreload" href="lib/client/portfolio.js?v=owner-alignment" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
   <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=manual-lookbook" />
+  <link rel="stylesheet" href="styles.css?v=owner-photo-alignment" />
   <link rel="stylesheet" href="satisfaction.css?v=shared-love-notes" />
-  <link rel="stylesheet" href="lookbook.css?v=5" />
+  <link rel="stylesheet" href="lookbook.css?v=6" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -368,14 +368,16 @@
 
         <section class="admin-page" data-page="portfolio">
           <h2>Portfolio management</h2>
-          <form class="availability-card portfolio-upload" id="portfolio-upload">
-            <p class="field portfolio-file-heading">Add nail design photos</p>
+          <form class="portfolio-upload" id="portfolio-upload" aria-labelledby="portfolio-upload-title">
+            <header>
+              <h3 id="portfolio-upload-title">Add nail design photos</h3>
+              <p class="muted">New photos stay hidden until you publish them.</p>
+            </header>
             <div class="portfolio-file-picker">
               <input id="portfolio-files" type="file" accept="image/*" multiple aria-describedby="portfolio-file-selection" />
               <label class="button secondary" for="portfolio-files">Choose photos</label>
               <span id="portfolio-file-selection" role="status">No photos selected</span>
             </div>
-            <p class="muted small">Photos start hidden. Publish the ones you want clients to see.</p>
             <div class="portfolio-previews" id="portfolio-previews"></div>
             <button class="button primary" type="submit" disabled><span data-icon="upload"></span> Upload photos</button>
           </form>
@@ -525,6 +527,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=lookbook-owner"></script>
+  <script type="module" src="app.js?v=owner-photo-alignment"></script>
 </body>
 </html>

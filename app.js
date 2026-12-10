@@ -371,7 +371,7 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=4';
     revealStudioContent(page, 4);
     if (tab.dataset.tab === 'portfolio') portfolio?.loadOwner();
     if (tab.dataset.tab === 'lookbook') {
-      loadLookbookManager ??= import('./lib/client/lookbook-manager.js?v=3').then(({ setupLookbookManager }) =>
+      loadLookbookManager ??= import('./lib/client/lookbook-manager.js?v=4').then(({ setupLookbookManager }) =>
         setupLookbookManager({ api, auth, onChange: refreshLookbook }));
       loadLookbookManager.then(load => load()).catch(() => {
         loadLookbookManager = undefined;
@@ -960,7 +960,7 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=4';
     observer.observe(notesWall);
   } else loadNotesWall();
 
-  import('./lib/client/portfolio.js?v=manual-lookbook').then(({ setupPortfolio }) => {
+  import('./lib/client/portfolio.js?v=owner-alignment').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
   }).catch(() => {

@@ -137,10 +137,10 @@
 .lookbook-manager-toolbar { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(86px, 1fr); align-items: end; gap: 8px; margin-top: 16px; max-width: 32rem; }
 .lookbook-manager-toolbar .field { font-size: .8rem; }
 .lookbook-manager-toolbar :is(input, select), .lookbook-manager-heading .button { min-height: 44px; }
-.lookbook-manager-list { display: grid; gap: 8px; }
+.lookbook-manager-list { display: grid; gap: 8px; container: lookbook-collections / inline-size; }
 .lookbook-manager-card { min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
 .lookbook-manager-card.is-over, .lookbook-drop-zone.is-over { border-color: var(--accent); background: var(--accent-pale); }
-.lookbook-collection-summary { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto 44px; grid-template-areas: "cover info view menu"; gap: 8px; align-items: center; padding: 12px; }
+.lookbook-collection-summary { display: grid; grid-template-columns: 56px minmax(0, 1fr) 44px; grid-template-areas: "cover info menu" "actions actions actions"; gap: 8px; align-items: center; padding: 12px; }
 .lookbook-collection-cover { grid-area: cover; width: 56px; height: 56px; display: grid; place-items: center; overflow: hidden; border-radius: 6px; background: var(--accent-pale); color: var(--accent); }
 .lookbook-collection-cover img { width: 100%; height: 100%; object-fit: cover; }
 .lookbook-collection-info { grid-area: info; min-width: 0; }
@@ -149,22 +149,24 @@
 .lookbook-published { color: var(--green); font-weight: 750; }
 .lookbook-collection-card .lookbook-price { font-size: .83rem; }
 .lookbook-collection-summary > .lookbook-menu-trigger { grid-area: menu; }
-.lookbook-view-designs { grid-area: view; }
-.lookbook-view-designs.button, .lookbook-designs-heading .button {
-  min-height: 44px; gap: 6px; padding: 4px 8px; font-size: .78rem; line-height: 1.2;
+.lookbook-collection-actions { grid-area: actions; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lookbook-collection-actions .button {
+  min-width: 0; min-height: 44px; gap: 6px; padding: 4px 8px; font-size: .78rem; line-height: 1.2; text-wrap: balance;
 }
-.lookbook-view-designs svg, .lookbook-designs-heading .button svg { flex: none; width: 18px; height: 18px; }
+.lookbook-collection-actions svg { flex: none; width: 18px; height: 18px; }
+@container lookbook-collections (min-width: 30rem) {
+  .lookbook-collection-summary { grid-template-columns: 56px minmax(0, 1fr) auto 44px; grid-template-areas: "cover info actions menu"; }
+  .lookbook-collection-actions .button { padding-inline: 12px; }
+}
 .lookbook-view-designs[aria-expanded="true"] { background: var(--accent-pale); }
 .lookbook-view-designs[aria-expanded="true"] svg { transform: rotate(180deg); }
 .lookbook-collection-disclosure { display: grid; grid-template-rows: 1fr; }
 .lookbook-collection-disclosure[inert] { grid-template-rows: 0fr; }
 .lookbook-collection-disclosure-inner { min-height: 0; overflow: hidden; }
 .lookbook-designs { display: grid; justify-items: start; gap: 8px; padding: 12px; background: #fbf2f6; border-top: 1px solid var(--line); border-radius: 0 0 7px 7px; }
-.lookbook-designs-heading { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.lookbook-designs-heading { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 8px; }
 .lookbook-designs-heading h4 { margin: 0; font-size: .86rem; line-height: 1.2; }
-.lookbook-designs-heading .button { flex: none; }
 .lookbook-designs p { margin: 0; font-size: .78rem; }
-.lookbook-designs-heading p { margin-top: 4px; }
 .lookbook-design-list { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 278px), 1fr)); gap: 8px; }
 .lookbook-design-card {
   display: grid; grid-template-columns: 56px minmax(0, 1fr) 44px; align-items: center; column-gap: 8px; padding: 8px;
@@ -296,8 +298,6 @@
   .lookbook-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lookbook-lightbox { inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; }
   .lookbook-editor-dialog { max-height: min(90dvh, 680px); }
-  .lookbook-collection-summary { grid-template-columns: 56px minmax(0, 1fr) 44px; grid-template-areas: "cover info menu" "view view view"; }
-  .lookbook-view-designs.button { justify-self: start; }
 }
 @media (max-width: 340px) {
   .lookbook-photo-grid { grid-template-columns: minmax(0, 1fr); }

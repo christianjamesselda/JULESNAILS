@@ -266,8 +266,12 @@ dialog { width: min(1040px, calc(100vw - 36px)); max-width: none; max-height: mi
 .portfolio-viewer h2, .portfolio-viewer p { margin: 0; overflow-wrap: anywhere; }
 .portfolio-viewer h2 { font-size: 17px; }
 .portfolio-viewer p { margin-top: 4px; color: var(--muted); white-space: pre-wrap; }
-.portfolio-upload > .button { margin-top: 12px; }
-.portfolio-file-heading { margin: 0 0 7px; }
+.portfolio-upload { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; margin: 16px 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fbf2f6; }
+.portfolio-upload > :is(header, .portfolio-file-picker, .portfolio-previews) { grid-column: 1 / -1; }
+.portfolio-upload:has(.portfolio-previews:empty) > .portfolio-file-picker { grid-column: 1; }
+.portfolio-upload h3 { margin: 0; font: 600 1.1rem/1.25 var(--serif); }
+.portfolio-upload header p { margin: 4px 0 0; }
+.portfolio-upload > .button { grid-column: 2; align-self: start; justify-self: end; }
 .portfolio-file-picker, .extra-booking-file-picker { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .extra-booking-file-picker { margin-top: 6px; }
 #portfolio-files, #extra-booking-photo { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); }
@@ -275,14 +279,33 @@ dialog { width: min(1040px, calc(100vw - 36px)); max-width: none; max-height: mi
 #portfolio-files:disabled + label { opacity: .65; cursor: wait; }
 #portfolio-file-selection, #extra-booking-photo-selection { color: var(--muted); font-size: 13px; }
 #extra-booking-photo-selection { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-.portfolio-previews, .portfolio-admin-list { display: grid; gap: 12px; }
-.portfolio-editor { display: grid; grid-template-columns: 130px minmax(0, 1fr); align-items: start; gap: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
-.portfolio-editor img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--accent-pale); }
-.portfolio-fields, .portfolio-editor-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.portfolio-fields > .field { width: 100%; }
-.portfolio-fields .field textarea { min-height: 56px; }
-.portfolio-editor-actions .button { min-height: 42px; margin: 0; padding-inline: 12px; }
-.portfolio-visibility { color: var(--muted); font-size: 12px; }
+.portfolio-previews, .portfolio-admin-list { display: grid; gap: 8px; }
+.portfolio-previews:empty { display: none; }
+.portfolio-editor {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start;
+  gap: 8px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--paper); container: portfolio-photo-card / inline-size;
+}
+.portfolio-editor > img { display: block; grid-column: 1; width: 64px; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: var(--accent-pale); }
+.portfolio-editor-info { display: grid; gap: 6px; min-width: 0; }
+.portfolio-editor > .field { min-width: 0; }
+.portfolio-editor-description, .portfolio-editor-actions { grid-column: 1 / -1; }
+.portfolio-editor :is(input, textarea) { margin-top: 4px; }
+.portfolio-editor input { min-height: 44px; }
+.portfolio-editor textarea { min-height: 58px; padding-block: 8px; }
+.portfolio-visibility { justify-self: start; padding: 3px 8px; border-radius: 999px; color: var(--muted); background: #f1edf0; font-size: .72rem; font-weight: 700; }
+.portfolio-visibility.is-published { color: var(--green); background: #e9f1eb; }
+.portfolio-editor-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.portfolio-order-actions, .portfolio-photo-actions { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; flex: 1 1 100%; }
+:is(.portfolio-upload, .portfolio-editor-actions) .button { min-height: 44px; min-width: 0; gap: 6px; padding: 4px 8px; font-size: .78rem; line-height: 1.25; text-wrap: balance; }
+:is(.portfolio-upload, .portfolio-editor-actions) .button .studio-icon { flex: none; width: 18px; height: 18px; }
+.portfolio-editor-actions .button:disabled { cursor: default; }
+@container portfolio-photo-card (min-width: 27rem) {
+  .portfolio-editor > img { grid-row: span 2; width: 104px; }
+  .portfolio-editor-description { grid-column: 2; }
+  .portfolio-editor-actions { justify-content: space-between; }
+  .portfolio-order-actions, .portfolio-photo-actions { flex: 0 1 auto; grid-auto-columns: minmax(max-content, 1fr); }
+}
 #portfolio-status { overflow-wrap: anywhere; color: var(--muted); font-size: 13px; }
 dialog:modal { overscroll-behavior: contain; }
 dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(36 31 28 / 48%); backdrop-filter: blur(3px); }
@@ -534,7 +557,4 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
   .date-navigation { gap: 5px; }
   .date-strip { gap: 6px; }
   .date-arrow { width: 34px; }
-  .portfolio-editor { grid-template-columns: minmax(0, 1fr); }
-  .portfolio-editor img { max-width: 150px; }
-  .portfolio-editor-actions .button { min-height: 44px; }
 }
