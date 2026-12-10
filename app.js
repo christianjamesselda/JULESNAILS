@@ -4,7 +4,7 @@ import { renderIcons, revealStudioContent } from './lib/client/studio-design.js?
 import { setupOwnerCalendar } from './lib/client/owner-calendar.js?v=2';
 import { compressImage } from './lib/client/compress-image.js?v=1';
 import { setupExtraBooking } from './lib/client/extra-booking.js?v=optional-reason';
-import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=3';
+import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=4';
 
 (() => {
   const form = document.getElementById('booking-form');
