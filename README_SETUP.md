@@ -5,7 +5,7 @@ The site uses Cloudflare Pages Functions for its API and Neon PostgreSQL for sha
 ## Project layout
 
 - `index.html`, `booking-status.html`, `app.js`, and `styles.css` are the website entry points and shared stylesheet.
-- `lib/client/` contains browser features for booking, the owner dashboard, Highlights, and the portfolio. `lib/vendor/` contains the checked-in browser bundle built with `npm run build:studio`.
+- `lib/client/` contains browser features for booking, the owner dashboard, the Nail Lookbook, and the portfolio. `lib/vendor/` contains the checked-in browser bundle built with `npm run build:studio`.
 - `functions/api/` contains the Cloudflare Pages API routes. The other modules in `lib/` cover shared scheduling, database access, and email templates.
 - `workers/` contains the scheduled reminder Worker, `mailer/` contains the Google Apps Script mailer, and `schema.sql` defines the database tables.
 
@@ -69,8 +69,6 @@ In Jules’ **Availability** page, choose a date and a start and end time, then 
 In Jules’ dashboard, open **Portfolio**, select one or more photos, add titles or descriptions if desired, and click **Upload photos**. Uploads are stored in Neon as web-sized JPEGs. Newly uploaded photos are hidden until you choose **Publish**. Use **Move up** and **Move down** to change their order.
 
 The first upload creates the `nail_portfolio` table on existing sites. If the database role cannot create the table, run the `CREATE TABLE IF NOT EXISTS nail_portfolio` statement from `schema.sql` in the Neon SQL Editor for the production database.
-
-In **Owner → Highlights**, edit text slides and reuse published portfolio photos. A slide with a **Show through** date stays visible through that date. The first save creates the `studio_highlights` table. If the database role cannot create it, run the matching statement in `schema.sql` in Neon.
 
 ## Manual bookings and urgent requests
 

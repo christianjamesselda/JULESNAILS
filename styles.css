@@ -42,134 +42,16 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:is([type="ch
 .owner-link .studio-icon, .footer-contact .studio-icon { width: 18px; height: 18px; }
 
 .studio-hero { width: min(1176px, calc(100% - 64px)); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); align-items: center; gap: clamp(26px, 5vw, 78px); padding: clamp(28px, 4.5vw, 58px); background: #f6e3ec; border: 1px solid #efdae4; border-radius: 14px; }
-.studio-hero:has(.studio-feature[hidden]) { grid-template-columns: minmax(0, 1fr); }
 .studio-hero h1 { margin: 0; font: 500 clamp(2.75rem, 5.2vw, 5.3rem)/1.03 var(--serif); letter-spacing: -.055em; }
 .studio-hero h1 em { color: var(--accent); font-weight: 400; }
 .studio-hero-copy > p { max-width: 29ch; margin: 22px 0 26px; color: var(--muted); font-size: clamp(14px, 1.4vw, 17px); line-height: 1.65; }
 .button.studio-book { border-radius: 999px; }
-/* From Uiverse.io by janisar-hyder - https://uiverse.io/janisar-hyder/dull-lionfish-98
-   MIT License, Copyright (c) janisar-hyder (Muhammad Janisar)
-
-   Permission is hereby granted, free of charge, to any person obtaining a copy
-   of this software and associated documentation files (the "Software"), to deal
-   in the Software without restriction, including without limitation the rights
-   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-   copies of the Software, and to permit persons to whom the Software is
-   furnished to do so, subject to the following conditions:
-
-   The above copyright notice and this permission notice shall be included in all
-   copies or substantial portions of the Software.
-
-   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-   SOFTWARE. */
-.studio-feature { position: relative; min-width: 0; width: 100%; }
-.highlight-viewport {
-  display: grid;
-  justify-items: center;
-  padding: clamp(26px, 3vw, 37px) 0;
-  overflow: hidden;
-  overflow: clip;
-  touch-action: pan-y pinch-zoom;
-}
-.highlight-viewport[tabindex="0"] { cursor: grab; }
-.highlight-viewport[tabindex="0"]:active { cursor: grabbing; }
-.highlight-viewport:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .studio-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
-.highlight-float { width: min(85%, 490px); }
-.highlight-picture-stack { position: relative; isolation: isolate; }
-.highlight-picture-stack::before, .highlight-picture-stack::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border: 3px solid #a85b80;
-  background: #f9e0ec;
-  pointer-events: none;
-}
-.highlight-picture-stack::before { transform: translateY(-2%) rotate(-6deg); }
-.highlight-picture-stack::after { transform: translateY(2%) rotate(6deg); }
-.highlight-reel { display: grid; min-width: 0; }
-.highlight-polaroid {
-  grid-area: 1 / 1;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  min-width: 0;
-  padding: clamp(10px, 2vw, 20px);
-  border: 3px solid #a85b80;
-  background: var(--paper);
-  visibility: hidden;
-}
-.highlight-polaroid.is-current, .highlight-polaroid.is-leaving { visibility: visible; }
-.highlight-polaroid.is-current { z-index: 1; }
-.highlight-polaroid.is-leaving { pointer-events: none; }
-.highlight-picture {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: contain;
-  border: 2px solid #a85b80;
-  background: #fff2f7;
-  pointer-events: none;
-}
-.highlight-copy {
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: 9px;
-  min-width: 0;
-  padding: clamp(13px, 2vw, 23px) 3px 4px;
-  overflow-wrap: anywhere;
-}
-.highlight-polaroid:not(:has(.highlight-picture)) .highlight-copy {
-  grid-row: 1 / -1;
-  align-content: center;
-  min-height: 230px;
-}
-.highlight-title {
-  margin: 0;
-  color: var(--accent);
-  font: 600 clamp(1.55rem, 3vw, 2.65rem)/1.12 var(--serif);
-  letter-spacing: -.035em;
-  text-wrap: balance;
-}
-.highlight-copy p, .highlight-copy time { margin: 0; max-width: 46ch; color: var(--muted); font-size: .9rem; line-height: 1.55; }
-.highlight-copy time { font-weight: 700; }
-.highlight-copy .highlight-book { min-height: 44px; margin-top: 3px; padding: 6px 14px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .75rem; line-height: 1.2; }
-.highlight-copy .highlight-book:hover { background: var(--ink); }
-.highlight-book .studio-icon { width: 18px; height: 18px; }
-@media (prefers-reduced-motion: no-preference) {
-  .highlight-float { animation: highlight-float 7s ease-in-out infinite; animation-play-state: paused; }
-  .highlight-motion-active .highlight-float { animation-play-state: running; }
-  .highlight-reel {
-    transform: perspective(1000px) rotateX(calc(var(--hero-tilt-x, 0) * .714deg)) rotateY(calc(var(--hero-tilt-y, 0) * .714deg));
-  }
-  @keyframes highlight-float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-5px); }
-  }
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .highlight-picture-stack { transition: transform .25s ease; }
-  .highlight-picture-stack::before, .highlight-picture-stack::after { transition: transform .15s ease; }
-  .highlight-float:hover .highlight-picture-stack { transform: rotate(5deg); }
-  .highlight-float:hover .highlight-picture-stack::before { transform: translateY(-2%) rotate(-4deg); }
-  .highlight-float:hover .highlight-picture-stack::after { transform: translateY(2%) rotate(4deg); }
-}
 .studio-location { width: min(1176px, calc(100% - 64px)); margin: 0 auto; padding: 23px 0 35px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; border-top: 1px solid var(--line); }
 .studio-location h2 { margin: 0 0 6px; font: 600 clamp(1.45rem, 3vw, 2rem)/1.2 var(--serif); }
 .studio-location address { color: var(--muted); font-style: normal; }
 .studio-location-link { display: inline-flex; align-items: center; gap: 5px; margin: 12px 0 0; color: var(--accent); font-weight: 800; }
 .studio-location-link:hover { text-decoration: underline; }
-.highlights-editor { display: grid; gap: 12px; margin: 14px 0; }
-.highlight-edit { min-width: 0; margin: 0; padding: 12px; display: grid; gap: 10px; border: 1px solid var(--line); border-radius: 8px; }
-.highlight-edit legend { padding: 0 5px; color: var(--ink); font-size: 13px; font-weight: 800; }
-.highlight-edit .button { justify-self: start; min-height: 44px; }
-.highlights-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .booking-layout { width: min(1176px, calc(100% - 64px)); margin: 0 auto; padding: clamp(36px, 6vw, 76px) 0; display: grid; grid-template-columns: minmax(190px, .7fr) minmax(0, 1.55fr); gap: clamp(22px, 5vw, 80px); border-top: 1px solid var(--line); }
 .booking-intro h2, #portfolio-title { margin: 0; font: 500 clamp(2.2rem, 4.1vw, 3.45rem)/1.12 var(--serif); letter-spacing: -.04em; }
 .booking-intro p { max-width: 29ch; margin: 14px 0 20px; color: var(--muted); line-height: 1.7; }

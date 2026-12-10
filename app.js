@@ -4,7 +4,7 @@ import { renderIcons, revealStudioContent } from './lib/client/studio-design.js?
 import { setupOwnerCalendar } from './lib/client/owner-calendar.js?v=2';
 import { compressImage } from './lib/client/compress-image.js?v=1';
 import { setupExtraBooking } from './lib/client/extra-booking.js?v=optional-reason';
-import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=2';
+import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=3';
 
 (() => {
   const form = document.getElementById('booking-form');
@@ -370,7 +370,6 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=2';
     dialog.scrollTo({ top: 0, behavior: 'instant' });
     revealStudioContent(page, 4);
     if (tab.dataset.tab === 'portfolio') portfolio?.loadOwner();
-    if (tab.dataset.tab === 'highlights') portfolio?.loadHighlights();
     if (tab.dataset.tab === 'lookbook') {
       loadLookbookManager ??= import('./lib/client/lookbook-manager.js?v=2').then(({ setupLookbookManager }) =>
         setupLookbookManager({ api, auth, onChange: refreshLookbook }));
@@ -603,7 +602,6 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=2';
   async function renderAdmin() {
     const tasks = [renderRequests(), renderAvailability()];
     if (portfolio && document.querySelector('[data-page="portfolio"]').classList.contains('active')) tasks.push(portfolio.loadOwner());
-    if (portfolio && document.querySelector('[data-page="highlights"]').classList.contains('active')) tasks.push(portfolio.loadHighlights());
     if (loadLookbookManager && document.querySelector('[data-page="lookbook"]').classList.contains('active')) {
       tasks.push(loadLookbookManager.then(load => load()));
     }
@@ -962,12 +960,10 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=2';
     observer.observe(notesWall);
   } else loadNotesWall();
 
-  import('./lib/client/portfolio.js?v=lookbook').then(({ setupPortfolio }) => {
+  import('./lib/client/portfolio.js?v=manual-lookbook').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
-    if (dialog.open && document.querySelector('[data-page="highlights"]').classList.contains('active')) portfolio.loadHighlights();
   }).catch(() => {
     document.getElementById('portfolio-status').textContent = 'The portfolio could not load. Refresh the page to try again.';
-    document.getElementById('highlights-status').textContent = 'The highlights could not load. Refresh the page to try again.';
   });
 })();
