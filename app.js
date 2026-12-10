@@ -4,6 +4,7 @@ import { renderIcons, revealStudioContent } from './lib/client/studio-design.js?
 import { setupOwnerCalendar } from './lib/client/owner-calendar.js?v=2';
 import { compressImage } from './lib/client/compress-image.js?v=1';
 import { setupExtraBooking } from './lib/client/extra-booking.js?v=optional-reason';
+import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=1';
 
 (() => {
   const form = document.getElementById('booking-form');
@@ -34,7 +35,9 @@ import { setupExtraBooking } from './lib/client/extra-booking.js?v=optional-reas
   };
   const auth = () => ({ 'x-admin-key': adminKey });
   let portfolio;
+  let loadLookbookManager;
   let loadOwnerReviews;
+  const refreshLookbook = setupNailLookbook(api);
   const manilaDate = date => new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'
   }).format(date);
@@ -368,6 +371,14 @@ import { setupExtraBooking } from './lib/client/extra-booking.js?v=optional-reas
     revealStudioContent(page, 4);
     if (tab.dataset.tab === 'portfolio') portfolio?.loadOwner();
     if (tab.dataset.tab === 'highlights') portfolio?.loadHighlights();
+    if (tab.dataset.tab === 'lookbook') {
+      loadLookbookManager ??= import('./lib/client/lookbook-manager.js?v=1').then(({ setupLookbookManager }) =>
+        setupLookbookManager({ api, auth, onChange: refreshLookbook }));
+      loadLookbookManager.then(load => load()).catch(() => {
+        loadLookbookManager = undefined;
+        document.getElementById('lookbook-manager-status').textContent = 'The lookbook manager could not load. Open this section again to retry.';
+      });
+    }
     if (tab.dataset.tab === 'reviews') {
       loadOwnerReviews ??= import('./lib/client/satisfaction.js?v=shared-love-notes').then(({ setupOwnerReviews }) => setupOwnerReviews(auth));
       loadOwnerReviews.then(load => load()).catch(() => {
@@ -593,6 +604,9 @@ import { setupExtraBooking } from './lib/client/extra-booking.js?v=optional-reas
     const tasks = [renderRequests(), renderAvailability()];
     if (portfolio && document.querySelector('[data-page="portfolio"]').classList.contains('active')) tasks.push(portfolio.loadOwner());
     if (portfolio && document.querySelector('[data-page="highlights"]').classList.contains('active')) tasks.push(portfolio.loadHighlights());
+    if (loadLookbookManager && document.querySelector('[data-page="lookbook"]').classList.contains('active')) {
+      tasks.push(loadLookbookManager.then(load => load()));
+    }
     await Promise.all(tasks);
   }
 
@@ -948,7 +962,7 @@ import { setupExtraBooking } from './lib/client/extra-booking.js?v=optional-reas
     observer.observe(notesWall);
   } else loadNotesWall();
 
-  import('./lib/client/portfolio.js?v=fast-start').then(({ setupPortfolio }) => {
+  import('./lib/client/portfolio.js?v=lookbook').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
     if (dialog.open && document.querySelector('[data-page="highlights"]').classList.contains('active')) portfolio.loadHighlights();

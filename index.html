@@ -6,17 +6,16 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=shared-love-notes" />
-  <link rel="modulepreload" href="lib/client/portfolio.js?v=fast-start" />
-  <link rel="modulepreload" href="lib/client/studio-highlights.js?v=16" />
+  <link rel="modulepreload" href="app.js?v=lookbook" />
+  <link rel="modulepreload" href="lib/client/portfolio.js?v=lookbook" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
   <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
-  <link rel="preload" href="/api/highlights" as="fetch" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=shared-love-notes" />
   <link rel="stylesheet" href="satisfaction.css?v=shared-love-notes" />
+  <link rel="stylesheet" href="lookbook.css?v=1" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -37,11 +36,20 @@
         <p>Bring your ideas to Jules for a nail appointment tailored to you.</p>
         <a class="button primary studio-book" href="#booking">Book an appointment <span data-icon="arrow-up-right"></span></a>
       </div>
-      <section class="studio-feature" id="studio-feature" aria-label="Studio highlights" aria-roledescription="carousel" hidden>
-        <div class="highlight-viewport" id="highlight-viewport" role="group">
-          <div class="highlight-float"><div class="highlight-picture-stack"><div class="highlight-reel" id="highlight-reel"></div></div></div>
+      <section class="nail-lookbook" id="nail-lookbook" aria-labelledby="lookbook-title">
+        <header class="lookbook-heading">
+          <p class="lookbook-eyebrow">The Nail Lookbook</p>
+          <h2 id="lookbook-title">Find Your Nail Inspiration</h2>
+          <p>Explore our nail collections and discover designs that match your style and budget.</p>
+        </header>
+        <div class="lookbook-albums" id="lookbook-albums" aria-busy="true">
+          <div class="lookbook-skeleton" aria-hidden="true"></div>
+          <div class="lookbook-skeleton" aria-hidden="true"></div>
+          <div class="lookbook-skeleton" aria-hidden="true"></div>
         </div>
-        <span class="studio-sr-only" id="highlight-announcement" role="status"></span>
+        <p id="lookbook-status" class="lookbook-status" role="status"></p>
+        <p class="lookbook-note"><strong>Have your own design in mind?</strong> You can still send us your inspiration when booking.</p>
+        <p class="lookbook-note">The designs shown are pricing references. Final pricing for custom designs may vary depending on complexity, nail length, and additional details.</p>
       </section>
     </section>
 
@@ -200,6 +208,35 @@
       <figcaption><h2 id="portfolio-viewer-title"></h2><p id="portfolio-viewer-description"></p></figcaption>
     </figure>
   </dialog>
+  <dialog class="lookbook-dialog" id="lookbook-gallery" aria-labelledby="lookbook-gallery-title">
+    <div class="lookbook-dialog-header">
+      <button class="button secondary" type="button" data-close autofocus><span data-icon="arrow-left"></span> Back to Collections</button>
+      <p class="lookbook-price" id="lookbook-gallery-price"></p>
+    </div>
+    <h2 id="lookbook-gallery-title"></h2>
+    <p id="lookbook-gallery-description"></p>
+    <div class="lookbook-photo-grid" id="lookbook-photos"></div>
+    <p id="lookbook-gallery-status" class="lookbook-status" role="status"></p>
+    <button class="button secondary" id="lookbook-more" type="button" hidden>Load more designs</button>
+  </dialog>
+  <dialog class="lookbook-dialog lookbook-lightbox" id="lookbook-lightbox" aria-labelledby="lookbook-photo-title">
+    <div class="lookbook-dialog-header">
+      <button class="button secondary" type="button" data-close autofocus><span data-icon="arrow-left"></span> Back to designs</button>
+      <p id="lookbook-photo-price" class="lookbook-price"></p>
+    </div>
+    <figure>
+      <img id="lookbook-full-photo" alt="" draggable="false" />
+      <figcaption>
+        <h2 id="lookbook-photo-title"></h2>
+        <p id="lookbook-photo-description"></p>
+      </figcaption>
+    </figure>
+    <div class="lookbook-dialog-header">
+      <button type="button" class="button secondary" id="lookbook-previous" aria-label="Previous photo"><span data-icon="chevron-left"></span></button>
+      <p id="lookbook-photo-status" class="lookbook-status" role="status"></p>
+      <button type="button" class="button secondary" id="lookbook-next" aria-label="Next photo"><span data-icon="chevron-right"></span></button>
+    </div>
+  </dialog>
   <dialog class="portfolio-viewer booking-reference-viewer" id="booking-reference-viewer" aria-labelledby="booking-reference-title">
     <button type="button" class="dialog-close" id="booking-reference-close" aria-label="Close reference photo" autofocus><span data-icon="x"></span></button>
     <figure>
@@ -243,6 +280,7 @@
             <button class="admin-tab" data-tab="calendar" type="button"><span data-icon="calendar-days"></span> Booking calendar</button>
             <button class="admin-tab" data-tab="availability" type="button"><span data-icon="clock"></span> Availability</button>
             <button class="admin-tab" data-tab="portfolio" type="button"><span data-icon="image"></span> Portfolio</button>
+            <button class="admin-tab" data-tab="lookbook" type="button"><span data-icon="image"></span> Nail Lookbook</button>
             <button class="admin-tab" data-tab="highlights" type="button"><span data-icon="image"></span> Highlights</button>
             <button class="admin-tab" data-tab="reviews" type="button"><span data-icon="circle-check"></span> Love Notes &amp; reviews</button>
             <button class="admin-tab" data-tab="share" type="button"><span data-icon="link"></span> Share booking link</button>
@@ -348,7 +386,7 @@
 
         <section class="admin-page" data-page="highlights">
           <h2>Studio highlights</h2>
-          <p class="muted">Manage the slides next to the main booking button. Publish photos in Portfolio to make them available here.</p>
+          <p class="muted">Manage your saved slides and choose from published Portfolio photos.</p>
           <form id="highlights-form" hidden>
             <label class="consent"><input id="highlights-portfolio" type="checkbox" /> Show published portfolio photos after custom slides</label>
             <div class="highlights-editor" id="highlights-editor"></div>
@@ -358,6 +396,18 @@
             </div>
           </form>
           <p class="muted" role="status" id="highlights-status"></p>
+        </section>
+
+        <section class="admin-page" data-page="lookbook" aria-labelledby="lookbook-manager-title">
+          <h2 id="lookbook-manager-title">Nail Lookbook Management</h2>
+          <div class="lookbook-manager-toolbar">
+            <label class="field">Search collections<input id="lookbook-search" type="search" /></label>
+            <label class="field">Price<select id="lookbook-price-filter"><option value="">All prices</option></select></label>
+            <button class="button primary" id="lookbook-add-collection" type="button" disabled>Add Collection</button>
+          </div>
+          <p class="muted" id="lookbook-manager-status" role="status" tabindex="-1"></p>
+          <div class="lookbook-manager-list" id="lookbook-manager-list"></div>
+          <section id="lookbook-manage-photos" class="lookbook-manage-photos" aria-labelledby="lookbook-manage-photos-title" hidden></section>
         </section>
 
         <section class="admin-page" data-page="reviews">
@@ -394,6 +444,22 @@
     <dialog class="admin-drawer" id="admin-drawer" aria-label="Owner studio navigation" closedby="any">
       <button class="dialog-close" id="admin-drawer-close" type="button" aria-label="Close owner menu" autofocus><span data-icon="x"></span></button>
     </dialog>
+  </dialog>
+  <dialog class="lookbook-dialog lookbook-editor-dialog" id="lookbook-editor" aria-labelledby="lookbook-editor-title">
+    <div class="lookbook-dialog-header">
+      <h2 id="lookbook-editor-title"></h2>
+      <button class="button secondary" type="button" data-close>Close</button>
+    </div>
+    <div id="lookbook-editor-content"></div>
+    <p class="muted" id="lookbook-editor-status" role="status"></p>
+  </dialog>
+  <dialog class="booking-delete-dialog" id="lookbook-confirm" aria-labelledby="lookbook-confirm-title" aria-describedby="lookbook-confirm-message">
+    <h2 id="lookbook-confirm-title"></h2>
+    <p id="lookbook-confirm-message"></p>
+    <form class="owner-sign-in-actions" method="dialog">
+      <button class="button secondary" value="cancel" autofocus>Cancel</button>
+      <button class="button danger" value="delete">Delete</button>
+    </form>
   </dialog>
   <dialog class="booking-delete-dialog" id="review-action-dialog" aria-labelledby="review-action-title" aria-describedby="review-action-note">
     <h2 id="review-action-title"></h2>
@@ -468,6 +534,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=shared-love-notes"></script>
+  <script type="module" src="app.js?v=lookbook"></script>
 </body>
 </html>

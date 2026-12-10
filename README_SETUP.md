@@ -88,6 +88,12 @@ Open **Love Notes & reviews** in the owner menu. **Create shared link** gives yo
 
 **Delete shared link** disables the shared URL. Previously issued personal invitations can be disabled with **Delete invite link**. Submitted notes stay on file when a link is deleted. **Delete review** removes that note, its rating, and any attached photo from Review Management and the public wall. The related booking and its email history stay on file.
 
+## Nail Lookbook
+
+Open **Owner → Nail Lookbook** to edit the starter price collections or add more. Use **Add Photos** to upload a batch or copy selected designs from the Nail Art Portfolio. Set a cover from **View Designs**. Only published collections and published designs appear on the customer site. Lookbook prices are reference prices and do not change the booking form or the customer's request.
+
+The manager initializes the Lookbook tables and the three starter collections on first use. If your database role cannot create tables, run the **Nail Lookbook** block in `schema.sql` in Neon. The starter collections become visible with photos as the owner adds and publishes their examples.
+
 ## Browser design libraries
 
 The site serves Lucide, Motion, and Embla Carousel from the checked-in browser bundle in `lib/vendor/studio.js`. If you change the library versions or icon exports, run `npm ci` and `npm run build:studio` before committing the bundle. Cloudflare Pages can serve it with the existing build settings.
