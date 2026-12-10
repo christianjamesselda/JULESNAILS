@@ -371,7 +371,7 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=4';
     revealStudioContent(page, 4);
     if (tab.dataset.tab === 'portfolio') portfolio?.loadOwner();
     if (tab.dataset.tab === 'lookbook') {
-      loadLookbookManager ??= import('./lib/client/lookbook-manager.js?v=2').then(({ setupLookbookManager }) =>
+      loadLookbookManager ??= import('./lib/client/lookbook-manager.js?v=3').then(({ setupLookbookManager }) =>
         setupLookbookManager({ api, auth, onChange: refreshLookbook }));
       loadLookbookManager.then(load => load()).catch(() => {
         loadLookbookManager = undefined;

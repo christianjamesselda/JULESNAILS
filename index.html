@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=looping-lookbook" />
+  <link rel="modulepreload" href="app.js?v=lookbook-owner" />
   <link rel="modulepreload" href="lib/client/portfolio.js?v=manual-lookbook" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
   <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=manual-lookbook" />
   <link rel="stylesheet" href="satisfaction.css?v=shared-love-notes" />
-  <link rel="stylesheet" href="lookbook.css?v=4" />
+  <link rel="stylesheet" href="lookbook.css?v=5" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -394,9 +394,8 @@
           </div>
           <p class="muted" id="lookbook-manager-status" role="status" tabindex="-1"></p>
           <div class="lookbook-manager-list" id="lookbook-manager-list"></div>
-          <div class="lookbook-action-menu" id="lookbook-action-menu" popover="auto" role="group" hidden></div>
+          <div class="lookbook-action-menu" id="lookbook-action-menu" popover="auto" role="menu" hidden></div>
           <p class="lookbook-toast" id="lookbook-toast" role="status"></p>
-          <section id="lookbook-manage-photos" class="lookbook-manage-photos" aria-labelledby="lookbook-manage-photos-title" hidden></section>
         </section>
 
         <section class="admin-page" data-page="reviews">
@@ -449,8 +448,8 @@
     <h2 id="lookbook-confirm-title"></h2>
     <p id="lookbook-confirm-message"></p>
     <form class="owner-sign-in-actions" method="dialog">
-      <button class="button secondary" value="cancel" autofocus>Cancel</button>
-      <button class="button danger" value="delete">Delete</button>
+      <button class="button secondary" id="lookbook-confirm-cancel" value="cancel" autofocus>Cancel</button>
+      <button class="button danger" id="lookbook-confirm-accept" value="confirm">Delete</button>
     </form>
   </dialog>
   <dialog class="booking-delete-dialog" id="review-action-dialog" aria-labelledby="review-action-title" aria-describedby="review-action-note">
@@ -526,6 +525,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=looping-lookbook"></script>
+  <script type="module" src="app.js?v=lookbook-owner"></script>
 </body>
 </html>
