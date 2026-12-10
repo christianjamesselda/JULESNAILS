@@ -960,7 +960,7 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=4';
     observer.observe(notesWall);
   } else loadNotesWall();
 
-  import('./lib/client/portfolio.js?v=owner-alignment').then(({ setupPortfolio }) => {
+  import('./lib/client/portfolio.js?v=manager').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
   }).catch(() => {

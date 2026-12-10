@@ -6,16 +6,16 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=owner-photo-alignment" />
-  <link rel="modulepreload" href="lib/client/portfolio.js?v=owner-alignment" />
+  <link rel="modulepreload" href="app.js?v=portfolio-manager" />
+  <link rel="modulepreload" href="lib/client/portfolio.js?v=manager" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
   <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=owner-photo-alignment" />
+  <link rel="stylesheet" href="styles.css?v=portfolio-manager" />
   <link rel="stylesheet" href="satisfaction.css?v=shared-love-notes" />
-  <link rel="stylesheet" href="lookbook.css?v=6" />
+  <link rel="stylesheet" href="lookbook.css?v=7" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -367,20 +367,23 @@
         </section>
 
         <section class="admin-page" data-page="portfolio">
-          <h2>Portfolio management</h2>
-          <form class="portfolio-upload" id="portfolio-upload" aria-labelledby="portfolio-upload-title">
-            <header>
-              <h3 id="portfolio-upload-title">Add nail design photos</h3>
-              <p class="muted">New photos stay hidden until you publish them.</p>
-            </header>
-            <div class="portfolio-file-picker">
-              <input id="portfolio-files" type="file" accept="image/*" multiple aria-describedby="portfolio-file-selection" />
-              <label class="button secondary" for="portfolio-files">Choose photos</label>
-              <span id="portfolio-file-selection" role="status">No photos selected</span>
+          <div class="lookbook-manager-heading portfolio-manager-heading">
+            <div><h2>Portfolio Management</h2><p class="muted" id="portfolio-total"></p></div>
+            <button class="button primary" id="portfolio-add" type="button"><span data-icon="upload"></span> Add Photos</button>
+          </div>
+          <div class="lookbook-manager-toolbar">
+            <label class="field">Search photos<input id="portfolio-search" type="search"></label>
+            <label class="field">Status<select id="portfolio-filter"><option value="">All photos</option><option value="published">Published</option><option value="hidden">Hidden</option></select></label>
+          </div>
+          <div class="lookbook-action-menu" id="portfolio-menu" popover="auto" role="menu" hidden></div>
+          <dialog class="lookbook-dialog lookbook-editor-dialog portfolio-owner-dialog" id="portfolio-editor" aria-labelledby="portfolio-editor-title">
+            <div class="lookbook-dialog-header">
+              <h2 id="portfolio-editor-title"></h2>
+              <button class="button secondary lookbook-close" id="portfolio-close" type="button" aria-label="Close editor" autofocus><span data-icon="x"></span></button>
             </div>
-            <div class="portfolio-previews" id="portfolio-previews"></div>
-            <button class="button primary" type="submit" disabled><span data-icon="upload"></span> Upload photos</button>
-          </form>
+            <div id="portfolio-editor-content"></div>
+            <p class="muted" id="portfolio-editor-status" role="status"></p>
+          </dialog>
           <p id="portfolio-status" role="status"></p>
           <div class="portfolio-admin-list" id="portfolio-admin-list"></div>
         </section>
@@ -527,6 +530,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=owner-photo-alignment"></script>
+  <script type="module" src="app.js?v=portfolio-manager"></script>
 </body>
 </html>
