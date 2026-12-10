@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=lookbook" />
+  <link rel="modulepreload" href="app.js?v=lookbook-refined" />
   <link rel="modulepreload" href="lib/client/portfolio.js?v=lookbook" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
   <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=shared-love-notes" />
   <link rel="stylesheet" href="satisfaction.css?v=shared-love-notes" />
-  <link rel="stylesheet" href="lookbook.css?v=1" />
+  <link rel="stylesheet" href="lookbook.css?v=2" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -38,18 +38,20 @@
       </div>
       <section class="nail-lookbook" id="nail-lookbook" aria-labelledby="lookbook-title">
         <header class="lookbook-heading">
-          <p class="lookbook-eyebrow">The Nail Lookbook</p>
           <h2 id="lookbook-title">Find Your Nail Inspiration</h2>
-          <p>Explore our nail collections and discover designs that match your style and budget.</p>
+          <p>Explore nail designs for every style and budget.</p>
+          <button class="lookbook-pause button secondary" id="lookbook-pause" type="button" aria-controls="lookbook-albums" hidden>Pause albums</button>
         </header>
-        <div class="lookbook-albums" id="lookbook-albums" aria-busy="true">
-          <div class="lookbook-skeleton" aria-hidden="true"></div>
-          <div class="lookbook-skeleton" aria-hidden="true"></div>
-          <div class="lookbook-skeleton" aria-hidden="true"></div>
+        <div class="lookbook-viewport" id="lookbook-albums" aria-busy="true">
+          <div class="lookbook-track">
+            <div class="lookbook-albums">
+              <div class="lookbook-skeleton" aria-hidden="true"></div>
+              <div class="lookbook-skeleton" aria-hidden="true"></div>
+              <div class="lookbook-skeleton" aria-hidden="true"></div>
+            </div>
+          </div>
         </div>
         <p id="lookbook-status" class="lookbook-status" role="status"></p>
-        <p class="lookbook-note"><strong>Have your own design in mind?</strong> You can still send us your inspiration when booking.</p>
-        <p class="lookbook-note">The designs shown are pricing references. Final pricing for custom designs may vary depending on complexity, nail length, and additional details.</p>
       </section>
     </section>
 
@@ -215,6 +217,7 @@
     </div>
     <h2 id="lookbook-gallery-title"></h2>
     <p id="lookbook-gallery-description"></p>
+    <p class="lookbook-disclaimer">Designs are pricing references. Final pricing may vary depending on your custom design.</p>
     <div class="lookbook-photo-grid" id="lookbook-photos"></div>
     <p id="lookbook-gallery-status" class="lookbook-status" role="status"></p>
     <button class="button secondary" id="lookbook-more" type="button" hidden>Load more designs</button>
@@ -399,14 +402,18 @@
         </section>
 
         <section class="admin-page" data-page="lookbook" aria-labelledby="lookbook-manager-title">
-          <h2 id="lookbook-manager-title">Nail Lookbook Management</h2>
+          <div class="lookbook-manager-heading">
+            <h2 id="lookbook-manager-title">Nail Lookbook Management</h2>
+            <button class="button primary" id="lookbook-add-collection" type="button" disabled>Add Collection</button>
+          </div>
           <div class="lookbook-manager-toolbar">
             <label class="field">Search collections<input id="lookbook-search" type="search" /></label>
             <label class="field">Price<select id="lookbook-price-filter"><option value="">All prices</option></select></label>
-            <button class="button primary" id="lookbook-add-collection" type="button" disabled>Add Collection</button>
           </div>
           <p class="muted" id="lookbook-manager-status" role="status" tabindex="-1"></p>
           <div class="lookbook-manager-list" id="lookbook-manager-list"></div>
+          <div class="lookbook-action-menu" id="lookbook-action-menu" popover="auto" role="group" hidden></div>
+          <p class="lookbook-toast" id="lookbook-toast" role="status"></p>
           <section id="lookbook-manage-photos" class="lookbook-manage-photos" aria-labelledby="lookbook-manage-photos-title" hidden></section>
         </section>
 
@@ -447,8 +454,11 @@
   </dialog>
   <dialog class="lookbook-dialog lookbook-editor-dialog" id="lookbook-editor" aria-labelledby="lookbook-editor-title">
     <div class="lookbook-dialog-header">
-      <h2 id="lookbook-editor-title"></h2>
-      <button class="button secondary" type="button" data-close>Close</button>
+      <div>
+        <h2 id="lookbook-editor-title"></h2>
+        <p id="lookbook-editor-subtitle" class="muted" hidden></p>
+      </div>
+      <button class="button secondary lookbook-close" type="button" data-close aria-label="Close editor"><span data-icon="x"></span></button>
     </div>
     <div id="lookbook-editor-content"></div>
     <p class="muted" id="lookbook-editor-status" role="status"></p>
@@ -534,6 +544,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=lookbook"></script>
+  <script type="module" src="app.js?v=lookbook-refined"></script>
 </body>
 </html>

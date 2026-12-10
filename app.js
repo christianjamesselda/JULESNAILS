@@ -4,7 +4,7 @@ import { renderIcons, revealStudioContent } from './lib/client/studio-design.js?
 import { setupOwnerCalendar } from './lib/client/owner-calendar.js?v=2';
 import { compressImage } from './lib/client/compress-image.js?v=1';
 import { setupExtraBooking } from './lib/client/extra-booking.js?v=optional-reason';
-import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=1';
+import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=2';
 
 (() => {
   const form = document.getElementById('booking-form');
@@ -372,7 +372,7 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=1';
     if (tab.dataset.tab === 'portfolio') portfolio?.loadOwner();
     if (tab.dataset.tab === 'highlights') portfolio?.loadHighlights();
     if (tab.dataset.tab === 'lookbook') {
-      loadLookbookManager ??= import('./lib/client/lookbook-manager.js?v=1').then(({ setupLookbookManager }) =>
+      loadLookbookManager ??= import('./lib/client/lookbook-manager.js?v=2').then(({ setupLookbookManager }) =>
         setupLookbookManager({ api, auth, onChange: refreshLookbook }));
       loadLookbookManager.then(load => load()).catch(() => {
         loadLookbookManager = undefined;

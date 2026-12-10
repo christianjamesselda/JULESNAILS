@@ -1,5 +1,5 @@
 import { getSql, json, methodNotAllowed, requireAdmin } from '../../lib/shared.js';
-import { ensureLookbook, startingCollections, validatedLookbookImage } from '../../lib/nail-lookbook.js';
+import { ensureLookbook, validatedLookbookImage, widenLookbookPrices } from '../../lib/nail-lookbook.js';
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const validId = value => typeof value === 'string' && uuid.test(value);
@@ -11,11 +11,11 @@ const saved = row => row ? json({ ok: true }) : notFound();
 async function listCollections(sql, owner) {
   return sql`SELECT c.id, c.name, c.price, c.description, c.published,
     (SELECT count(*)::integer FROM nail_lookbook_images i WHERE i.collection_id=c.id AND (${owner} OR i.published)) AS count,
-    cover.id AS "coverId", cover.alt AS "coverAlt", cover.name AS "coverName"
+    cover.id AS "coverId", cover.alt AS "coverAlt", cover.name AS "coverName", cover.version AS "coverVersion"
     FROM nail_lookbook_collections c LEFT JOIN LATERAL (
-      SELECT i.id, i.alt, i.name FROM nail_lookbook_images i WHERE i.collection_id=c.id AND (${owner} OR i.published)
+      SELECT i.id, i.alt, i.name, i.version FROM nail_lookbook_images i WHERE i.collection_id=c.id AND (${owner} OR i.published)
       ORDER BY (i.id IS DISTINCT FROM c.cover_id), i.sort_order, i.id LIMIT 1
-    ) cover ON true WHERE ${owner} OR c.published ORDER BY c.sort_order, c.id`;
+    ) cover ON true WHERE ${owner} OR (c.published AND cover.id IS NOT NULL) ORDER BY c.sort_order, c.id`;
 }
 
 async function readImage(sql, request, id, owner, full) {
@@ -44,7 +44,7 @@ async function readLookbook(sql, request, params, owner) {
       return json(await listCollections(sql, owner));
     } catch (error) {
       if (error?.code !== '42P01') throw error;
-      if (!owner) return json(startingCollections.map(collection => ({ ...collection, count: 0, description: '' })));
+      if (!owner) return json([]);
       await ensureLookbook(sql);
       return json(await listCollections(sql, owner));
     }
@@ -65,18 +65,24 @@ async function saveCollection(sql, body) {
   const { id, price, published } = body;
   const name = field(body.name, 80);
   const description = field(body.description, 500);
-  if (!name || !Number.isInteger(price) || price < 1 || price > 1_000_000 || typeof published !== 'boolean') {
+  if (!name || !Number.isInteger(price) || price < 1 || price > 2_147_483_647 || typeof published !== 'boolean') {
     return invalid('Enter a collection name and a whole-peso price.');
   }
-  if (id == null) {
-    const [created] = await sql`INSERT INTO nail_lookbook_collections (name, price, description, published)
-      VALUES (${name}, ${price}, ${description}, ${published}) RETURNING id`;
-    return json(created, 201);
+  if (id != null && !validId(id)) return invalid('Invalid collection.');
+  const write = () => id == null
+    ? sql`INSERT INTO nail_lookbook_collections (name, price, description, published)
+        VALUES (${name}, ${price}, ${description}, ${published}) RETURNING id`
+    : sql`UPDATE nail_lookbook_collections SET name=${name}, price=${price}, description=${description},
+        published=${published}, updated_at=now() WHERE id=${id}::uuid RETURNING id`;
+  let rows;
+  try {
+    rows = await write();
+  } catch (error) {
+    if (error?.code !== '23514' || price <= 1_000_000) throw error;
+    await widenLookbookPrices(sql);
+    rows = await write();
   }
-  if (!validId(id)) return invalid('Invalid collection.');
-  const [updated] = await sql`UPDATE nail_lookbook_collections SET name=${name}, price=${price}, description=${description},
-    published=${published}, updated_at=now() WHERE id=${id}::uuid RETURNING id`;
-  return saved(updated);
+  return id == null ? json(rows[0], 201) : saved(rows[0]);
 }
 
 async function savePhoto(sql, body) {
@@ -132,6 +138,11 @@ async function writeLookbook(sql, body) {
   if (body?.action === 'reorder') return reorder(sql, body);
   const { id, action, photoId } = body || {};
   if (!validId(id)) return invalid('Invalid lookbook item.');
+  if (action === 'publish-collection' && typeof body.published === 'boolean') {
+    const [row] = await sql`UPDATE nail_lookbook_collections SET published=${body.published}, updated_at=now()
+      WHERE id=${id}::uuid RETURNING id`;
+    return saved(row);
+  }
   if (action === 'set-cover' && validId(photoId)) {
     const [row] = await sql`UPDATE nail_lookbook_collections c SET cover_id=${photoId}::uuid, updated_at=now()
       WHERE id=${id}::uuid AND EXISTS (SELECT 1 FROM nail_lookbook_images i WHERE i.id=${photoId}::uuid AND i.collection_id=c.id)
