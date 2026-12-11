@@ -1,10 +1,10 @@
 import { appointmentMinutes, formatTime, timeMinutes } from './lib/time.js?v=3-hour-visits';
-import { setupDatePicker } from './lib/client/date-picker.js?v=soft-glass';
-import { renderIcons, revealStudioContent } from './lib/client/studio-design.js?v=soft-glass';
-import { setupOwnerCalendar } from './lib/client/owner-calendar.js?v=soft-glass';
+import { setupDatePicker } from './lib/client/date-picker.js?v=studio-4';
+import { renderIcons, revealStudioContent } from './lib/client/studio-design.js?v=3';
+import { setupOwnerCalendar } from './lib/client/owner-calendar.js?v=2';
 import { compressImage } from './lib/client/compress-image.js?v=1';
 import { setupExtraBooking } from './lib/client/extra-booking.js?v=optional-reason';
-import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=soft-glass';
+import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=4';
 
 (() => {
   const form = document.getElementById('booking-form');
@@ -14,7 +14,6 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=soft-glass';
   const bookingError = document.getElementById('booking-error');
   let settings = null;
   let selectedTime = '';
-  let publicSlotRequest = 0;
   let adminKey = sessionStorage.getItem('jules-admin-key') || '';
   let adminRequests = [];
   const needsReview = row => row.status === 'pending' || Boolean(row.change);
@@ -42,7 +41,7 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=soft-glass';
   const manilaDate = date => new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'
   }).format(date);
-  const ownerCalendar = setupOwnerCalendar(() => manilaDate(new Date()), showCalendarBooking);
+  const ownerCalendar = setupOwnerCalendar(() => manilaDate(new Date()), openCalendarBooking);
   const escapeHTML = value => String(value || '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
@@ -50,10 +49,7 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=soft-glass';
   document.getElementById('share-url').value = location.href.split('#')[0];
   const datePicker = setupDatePicker({ api, input: dateInput, today: manilaDate(new Date()), onSelect: fillSlots });
   renderIcons();
-  const header = document.querySelector('.topbar');
-  const updateHeader = () => header.classList.toggle('is-scrolled', window.scrollY > 4);
-  window.addEventListener('scroll', updateHeader, { passive: true });
-  updateHeader();
+  revealStudioContent(document.querySelector('.studio-hero-copy'));
   setupExtraBooking({
     api, auth, today: () => manilaDate(new Date()),
     onManualSaved(result) {
@@ -74,11 +70,9 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=soft-glass';
   }
 
   async function fillSlots() {
-    const version = ++publicSlotRequest;
     const selectedDate = dateInput.value;
     selectedTime = '';
     timeSlots.replaceChildren();
-    timeSlots.setAttribute('aria-busy', String(Boolean(selectedDate)));
     if (!selectedDate) {
       document.getElementById('slot-note').textContent = 'Choose a date to see available times.';
       timeSlots.innerHTML = '<span class="slot-placeholder">Choose a date first</span>';
@@ -89,7 +83,7 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=soft-glass';
     document.getElementById('slot-note').textContent = 'Checking availability…';
     try {
       const result = await api(`/api/bookings?date=${encodeURIComponent(selectedDate)}`);
-      if (version !== publicSlotRequest) return;
+      if (dateInput.value !== selectedDate) return;
       if (!result.slots.length) {
         datePicker.markUnavailable(selectedDate);
         timeSlots.innerHTML = '<span class="slot-placeholder">No open times on this date</span>';
@@ -113,11 +107,9 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=soft-glass';
       }));
       document.getElementById('slot-note').textContent = `${result.slots.length} start times available. Each appointment lasts ${appointmentMinutes / 60} hours.`;
     } catch (error) {
-      if (version !== publicSlotRequest) return;
+      if (dateInput.value !== selectedDate) return;
       timeSlots.innerHTML = `<span class="slot-placeholder">${escapeHTML(error.message)}</span>`;
       document.getElementById('slot-note').textContent = error.message;
-    } finally {
-      if (version === publicSlotRequest) timeSlots.setAttribute('aria-busy', 'false');
     }
   }
 
@@ -215,8 +207,6 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=soft-glass';
   });
 
   const dialog = document.getElementById('admin-dialog');
-  const calendarBooking = document.getElementById('owner-booking-dialog');
-  const manageCalendarBooking = document.getElementById('manage-calendar-booking');
   const sidebar = document.getElementById('admin-sidebar');
   const drawer = document.getElementById('admin-drawer');
   const menuButton = document.getElementById('admin-menu');
@@ -230,33 +220,6 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=soft-glass';
   const signInStatus = document.getElementById('owner-sign-in-status');
   const passwordToggle = document.getElementById('owner-password-toggle');
   let signInRequest;
-  let countAnimation;
-  let statsLoaded = false;
-
-  function showCalendarBooking(id) {
-    const item = adminRequests.find(row => row.id === id);
-    if (!item) return;
-    document.getElementById('owner-booking-title').textContent = item.name;
-    document.getElementById('owner-booking-schedule').textContent =
-      `${document.getElementById('owner-calendar-day').textContent} · ${formatTime(item.time)}–${formatTime(item.time, item.duration ?? appointmentMinutes)}`;
-    document.getElementById('owner-booking-state').textContent = item.change ? 'Change requested' : item.status === 'pending' ? 'Needs review' : item.status;
-    document.getElementById('owner-booking-notes').textContent = item.notes || '';
-    manageCalendarBooking.dataset.booking = id;
-    calendarBooking.showModal();
-  }
-
-  manageCalendarBooking.addEventListener('click', () => {
-    calendarBooking.close();
-    openCalendarBooking(manageCalendarBooking.dataset.booking);
-  });
-
-  dialog.addEventListener('keydown', event => {
-    const actions = event.target.closest('.owner-actions[open]');
-    if (event.key !== 'Escape' || !actions) return;
-    event.preventDefault();
-    actions.open = false;
-    actions.querySelector('summary').focus();
-  });
 
   function placeOwnerNavigation() {
     const host = compactDashboard.matches ? drawer : sidebar;
@@ -287,9 +250,8 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=soft-glass';
   });
 
   function openOwnerDashboard() {
-    statsLoaded = false;
     dialog.showModal();
-    document.getElementById('request-list').innerHTML = '<p role="status">Loading bookings…</p><div class="booking-skeleton" aria-hidden="true"></div>';
+    document.getElementById('request-list').textContent = 'Loading bookings…';
     renderAdmin().catch(() => {
       document.getElementById('request-list').textContent = 'The dashboard could not load. Please reopen it to try again.';
     });
@@ -651,10 +613,13 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=soft-glass';
     try {
       adminRequests = await api('/api/bookings', { headers: auth() });
       ownerCalendar.update(adminRequests);
-      renderBookingStats();
+      document.getElementById('pending-count').textContent = adminRequests.filter(needsReview).length;
       const changes = adminRequests.filter(row => row.change).length;
       reviewChanges.hidden = changes === 0;
       reviewChanges.textContent = changes === 1 ? 'Review 1 change request' : `Review ${changes} change requests`;
+      document.getElementById('confirmed-count').textContent = adminRequests.filter(row => row.status === 'confirmed').length;
+      document.getElementById('cancelled-count').textContent = adminRequests.filter(row => row.status === 'cancelled').length;
+      document.getElementById('completed-count').textContent = adminRequests.filter(row => row.status === 'completed').length;
       const focusedBooking = document.activeElement?.dataset.bookingCard;
       renderRequestCards();
       if (focusedBooking) {
@@ -667,26 +632,6 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=soft-glass';
       list.innerHTML = `<div class="empty-state">${escapeHTML(error.message)}</div>`;
       return false;
     }
-  }
-
-  function renderBookingStats() {
-    const counts = {
-      pending: adminRequests.filter(needsReview).length,
-      confirmed: adminRequests.filter(row => row.status === 'confirmed').length,
-      completed: adminRequests.filter(row => row.status === 'completed').length,
-      cancelled: adminRequests.filter(row => row.status === 'cancelled').length,
-    };
-    const counters = Object.entries(counts).map(([key, count]) => [document.getElementById(`${key}-count`), count]);
-    cancelAnimationFrame(countAnimation);
-    const animate = !statsLoaded && matchMedia('(prefers-reduced-motion: no-preference)').matches;
-    statsLoaded = true;
-    const start = performance.now();
-    function frame(now) {
-      const progress = animate && dialog.open ? Math.min(1, (now - start) / 400) : 1;
-      for (const [node, count] of counters) node.textContent = Math.round(count * (1 - (1 - progress) ** 3));
-      if (progress < 1) countAnimation = requestAnimationFrame(frame);
-    }
-    frame(start);
   }
 
   function requestsForFilter(value) {
@@ -754,16 +699,11 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=soft-glass';
           ${completion}
           <div class="booking-card-actions">
             ${canComplete ? `<button class="button primary booking-card-primary" type="button" data-completion="complete" data-booking="${escapeHTML(row.id)}">Mark completed &amp; email</button>` : ''}
-            ${row.status === 'pending' ? actions : ''}
-            <details class="owner-actions">
-              <summary class="button secondary" aria-label="More actions for ${escapeHTML(row.name)}"><span aria-hidden="true">•••</span></summary>
-              <div>
-              ${row.status === 'confirmed' ? actions : ''}
-              ${actions ? `<button class="button secondary" data-reschedule="${escapeHTML(row.id)}" type="button">Reschedule</button>` : ''}
+            ${actions ? `<div class="booking-card-edit">${actions}<button class="button secondary" data-reschedule="${escapeHTML(row.id)}" type="button">Reschedule</button></div>` : ''}
+            <div class="booking-card-remove">
               ${actions ? `<button class="button secondary" data-status="cancelled" data-id="${escapeHTML(row.id)}" type="button">${row.status === 'pending' ? 'Decline' : 'Cancel booking'}</button>` : ''}
               <button class="button danger" data-delete-booking="${escapeHTML(row.id)}" type="button"><span data-icon="trash"></span> Delete booking</button>
-              </div>
-            </details>
+            </div>
           </div>
         </article>`;
       }).join('');
@@ -908,7 +848,6 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=soft-glass';
   function renderBlockedDates() {
     const list = document.getElementById('blocked-dates');
     const blocks = [...settings.blocked, ...(settings.timeBlocks || [])];
-    ownerCalendar.setAvailability(settings);
     list.innerHTML = blocks.length
       ? blocks.map((item, index) => `<div class="blocked-item"><span>${escapeHTML(item.date)} · ${item.start ? `${formatTime(item.start)}–${formatTime(item.end)}` : 'Full day'}${item.note ? ` · ${escapeHTML(item.note)}` : ''}</span><button data-unblock="${index}" type="button">Remove</button></div>`).join('')
       : '<p class="muted small">No availability blocked.</p>';
@@ -938,22 +877,14 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=soft-glass';
     settings.timeBlocks = result.timeBlocks;
   }
 
-  const availabilityStatus = document.getElementById('availability-save-status');
-  const blockStatus = document.getElementById('availability-block-status');
-  document.getElementById('save-availability').addEventListener('click', async event => {
-    const button = event.currentTarget;
-    button.disabled = true;
-    availabilityStatus.textContent = 'Saving availability…';
+  document.getElementById('save-availability').addEventListener('click', async () => {
     try {
-      const openingTime = document.getElementById('opening-time').value;
-      settings = await api('/api/availability', { method: 'PUT', headers: auth(), body: JSON.stringify({ ...settings, openingTime }) });
-      ownerCalendar.setAvailability(settings);
+      settings.openingTime = document.getElementById('opening-time').value;
+      settings = await api('/api/availability', { method: 'PUT', headers: auth(), body: JSON.stringify(settings) });
       await refreshBookingAvailability();
-      availabilityStatus.textContent = 'Availability saved.';
+      alert('Availability saved.');
     } catch (error) {
-      availabilityStatus.textContent = error.message;
-    } finally {
-      button.disabled = false;
+      alert(error.message);
     }
   });
 
@@ -964,7 +895,7 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=soft-glass';
       return;
     }
     if (!settings || settings.blocked.some(item => item.date === date)) {
-      blockStatus.textContent = 'Choose a date that is not already blocked.';
+      alert('Choose a date that is not already blocked.');
       return;
     }
     const startInput = document.getElementById('block-start');
@@ -972,13 +903,12 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=soft-glass';
     const start = startInput.value;
     const end = endInput.value;
     if ((start || end) && (!start || !end || start >= end)) {
-      blockStatus.textContent = 'Choose a start time and a later end time.';
+      alert('Choose a start time and a later end time.');
       return;
     }
     const item = { date, note: document.getElementById('block-reason').value.trim() };
     const button = event.currentTarget;
     button.disabled = true;
-    blockStatus.textContent = 'Saving blocked availability…';
     try {
       if (start) {
         await updateTimeBlock('add', { ...item, start, end });
@@ -992,68 +922,32 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=soft-glass';
       document.getElementById('block-reason').value = '';
       renderBlockedDates();
       await refreshBookingAvailability();
-      blockStatus.textContent = 'Availability blocked.';
     } catch (error) {
-      blockStatus.textContent = error.message;
+      alert(error.message);
     } finally {
       button.disabled = false;
     }
   });
 
-  const shareInput = document.getElementById('share-url');
-  const shareStatus = document.getElementById('share-status');
-  const qrImage = document.getElementById('qr-image');
-  const qrWrap = document.getElementById('qr-wrap');
-  function bookingShareURL() {
-    const url = new URL(shareInput.value.trim() || location.href.split('#')[0]);
-    if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Enter a valid website link first.');
-    return url.href;
-  }
-
-  shareInput.addEventListener('input', () => {
-    shareStatus.textContent = '';
-    qrWrap.hidden = true;
-  });
-  document.getElementById('copy-booking-url').addEventListener('click', async () => {
-    let url;
-    try {
-      url = bookingShareURL();
-    } catch {
-      shareStatus.textContent = 'Enter a valid website link first.';
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      shareStatus.textContent = 'Booking link copied.';
-    } catch {
-      shareInput.value = url;
-      shareInput.focus();
-      shareInput.select();
-      shareStatus.textContent = 'The link is selected. Copy it from the field.';
-    }
-  });
   document.getElementById('make-qr').addEventListener('click', () => {
+    const input = document.getElementById('share-url');
+    const value = input.value.trim() || location.href.split('#')[0];
     try {
-      const url = bookingShareURL();
-      const imageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=480x480&format=png&data=${encodeURIComponent(url)}`;
-      qrImage.src = imageUrl;
+      const url = new URL(value);
+      if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Invalid URL');
+      const imageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=480x480&format=png&data=${encodeURIComponent(url.href)}`;
+      document.getElementById('qr-image').src = imageUrl;
       document.getElementById('qr-download').href = imageUrl;
-      document.getElementById('qr-caption').textContent = url;
-      qrWrap.hidden = false;
-      shareStatus.textContent = '';
+      document.getElementById('qr-caption').textContent = url.href;
+      document.getElementById('qr-wrap').hidden = false;
     } catch {
-      shareStatus.textContent = 'Enter a valid website link first.';
+      alert('Enter a valid website link first.');
     }
-  });
-  qrImage.addEventListener('error', () => {
-    if (qrWrap.hidden) return;
-    qrWrap.hidden = true;
-    shareStatus.textContent = 'The QR code could not load. Try again or copy the booking link.';
   });
 
   loadSettings();
   const notesWall = document.getElementById('home-love-notes');
-  const loadNotesWall = () => import('./lib/client/home-love-notes.js?v=soft-glass').then(({ setupHomeLoveNotes }) =>
+  const loadNotesWall = () => import('./lib/client/home-love-notes.js?v=shared-love-notes').then(({ setupHomeLoveNotes }) =>
     setupHomeLoveNotes(notesWall)).catch(() => {
     document.getElementById('home-love-notes-status').textContent = 'Love notes could not load right now.';
   });
@@ -1066,7 +960,7 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=soft-glass';
     observer.observe(notesWall);
   } else loadNotesWall();
 
-  import('./lib/client/portfolio.js?v=soft-glass').then(({ setupPortfolio }) => {
+  import('./lib/client/portfolio.js?v=manager').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
   }).catch(() => {
