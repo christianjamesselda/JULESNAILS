@@ -4,13 +4,16 @@
   padding-block: clamp(22px, 3.3vw, 44px);
 }
 .nail-lookbook { --album-width: 174px; --album-gap: 10px; min-width: 0; }
+.lookbook-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; }
+.lookbook-heading > div { min-width: 0; }
+.lookbook-heading > .motion-control[hidden] { display: inline-block !important; visibility: hidden; }
 .lookbook-heading h2 {
   margin: 0 0 5px;
   font: 500 clamp(1.75rem, 3vw, 2.85rem)/1.1 var(--serif);
   letter-spacing: -.045em;
   text-wrap: balance;
 }
-.lookbook-heading > p { margin: 0; color: var(--muted); font-size: .88rem; }
+.lookbook-heading p { margin: 0; color: var(--muted); font-size: .88rem; }
 .lookbook-status { margin: 8px 0; color: var(--muted); }
 .lookbook-status:empty { margin: 0; }
 .lookbook-viewport {
@@ -34,7 +37,7 @@
   padding: 8px 3px;
 }
 .lookbook-album, .lookbook-albums > .lookbook-skeleton { flex: 0 0 var(--album-width); min-width: 0; width: var(--album-width); }
-.lookbook-album { display: flex; flex-direction: column; padding: 8px; border-radius: 7px; background: #fff9fb; scroll-snap-align: start; cursor: pointer; }
+.lookbook-album { display: flex; flex-direction: column; padding: 10px; border: 1px solid rgb(255 255 255 / 85%); border-radius: var(--radius-card); background: linear-gradient(155deg, #fffdfd, #fdf3f7); scroll-snap-align: start; cursor: pointer; }
 .lookbook-viewport.is-enhanced .lookbook-albums {
   width: 100%;
   justify-content: start;
@@ -66,6 +69,7 @@
   box-shadow: 0 3px 6px #49223614;
 }
 .lookbook-frame img, .lookbook-cover-type { width: 100%; height: 100%; min-height: 0; min-width: 0; object-fit: cover; }
+.lookbook-frame img { background-color: var(--accent-pale); }
 .lookbook-cover-type {
   display: grid;
   place-items: center;
@@ -77,19 +81,20 @@
   text-align: center;
 }
 .lookbook-album-details { display: flex; flex: 1; flex-direction: column; align-items: start; padding: 10px 2px 2px; }
-.lookbook-price { margin: 0; color: var(--accent); font-size: 1.12rem; font-weight: 800; white-space: nowrap; }
-.lookbook-album h3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; block-size: 2.4em; margin: 1px 0; font: 600 1.05rem/1.2 var(--serif); overflow-wrap: anywhere; }
+.lookbook-price { margin: 0; color: var(--accent); font-size: 1.12rem; font-weight: 800; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.lookbook-album h3 { min-block-size: 2.4em; margin: 1px 0; font: 600 1.05rem/1.2 var(--serif); overflow-wrap: anywhere; }
 .lookbook-count { margin: 3px 0 9px; color: var(--muted); font-size: .73rem; }
 .lookbook-album .button { width: 100%; min-height: 44px; margin-top: auto; padding: 5px 6px; font-size: .72rem; line-height: 1.25; }
-.lookbook-skeleton { min-height: 110px; aspect-ratio: .8; border-radius: 7px; background: #e8c7d6; }
+.lookbook-skeleton { aspect-ratio: 1; border-radius: var(--radius-card); background: linear-gradient(150deg, #fff7fa, #edcfdb); }
+.lookbook-albums > .lookbook-skeleton { min-height: calc(var(--album-width) * .93 + 126px); }
 .lookbook-dialog {
   width: min(880px, calc(100% - 24px));
   max-width: calc(100% - 24px);
   max-height: 91dvh;
   padding: clamp(16px, 3vw, 28px);
   border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--paper);
+  border-radius: var(--radius-panel);
+  background: linear-gradient(145deg, #fff, #fff6fa);
   color: var(--ink);
   overflow: auto;
 }
@@ -272,10 +277,17 @@
     .lookbook-dialog {
       opacity: 0;
       transform: scale(.97);
-      transition: opacity 190ms ease, transform 190ms ease, display 190ms allow-discrete, overlay 190ms allow-discrete;
+      transition: opacity var(--motion-panel) var(--ease-studio), transform var(--motion-panel) var(--ease-studio), display var(--motion-panel) allow-discrete, overlay var(--motion-panel) allow-discrete;
     }
     .lookbook-dialog[open] { opacity: 1; transform: scale(1); }
     @starting-style { .lookbook-dialog[open] { opacity: 0; transform: scale(.97); } }
+    @media (max-width: 600px) {
+      #lookbook-gallery, .portfolio-owner-dialog { transform: translateY(15px); }
+      #lookbook-gallery[open], .portfolio-owner-dialog[open] { transform: translateY(0); }
+      @starting-style {
+        #lookbook-gallery[open], .portfolio-owner-dialog[open] { opacity: 0; transform: translateY(15px); }
+      }
+    }
   }
 }
 @media (hover: hover) and (pointer: fine) {
@@ -283,7 +295,7 @@
   .lookbook-design-card img { cursor: grab; }
   .lookbook-drop-zone .lookbook-drop-tip { display: block; }
   @media (prefers-reduced-motion: no-preference) {
-    .lookbook-album:hover .lookbook-stack { transform: translateY(-2px); }
+    .lookbook-album:hover .lookbook-stack { transform: perspective(480px) translateY(-2px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); }
     .lookbook-album:hover .lookbook-stack::before { transform: translateX(-4px) rotate(-8deg); }
     .lookbook-album:hover .lookbook-stack::after { transform: translateX(4px) rotate(8deg); }
     .lookbook-view-photo:hover img { transform: scale(1.035); }
@@ -293,11 +305,12 @@
   .studio-hero:has(.nail-lookbook) { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
-  .nail-lookbook { --album-width: clamp(158px, 61vw, 228px); }
+  .nail-lookbook { --album-width: clamp(158px, 48vw, 204px); }
   .lookbook-frame { aspect-ratio: 1.15; }
   .lookbook-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lookbook-lightbox { inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; }
   .lookbook-editor-dialog { max-height: min(90dvh, 680px); }
+  #lookbook-gallery { width: 100%; max-width: 100%; max-height: 88dvh; margin: auto 0 0; border-radius: 20px 20px 0 0; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 }
 @media (max-width: 340px) {
   .lookbook-photo-grid { grid-template-columns: minmax(0, 1fr); }
@@ -333,5 +346,5 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .portfolio-queued-photo { animation: lookbook-reveal 160ms ease-out both; }
-  .portfolio-management-card { transition: border-color 150ms ease; }
+  .portfolio-management-card { transition: border-color 150ms ease; animation: lookbook-reveal 220ms var(--ease-studio) both; }
 }

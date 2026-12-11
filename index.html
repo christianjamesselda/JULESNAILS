@@ -2,25 +2,28 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#fff8fa" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fcf8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=portfolio-manager" />
-  <link rel="modulepreload" href="lib/client/portfolio.js?v=manager" />
+  <link rel="modulepreload" href="app.js?v=soft-glass" />
+  <link rel="modulepreload" href="lib/client/nail-lookbook.js?v=soft-glass" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
-  <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
+  <link rel="preload" href="/api/lookbook" as="fetch" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=portfolio-manager" />
-  <link rel="stylesheet" href="satisfaction.css?v=shared-love-notes" />
-  <link rel="stylesheet" href="lookbook.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=soft-glass" />
+  <link rel="stylesheet" href="satisfaction.css?v=soft-glass" />
+  <link rel="stylesheet" href="lookbook.css?v=soft-glass" />
 </head>
-<body>
-  <header class="topbar" id="top">
+<body id="top">
+  <header class="topbar">
     <a class="studio-logo" href="#top">
-      <img src="assets/jules-logo.png" width="2172" height="724" alt="Jules Nail Studio home" />
+      <picture>
+        <source srcset="assets/jules-logo.webp" type="image/webp" />
+        <img src="assets/jules-logo.png" width="660" height="220" alt="Jules Nail Studio home" />
+      </picture>
     </a>
     <nav class="studio-nav" aria-label="Studio">
       <a id="portfolio-nav-link" href="#portfolio" hidden>Portfolio</a>
@@ -32,14 +35,15 @@
   <main>
     <section class="studio-hero" aria-labelledby="page-title">
       <div class="studio-hero-copy">
-        <h1 id="page-title">Life is better<br /> <em>with pretty nails.</em></h1>
+        <h1 id="page-title"><span>Life is better</span> <em>with pretty nails.</em></h1>
         <p>Bring your ideas to Jules for a nail appointment tailored to you.</p>
         <a class="button primary studio-book" href="#booking">Book an appointment <span data-icon="arrow-up-right"></span></a>
       </div>
-      <section class="nail-lookbook" id="nail-lookbook" aria-labelledby="lookbook-title">
+      <section class="nail-lookbook" id="nail-lookbook" aria-labelledby="lookbook-title" aria-roledescription="carousel">
         <header class="lookbook-heading">
-          <h2 id="lookbook-title">Find Your Nail Inspiration</h2>
-          <p>Explore nail designs for every style and budget.</p>
+          <div><h2 id="lookbook-title">Nail Lookbook</h2>
+          <p>Explore nail designs for every style and budget.</p></div>
+          <button class="motion-control" id="lookbook-pause" type="button" aria-controls="lookbook-albums" hidden><span data-motion-label>Pause</span><span class="studio-sr-only"> lookbook</span></button>
         </header>
         <div class="lookbook-viewport" id="lookbook-albums" role="group" aria-label="Price collections" aria-busy="true" tabindex="-1">
           <div class="lookbook-albums">
@@ -55,9 +59,12 @@
     <section class="portfolio" id="portfolio" aria-labelledby="portfolio-title" hidden>
       <div class="portfolio-heading">
         <h2 id="portfolio-title">Nail Art Portfolio</h2>
-        <a href="#booking">Request a set <span data-icon="arrow-up-right"></span></a>
+        <div class="portfolio-actions">
+          <button class="motion-control" id="portfolio-pause" type="button" aria-controls="portfolio-track" hidden><span data-motion-label>Pause</span><span class="studio-sr-only"> portfolio</span></button>
+          <a href="#booking">Request a set <span data-icon="arrow-up-right"></span></a>
+        </div>
       </div>
-      <div class="portfolio-track" id="portfolio-track" role="group" aria-roledescription="carousel" aria-label="Nail designs">
+      <div class="portfolio-track" id="portfolio-track" role="group" aria-roledescription="carousel" aria-label="Nail designs" tabindex="-1">
         <div class="portfolio-reel"></div>
       </div>
     </section>
@@ -67,6 +74,11 @@
         <h2 id="love-notes-heading">Love Notes Wall</h2>
       </div>
       <div class="satisfaction-notes home-love-notes-track" id="home-published-reviews" role="group" aria-label="Published client notes" aria-describedby="home-love-notes-keys" tabindex="0" hidden></div>
+      <div class="note-controls" id="home-love-notes-controls" hidden>
+        <button class="date-arrow" type="button" data-note-step="-1" aria-label="Previous love note"><span data-icon="chevron-left"></span></button>
+        <button class="motion-control" id="home-love-notes-pause" type="button" aria-controls="home-published-reviews"><span data-motion-label>Pause</span><span class="studio-sr-only"> love notes</span></button>
+        <button class="date-arrow" type="button" data-note-step="1" aria-label="Next love note"><span data-icon="chevron-right"></span></button>
+      </div>
       <span class="studio-sr-only" id="home-love-notes-keys">Use the up and down arrow keys to read the notes.</span>
       <span class="studio-sr-only" id="home-love-notes-announcement" role="status"></span>
       <p id="home-love-notes-status" role="status">Loading love notes…</p>
@@ -293,10 +305,10 @@
           <p class="muted">Review new bookings and requested changes.</p>
           <button class="button secondary" type="button" data-open-manual-booking aria-haspopup="dialog">Add manual booking <span data-icon="calendar-days"></span></button>
           <div class="stats-row">
-            <div class="stat-card"><span>TO REVIEW</span><b id="pending-count">0</b><small>waiting for your reply</small></div>
-            <div class="stat-card"><span>CONFIRMED</span><b id="confirmed-count">0</b><small>appointments booked</small></div>
-            <div class="stat-card"><span>CANCELLED</span><b id="cancelled-count">0</b></div>
-            <div class="stat-card"><span>COMPLETED</span><b id="completed-count">0</b></div>
+            <div class="stat-card"><span>To review</span><b id="pending-count">0</b></div>
+            <div class="stat-card"><span>Confirmed</span><b id="confirmed-count">0</b></div>
+            <div class="stat-card"><span>Completed</span><b id="completed-count">0</b></div>
+            <div class="stat-card"><span>Cancelled</span><b id="cancelled-count">0</b></div>
           </div>
           <button class="button secondary review-shortcut" id="review-changes" type="button" hidden></button>
           <div class="booking-list-controls">
@@ -342,7 +354,7 @@
         <section class="admin-page" data-page="availability">
           <h2>Availability</h2>
           <p class="muted">Choose your open days and set dates you are unavailable.</p>
-          <div class="availability-card"><h3>Open days</h3><div class="weekday-grid" id="weekday-grid"></div><label class="admin-label">Opening time<select id="opening-time"></select></label><button class="button primary" id="save-availability" type="button">Save availability</button></div>
+          <div class="availability-card"><h3>Open days</h3><div class="weekday-grid" id="weekday-grid"></div><label class="admin-label">Opening time<select id="opening-time"></select></label><button class="button primary" id="save-availability" type="button">Save availability</button><p class="muted inline-status" id="availability-save-status" role="status"></p></div>
           <div class="availability-card">
             <h3>Block availability</h3>
             <p class="muted small" id="block-time-help">Choose a start and end time, or leave both blank to block the full day.</p>
@@ -362,6 +374,7 @@
               <button class="button secondary" id="block-date-btn" type="button">Block availability</button>
             </div>
             <div id="blocked-dates" class="blocked-list"></div>
+            <p class="muted inline-status" id="availability-block-status" role="status"></p>
           </div>
           <p class="notice">Availability and appointment requests are shared across devices.</p>
         </section>
@@ -416,8 +429,13 @@
               </label>
               <div class="review-link-actions">
                 <button class="button primary" id="review-shared-copy" type="button">Copy shared link</button>
-                <button class="button secondary" id="review-shared-replace" type="button" aria-haspopup="dialog">Replace shared link</button>
-                <button class="button danger" id="review-shared-delete" type="button" aria-haspopup="dialog">Delete shared link</button>
+                <details class="owner-actions">
+                  <summary class="button secondary" aria-label="More shared link actions"><span aria-hidden="true">•••</span></summary>
+                  <div>
+                    <button class="button secondary" id="review-shared-replace" type="button" aria-haspopup="dialog">Replace shared link</button>
+                    <button class="button danger" id="review-shared-delete" type="button" aria-haspopup="dialog">Delete shared link</button>
+                  </div>
+                </details>
               </div>
             </div>
             <p class="muted review-invite-status" id="review-shared-status" role="status"></p>
@@ -429,13 +447,32 @@
         <section class="admin-page" data-page="share">
           <h2>Share your booking link</h2>
           <p class="muted">Copy your website link or make a QR code for your studio and socials.</p>
-          <div class="share-card"><label>Website link<input id="share-url" type="url" /></label><button class="button primary" id="make-qr" type="button">Make QR code</button><div id="qr-wrap" class="qr-wrap" hidden><img id="qr-image" alt="QR code for the booking website" /><p id="qr-caption"></p><a id="qr-download" class="button secondary" download="jules-nail-studio-booking-qr.png">Download QR code</a></div></div>
+          <div class="share-card">
+            <label for="share-url">Website link</label>
+            <input id="share-url" type="url" />
+            <div class="share-actions">
+              <button class="button primary" id="copy-booking-url" type="button">Copy link <span data-icon="link"></span></button>
+              <button class="button secondary" id="make-qr" type="button">Make QR code</button>
+            </div>
+            <p id="share-status" role="status"></p>
+            <div id="qr-wrap" class="qr-wrap" hidden><img id="qr-image" alt="QR code for the booking website" width="190" height="190" /><p id="qr-caption"></p><a id="qr-download" class="button secondary" download="jules-nail-studio-booking-qr.png">Download QR code</a></div>
+          </div>
           <p class="notice">Booking alerts go to <a href="mailto:diegajuliamay@gmail.com">Jules’ email</a>.</p>
         </section>
       </div>
     </div>
     <dialog class="admin-drawer" id="admin-drawer" aria-label="Owner studio navigation" closedby="any">
       <button class="dialog-close" id="admin-drawer-close" type="button" aria-label="Close owner menu" autofocus><span data-icon="x"></span></button>
+    </dialog>
+    <dialog class="booking-delete-dialog owner-booking-dialog" id="owner-booking-dialog" aria-labelledby="owner-booking-title">
+      <h2 id="owner-booking-title">Booking details</h2>
+      <p id="owner-booking-schedule"></p>
+      <p id="owner-booking-state"></p>
+      <p id="owner-booking-notes"></p>
+      <form class="owner-sign-in-actions" method="dialog">
+        <button class="button secondary" type="submit" autofocus>Close</button>
+        <button class="button primary" id="manage-calendar-booking" type="button">Manage booking</button>
+      </form>
     </dialog>
   </dialog>
   <dialog class="lookbook-dialog lookbook-editor-dialog" id="lookbook-editor" aria-labelledby="lookbook-editor-title">
@@ -530,6 +567,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=portfolio-manager"></script>
+  <script type="module" src="app.js?v=soft-glass"></script>
 </body>
 </html>
