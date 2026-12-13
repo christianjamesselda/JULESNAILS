@@ -134,7 +134,8 @@ export async function onRequest({ request, env }) {
       }
       const rows = await sql`SELECT id,customer_name AS name,customer_email AS email,to_char(appointment_date,'YYYY-MM-DD') AS date,
         to_char(start_time,'HH24:MI') AS time,notes,reference_name AS "photoName",reference_data AS "photoData",status,created_at AS created,
-        ${schedule.duration('a')} AS duration, ${schedule.kind('a')} AS kind
+        ${schedule.duration('a')} AS duration, ${schedule.kind('a')} AS kind,
+        to_jsonb(a)->>'customer_cancellation_reason' AS "customerCancellationReason"
         FROM appointments a ORDER BY appointment_date DESC,start_time DESC,created_at DESC`;
       const changes = new Map((await readBookingChanges(sql)).map(change => [change.appointmentId, change]));
       const feedback = new Map((rows.some(row => row.status === 'completed') ? await readCompletedFeedback(sql) : [])

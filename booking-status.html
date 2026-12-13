@@ -23,6 +23,25 @@
     .change-form .field { font-size: .875rem; }
     .change-form .field input[type="file"] { padding: 8px; }
     .change-form .button { justify-self: start; }
+    .cancel-reasons { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+    .cancel-reasons legend { padding: 0; font-weight: 750; }
+    .cancel-reasons label {
+      display: flex; align-items: center; gap: 10px; min-height: 44px;
+      margin-top: 6px; padding: 6px 12px; border: 1px solid var(--line);
+      border-radius: 8px; cursor: pointer;
+    }
+    .cancel-reasons label:has(:checked) { border-color: var(--accent); background: var(--accent-pale); }
+    .cancel-reasons input { flex: none; inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--accent-dark); }
+    @supports not (accent-color: auto) {
+      .cancel-reasons input { position: absolute; inline-size: 1px; block-size: 1px; clip-path: inset(50%); }
+      .cancel-reasons span { display: inline-flex; align-items: center; gap: 10px; }
+      .cancel-reasons span::before {
+        content: ""; inline-size: 18px; block-size: 18px; flex: none;
+        border: 1px solid var(--accent-dark); border-radius: 50%; background: white;
+      }
+      .cancel-reasons input:checked + span::before { box-shadow: inset 0 0 0 4px white; background: var(--accent-dark); }
+      .cancel-reasons input:focus-visible + span::before { outline: 2px solid var(--accent); outline-offset: 3px; }
+    }
     @media (max-width: 480px) { .booking-status .actions, .change-form .actions { display: grid; } }
   </style>
 </head>
@@ -35,9 +54,11 @@
       <noscript><p>Enable JavaScript to check your booking, or email Jules for help.</p></noscript>
       <div id="booking-details" hidden>
         <dl><dt>Date</dt><dd id="booking-date"></dd><dt>Start time</dt><dd id="booking-time"></dd><dt>Location</dt><dd>Macky Store, Republic Avenue, Quezon City</dd></dl>
+        <p id="booking-cancellation-policy" class="notice" hidden></p>
         <p id="booking-change-note" role="status" hidden></p>
         <div class="actions">
           <button id="booking-change" type="button" class="button primary" aria-expanded="false" aria-controls="booking-change-form" hidden>Request a change</button>
+          <button id="booking-cancel" type="button" class="button secondary" aria-expanded="false" aria-controls="booking-cancel-form" aria-describedby="booking-cancellation-policy" hidden>Cancel booking</button>
           <a class="button secondary" href="https://www.google.com/maps/search/?api=1&amp;query=Macky%20Store%2C%20Republic%20Avenue%2C%20Quezon%20City">Open in Google Maps</a>
         </div>
         <form id="booking-change-form" class="change-form" hidden>
@@ -75,10 +96,23 @@
           <button type="submit" class="button primary">Send change request</button>
           <p id="change-result" role="status"></p>
         </form>
+        <form id="booking-cancel-form" class="change-form" hidden>
+          <h2 id="cancel-form-title" tabindex="-1">Cancel your booking</h2>
+          <p>Confirming below cancels your booking immediately.</p>
+          <fieldset class="cancel-reasons" id="cancel-reasons">
+            <legend>Why are you cancelling?</legend>
+          </fieldset>
+          <label class="field" id="cancel-other-field" hidden>Tell us your reason<textarea name="details" rows="3" disabled></textarea></label>
+          <div class="actions">
+            <button id="keep-booking" type="button" class="button secondary">Keep my booking</button>
+            <button type="submit" class="button danger">Confirm cancellation</button>
+          </div>
+          <p id="cancel-result" role="status"></p>
+        </form>
       </div>
       <a class="studio-location-link" href="mailto:diegajuliamay@gmail.com">Email Jules for help</a>
     </section>
   </main>
-  <script type="module" src="lib/client/booking-status-page.js?v=flexible-bookings"></script>
+  <script type="module" src="lib/client/booking-status-page.js?v=cancellation-policy"></script>
 </body>
 </html>

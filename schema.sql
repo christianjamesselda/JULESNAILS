@@ -29,6 +29,9 @@ CREATE TABLE IF NOT EXISTS appointments (
   duration_minutes integer NOT NULL DEFAULT 180 CHECK (duration_minutes BETWEEN 15 AND 720),
   created_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE appointments
+  ADD COLUMN IF NOT EXISTS customer_cancellation_reason text;
+
 -- Manual and urgent appointments. Existing appointments default to three hours.
 BEGIN;
 ALTER TABLE appointments

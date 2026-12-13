@@ -3,7 +3,8 @@ import { setupDatePicker } from './lib/client/date-picker.js?v=studio-4';
 import { renderIcons, revealStudioContent } from './lib/client/studio-design.js?v=3';
 import { setupOwnerCalendar } from './lib/client/owner-calendar.js?v=2';
 import { compressImage } from './lib/client/compress-image.js?v=1';
-import { setupExtraBooking } from './lib/client/extra-booking.js?v=optional-reason';
+import { setupExtraBooking } from './lib/client/extra-booking.js?v=cancellation-policy';
+import { cancellationDeadline } from './lib/booking-cancellation.js';
 import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=prices';
 
 (() => {
@@ -175,10 +176,14 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=prices';
       successPanel.hidden = false;
       const statusLink = document.getElementById('success-booking-link');
       const changeLink = document.getElementById('success-change-link');
+      const cancelLink = document.getElementById('success-cancel-link');
       statusLink.hidden = changeLink.hidden = !result.id;
+      const start = Date.parse(`${bookingDate}T${bookingTime}:00+08:00`);
+      cancelLink.hidden = !result.id || Date.now() > cancellationDeadline(start);
       if (result.id) {
         statusLink.href = `booking-status.html#${encodeURIComponent(result.id)}`;
         changeLink.href = `${statusLink.href}/change`;
+        cancelLink.href = `${statusLink.href}/cancel`;
       }
       revealStudioContent(successPanel);
       const messages = result.receiptSent
@@ -515,6 +520,15 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=prices';
     renderRequestCards();
   });
   const reviewChanges = document.getElementById('review-changes');
+  const cancellationNotice = document.getElementById('client-cancellation-notice');
+  const viewCancellations = document.getElementById('view-client-cancellations');
+  viewCancellations.addEventListener('click', () => {
+    const filter = document.getElementById('booking-filter');
+    filter.value = 'client-cancelled';
+    bookingPage = 0;
+    renderRequestCards();
+    filter.focus();
+  });
   reviewChanges.addEventListener('click', () => {
     document.getElementById('booking-filter').value = 'pending';
     bookingPage = 0;
@@ -619,6 +633,10 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=prices';
       reviewChanges.textContent = changes === 1 ? 'Review 1 change request' : `Review ${changes} change requests`;
       document.getElementById('confirmed-count').textContent = adminRequests.filter(row => row.status === 'confirmed').length;
       document.getElementById('cancelled-count').textContent = adminRequests.filter(row => row.status === 'cancelled').length;
+      const clientCancellations = requestsForFilter('client-cancelled').length;
+      cancellationNotice.hidden = viewCancellations.hidden = clientCancellations === 0;
+      const message = clientCancellations === 1 ? '1 booking cancelled by a client' : `${clientCancellations} bookings cancelled by clients`;
+      if (cancellationNotice.textContent !== message) cancellationNotice.textContent = message;
       document.getElementById('completed-count').textContent = adminRequests.filter(row => row.status === 'completed').length;
       const focusedBooking = document.activeElement?.dataset.bookingCard;
       renderRequestCards();
@@ -635,6 +653,7 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=prices';
   }
 
   function requestsForFilter(value) {
+    if (value === 'client-cancelled') return adminRequests.filter(row => row.status === 'cancelled' && row.customerCancellationReason);
     const priority = row => row.kind === 'urgent' && row.status === 'pending' ? 2 : Number(Boolean(row.change));
     return value === 'pending'
       ? adminRequests.filter(needsReview).sort((a, b) => priority(b) - priority(a))
@@ -652,7 +671,8 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=prices';
     nextBookingPage.disabled = bookingPage >= pageCount - 1;
     document.getElementById('booking-page-status').textContent = pageCount > 1 ? `Page ${bookingPage + 1} of ${pageCount}` : '';
     if (!requests.length) {
-      const empty = filter.value === 'pending' ? 'No bookings need review.' : `No ${filter.value} bookings yet.`;
+      const empty = filter.value === 'pending' ? 'No bookings need review.'
+        : filter.value === 'client-cancelled' ? 'No bookings have been cancelled by clients.' : `No ${filter.value} bookings yet.`;
       list.innerHTML = `<div class="empty-state">${empty}</div>`;
       return;
     }
@@ -694,6 +714,7 @@ import { setupNailLookbook } from './lib/client/nail-lookbook.js?v=prices';
         return `<article class="request-card" data-booking-card="${escapeHTML(row.id)}" tabindex="-1" aria-label="Booking for ${escapeHTML(row.name)}">
           <div class="request-head"><strong>${escapeHTML(row.name)}</strong><span class="status-pill ${urgent ? 'urgent-request' : change ? 'change-requested' : escapeHTML(row.status)}">${urgent ? 'Urgent request' : change ? 'Change requested' : statusText}</span></div>
           <p>${escapeHTML(readableDate)} · ${formatTime(row.time)}–${formatTime(row.time, duration)}${nextDay}<br /><a href="mailto:${encodeURIComponent(row.email)}">${escapeHTML(row.email)}</a>${row.photoName ? `<br />Reference: ${escapeHTML(row.photoName)}` : ''}${row.notes ? `<br />“${escapeHTML(row.notes)}”` : ''}</p>
+          ${row.customerCancellationReason ? `<p><strong>Cancelled by client.</strong> Reason: ${escapeHTML(row.customerCancellationReason)}</p>` : ''}
           ${referenceThumbnail(row.photoData)}
           ${review}
           ${completion}

@@ -43,6 +43,10 @@ Confirm the Cloudflare Pages **Production** settings contain the deployed `/exec
 
 The `booking_changes` table is created on the first change request if the database user can create tables. Otherwise run its `CREATE TABLE IF NOT EXISTS booking_changes` statement from `schema.sql` in Neon. Jules reviews requests under **Owner → Booking requests**. A requested time is reserved only after approval.
 
+## Customer cancellations
+
+Clients can cancel pending or confirmed appointments from their private booking link at least 2 days (48 hours) before the scheduled start time. A cancellation releases the reservation immediately. The site sends the client a confirmation email and emails Jules the reason. The owner dashboard shows a cancellation notice and a **Cancelled by clients** filter with the reasons. If the database role cannot update the schema on the first cancellation, run the `customer_cancellation_reason` column migration from `schema.sql`.
+
 ## Enable automatic appointment reminders
 
 In Neon, run the `CREATE TABLE IF NOT EXISTS booking_reminders` statement from `schema.sql`. Then deploy the separate scheduled Worker with `npx wrangler deploy --config wrangler.reminders.toml`. Set `DATABASE_URL` and the same mailer variables used in Pages in the Worker's settings. For Google Apps Script, use `GOOGLE_MAILER_URL` and `GOOGLE_MAILER_KEY` or their existing `MAIL_WEBHOOK_*` equivalents. For Cloudflare Email Sending, use `CF_EMAIL_ACCOUNT_ID`, `CF_EMAIL_FROM` and `CF_EMAIL_API_TOKEN`. Keep credentials in Cloudflare secrets.

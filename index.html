@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=lookbook-prices" />
+  <link rel="modulepreload" href="app.js?v=cancellation-policy" />
   <link rel="modulepreload" href="lib/client/portfolio.js?v=manager" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
   <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
@@ -130,7 +130,8 @@
             </div>
           </details>
 
-          <label class="consent"><input name="consent" type="checkbox" required /><span>This is a request, not a confirmed appointment. Jules will email you after reviewing it.</span></label>
+          <label class="consent"><input name="consent" type="checkbox" aria-describedby="booking-cancellation-policy" required /><span>This is a request, not a confirmed appointment. Jules will email you after reviewing it.</span></label>
+          <p class="notice" id="booking-cancellation-policy"><strong>Cancellation policy.</strong> Cancel online at least 2 days (48 hours) before your appointment. For later cancellations, contact Jules.</p>
 
           <p class="booking-error" id="booking-error" role="alert" tabindex="-1" hidden></p>
           <div class="submit-row">
@@ -149,6 +150,7 @@
           <div class="success-actions">
             <a class="button primary" id="success-booking-link" hidden>Check my booking</a>
             <a class="button secondary" id="success-change-link" hidden>Request a change</a>
+            <a class="button secondary" id="success-cancel-link" hidden>Cancel booking</a>
           </div>
           <a class="studio-location-link" href="#location">View studio location <span data-icon="arrow-right"></span></a>
         </section>
@@ -299,6 +301,8 @@
             <div class="stat-card"><span>COMPLETED</span><b id="completed-count">0</b></div>
           </div>
           <button class="button secondary review-shortcut" id="review-changes" type="button" hidden></button>
+          <p class="notice" id="client-cancellation-notice" role="status" hidden></p>
+          <button class="button secondary review-shortcut" id="view-client-cancellations" type="button" hidden>View client cancellations</button>
           <div class="booking-list-controls">
             <div class="request-toolbar">
               <label for="booking-filter">Show bookings</label>
@@ -307,6 +311,7 @@
                 <option value="confirmed">Confirmed</option>
                 <option value="completed">Completed</option>
                 <option value="cancelled">Cancelled</option>
+                <option value="client-cancelled">Cancelled by clients</option>
               </select>
             </div>
             <nav class="booking-pages" id="booking-pages" aria-label="Booking pages" hidden>
@@ -472,6 +477,7 @@
     </div>
     <p id="extra-booking-intro"></p>
     <p class="notice" id="urgent-booking-fee" hidden><strong>Urgent appointments have an additional fee.</strong> Contact Jules for the total.</p>
+    <p class="notice" id="urgent-cancellation-policy" hidden><strong>Cancellation policy.</strong> Cancel online at least 2 days (48 hours) before your appointment. For later cancellations, contact Jules.</p>
     <form id="extra-booking-form">
       <div class="extra-booking-schedule">
         <label class="field"><span id="extra-booking-date-label">Preferred date</span><input name="date" type="date" required /></label>
@@ -530,6 +536,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=lookbook-prices"></script>
+  <script type="module" src="app.js?v=cancellation-policy"></script>
 </body>
 </html>
