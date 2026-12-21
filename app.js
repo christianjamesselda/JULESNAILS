@@ -70,23 +70,23 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
   const slotNote = document.getElementById('slot-note');
   async function fillSlots() {
     const selectedDate = dateInput.value;
-    slotNote.textContent = '';
     selectedTime = '';
     timeSlots.replaceChildren();
     if (!selectedDate) {
-      timeSlots.innerHTML = '<span class="slot-placeholder">Select a date for available times.</span>';
+      document.getElementById('slot-note').textContent = 'Choose a date to see available times.';
+      timeSlots.innerHTML = '<span class="slot-placeholder">Choose a date first</span>';
       return;
     }
 
-    timeSlots.innerHTML = '<span class="slot-placeholder">Checking availability…</span>';
-
+    timeSlots.innerHTML = '<span class="slot-placeholder">Loading available times…</span>';
+    document.getElementById('slot-note').textContent = 'Checking availability…';
     try {
       const result = await api(`/api/bookings?date=${encodeURIComponent(selectedDate)}`);
       if (dateInput.value !== selectedDate) return;
       if (!result.slots.length) {
         datePicker.markUnavailable(selectedDate);
-        slotNote.textContent = 'No openings. Try another date.';
-        timeSlots.replaceChildren();
+        timeSlots.innerHTML = '<span class="slot-placeholder">No open times on this date</span>';
+        document.getElementById('slot-note').textContent = 'Please choose another date.';
         return;
       }
       timeSlots.replaceChildren(...result.slots.map(time => {
@@ -104,15 +104,15 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
             weekday: 'short', month: 'short', day: 'numeric', timeZone: 'Asia/Manila',
           });
           const overnight = timeMinutes(time) + appointmentMinutes >= 1440 ? ' (next day)' : '';
-          slotNote.textContent = day + ' · ' + formatTime(time) + ' – ' + formatTime(time, appointmentMinutes) + overnight;
+          slotNote.textContent = day + ' · ' + formatTime(time) + ' – ' + formatTime(time, appointmentMinutes) + overnight + '. Jules will confirm your request by email.';
           revealStudioContent(slotNote, 4);
         });
         return button;
       }));
-      slotNote.textContent = '';
+      document.getElementById('slot-note').textContent = `${result.slots.length} start times available. Each appointment lasts ${appointmentMinutes / 60} hours.`;
     } catch (error) {
       if (dateInput.value !== selectedDate) return;
-      timeSlots.replaceChildren();
+      timeSlots.innerHTML = `<span class="slot-placeholder">${escapeHTML(error.message)}</span>`;
       document.getElementById('slot-note').textContent = error.message;
     }
   }

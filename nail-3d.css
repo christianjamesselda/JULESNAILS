@@ -142,35 +142,10 @@
 }
 
 /* Keep the public navigation and form independent of the owner panel. */
-.topbar .owner-link {
-  width: 44px;
-  padding: 0;
-  justify-content: center;
-  border: none;
-}
-.studio-nav a,
-.hero-location {
+.studio-nav a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-}
-.hero-location {
-  gap: 12px;
-  color: var(--accent);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  margin-bottom: 10px;
-}
-.hero-location::before {
-  content: '';
-  width: 32px;
-  height: 1px;
-  background: currentColor;
-}
-.hero-location:hover {
-  color: var(--ink);
 }
 .studio-hero h1 {
   line-height: 1.1;
@@ -245,23 +220,37 @@
   .studio-hero-copy {
     padding-top: 16px;
   }
-  .hero-location {
-    font-size: 10px;
-    margin-bottom: 0;
-  }
-  .hero-location::after {
-    content: '';
-    width: 32px;
-    height: 1px;
-    background: currentColor;
+  .studio-hero-copy > p {
+    margin: 14px auto 0;
   }
   .hand-stage {
     height: clamp(265px, 84vw, 490px);
   }
 }
-@media (max-width: 420px) {
-  .studio-nav a[href='#location'] {
+@media (max-width: 370px) {
+  .topbar .studio-nav {
     display: none;
+  }
+  .topbar .owner-link {
+    margin-left: auto;
+  }
+}
+.portfolio-heading a {
+  margin-right: auto;
+}
+@media (max-width: 600px) {
+  .portfolio-heading {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 8px;
+  }
+  .portfolio-browse {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .portfolio-heading a {
+    grid-column: 1;
+    min-height: 36px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -284,24 +273,5 @@
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .portfolio-photo:hover img {
     transform: scale(1.055);
-  }
-}
-
-@media (max-width: 820px) {
-  .booking-intro {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 8px 12px;
-    align-items: center;
-  }
-  .booking-intro h2, .booking-intro p {
-    grid-column: 1 / -1;
-    margin: 0;
-    max-width: none;
-  }
-  .booking-intro .urgent-booking-trigger {
-    margin: 0;
-    min-height: 44px;
-    padding-inline: 16px;
   }
 }

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=studio-motion" />
+  <link rel="modulepreload" href="app.js?v=full-copy" />
   <link rel="modulepreload" href="lib/client/portfolio.js?v=studio-motion" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
   <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="styles.css?v=portfolio-manager" />
   <link rel="stylesheet" href="satisfaction.css?v=shared-love-notes" />
   <link rel="stylesheet" href="lookbook.css?v=showcase" />
-  <link rel="stylesheet" href="nail-3d.css?v=studio-motion" />
+  <link rel="stylesheet" href="nail-3d.css?v=full-copy" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -25,19 +25,18 @@
     </a>
     <nav class="studio-nav" aria-label="Studio">
       <a id="portfolio-nav-link" href="#portfolio" hidden>Portfolio</a>
-      <a href="#booking">Book</a>
-      <a href="#location">Location</a>
+      <a href="#booking">Book a visit</a>
     </nav>
-    <button class="owner-link" id="admin-open" aria-label="Owner sign in" title="Owner sign in" type="button"><span data-icon="user"></span></button>
+    <button class="owner-link" id="admin-open" type="button"><span data-icon="user"></span> Owner</button>
   </header>
 
   <main>
     <section class="studio-hero" aria-labelledby="page-title">
       <div class="studio-hero-copy">
-        <a class="hero-location" href="#location">Quezon City</a>
         <h1 id="page-title">Life is better<br /> <em>with pretty nails.</em></h1>
+        <p>Bring your ideas to Jules for a nail appointment tailored to you.</p>
         <div class="hero-actions">
-        <a class="button primary studio-book" href="#booking">Book a visit <span data-icon="arrow-up-right"></span></a>
+        <a class="button primary studio-book" href="#booking">Book an appointment <span data-icon="arrow-up-right"></span></a>
         </div>
       </div>
       <div class="hand-feature">
@@ -49,7 +48,8 @@
 
     <section class="portfolio" id="portfolio" aria-labelledby="portfolio-title" hidden>
       <div class="portfolio-heading">
-        <h2 id="portfolio-title">Portfolio</h2>
+        <h2 id="portfolio-title">Nail Art Portfolio</h2>
+        <a href="#booking">Request a set <span data-icon="arrow-up-right"></span></a>
         <div class="portfolio-browse" hidden>
           <button type="button" aria-label="Previous design" aria-controls="portfolio-track"><span data-icon="arrow-left"></span></button>
           <button type="button" aria-label="Next design" aria-controls="portfolio-track"><span data-icon="arrow-right"></span></button>
@@ -62,7 +62,7 @@
 
     <section class="home-love-notes" id="home-love-notes" aria-labelledby="love-notes-heading" aria-roledescription="carousel">
       <div class="home-love-notes-heading">
-        <h2 id="love-notes-heading">Love notes</h2>
+        <h2 id="love-notes-heading">Love Notes Wall</h2>
       </div>
       <div class="satisfaction-notes home-love-notes-track" id="home-published-reviews" role="group" aria-label="Published client notes" aria-describedby="home-love-notes-keys" tabindex="0" hidden></div>
       <span class="studio-sr-only" id="home-love-notes-keys">Use the up and down arrow keys to read the notes.</span>
@@ -72,14 +72,14 @@
 
     <section class="booking-layout" id="booking" aria-labelledby="appointment-title">
       <div class="booking-intro">
-        <h2 id="appointment-title">Appointments</h2>
-        <p>Jules reviews each request and replies by email.</p>
-        <span class="booking-duration"><span data-icon="clock"></span> 3 hours</span>
-        <button class="button secondary urgent-booking-trigger" id="open-urgent-booking" type="button" aria-haspopup="dialog">Urgent request</button>
+        <h2 id="appointment-title">Book your visit</h2>
+        <p>Find a time that works for you. Jules will review your request and email you once it’s confirmed.</p>
+        <span class="booking-duration"><span data-icon="clock"></span> Three-hour appointment</span>
+        <button class="button secondary urgent-booking-trigger" id="open-urgent-booking" type="button" aria-haspopup="dialog">Request an urgent appointment</button>
       </div>
       <div class="booking-panel">
         <div class="panel-heading">
-          <h3>Date &amp; time</h3>
+          <h3>Choose a date and time</h3>
         </div>
 
         <div class="service-status" id="service-status" role="status" hidden>
@@ -110,23 +110,23 @@
               <p class="date-status" id="calendar-status" role="status" hidden></p>
             </div>
           </div>
-          <div class="field slot-field"><span class="field-title">Start time</span><div class="time-slots" id="time-slots" role="group" aria-label="Available appointment start times" tabindex="-1"><span class="slot-placeholder">Select a date for available times.</span></div></div>
-          <p class="slot-note" id="slot-note" aria-live="polite"></p>
+          <div class="field slot-field"><span class="field-title">Available start times</span><div class="time-slots" id="time-slots" role="group" aria-label="Available appointment start times" tabindex="-1"><span class="slot-placeholder">Choose a date first</span></div></div>
+          <p class="slot-note" id="slot-note" aria-live="polite">Choose a date to see available times.</p>
 
           <fieldset class="client-details">
             <legend>Your details</legend>
             <div class="field-grid two-up">
-              <label class="field">Name
-                <input name="name" autocomplete="name" required maxlength="80" />
+              <label class="field">Your name
+                <input name="name" autocomplete="name" placeholder="Name" required maxlength="80" />
               </label>
-              <label class="field">Email
+              <label class="field">Email address
                 <input name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required maxlength="120" />
               </label>
             </div>
           </fieldset>
 
           <details class="extras">
-            <summary><span class="summary-label"><span data-icon="image"></span> Notes &amp; photo</span><span class="summary-end">Optional <span data-icon="chevron-down"></span></span></summary>
+            <summary><span class="summary-label"><span data-icon="image"></span> Add notes or a reference photo</span><span class="summary-end">Optional <span data-icon="chevron-down"></span></span></summary>
             <div class="extras-content">
               <label class="field">Notes for Jules
                 <textarea name="notes" rows="3" maxlength="700" placeholder="Colors, shape, length, or anything Jules should know"></textarea>
@@ -138,13 +138,13 @@
             </div>
           </details>
 
-          <label class="consent"><input name="consent" type="checkbox" aria-describedby="booking-cancellation-policy" required /><span>I understand my appointment needs Jules’ confirmation.</span></label>
-          <p class="notice" id="booking-cancellation-policy">Cancel online at least 48 hours before your visit. After that, contact Jules.</p>
+          <label class="consent"><input name="consent" type="checkbox" aria-describedby="booking-cancellation-policy" required /><span>This is a request, not a confirmed appointment. Jules will email you after reviewing it.</span></label>
+          <p class="notice" id="booking-cancellation-policy"><strong>Cancellation policy.</strong> Cancel online at least 2 days (48 hours) before your appointment. For later cancellations, contact Jules.</p>
 
           <p class="booking-error" id="booking-error" role="alert" tabindex="-1" hidden></p>
           <div class="submit-row">
             <button type="submit" class="button primary">Request appointment <span data-icon="arrow-right"></span></button>
-            <span class="submit-note">No online payment.</span>
+            <span class="submit-note">No payment is taken online.</span>
           </div>
         </form>
         <section id="booking-success" class="success-panel" aria-live="polite" hidden>
@@ -171,7 +171,7 @@
         <h2 id="studio-location-title">Find the studio</h2>
         <address>Macky Store, Republic Avenue, Quezon City</address>
       </div>
-      <a class="button secondary" href="https://www.google.com/maps/search/?api=1&amp;query=Macky%20Store%2C%20Republic%20Avenue%2C%20Quezon%20City" target="_blank" rel="noopener">Directions <span data-icon="arrow-up-right"></span></a>
+      <a class="button secondary" href="https://www.google.com/maps/search/?api=1&amp;query=Macky%20Store%2C%20Republic%20Avenue%2C%20Quezon%20City" target="_blank" rel="noopener">Open in Google Maps <span data-icon="arrow-up-right"></span></a>
     </section>
 
   </main>
@@ -471,7 +471,7 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=studio-motion"></script>
+  <script type="module" src="app.js?v=full-copy"></script>
   <script type="module" src="lib/client/nail-3d/showcase.js?v=studio-motion"></script>
 </body>
 </html>
