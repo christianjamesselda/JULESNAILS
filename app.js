@@ -973,7 +973,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
     observer.observe(notesWall);
   } else loadNotesWall();
 
-  import('./lib/client/portfolio.js?v=studio-motion').then(({ setupPortfolio }) => {
+  import('./lib/client/portfolio.js?v=gallery').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
   }).catch(() => {

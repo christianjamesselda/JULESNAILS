@@ -157,24 +157,6 @@
 .portfolio-heading {
   align-items: center;
 }
-.portfolio-browse {
-  display: flex;
-  gap: 6px;
-}
-.portfolio-browse button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-}
-.portfolio-browse button:hover {
-  background: var(--accent-pale);
-}
 .portfolio-photo {
   border-radius: 12px;
 }
@@ -236,22 +218,9 @@
   }
 }
 .portfolio-heading a {
-  margin-right: auto;
-}
-@media (max-width: 600px) {
-  .portfolio-heading {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 4px 8px;
-  }
-  .portfolio-browse {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-  .portfolio-heading a {
-    grid-column: 1;
-    min-height: 36px;
-  }
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .portfolio-photo img {

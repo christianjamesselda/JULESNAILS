@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#fff8fa" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=full-copy" />
-  <link rel="modulepreload" href="lib/client/portfolio.js?v=studio-motion" />
+  <link rel="modulepreload" href="app.js?v=gallery" />
+  <link rel="modulepreload" href="lib/client/portfolio.js?v=gallery" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
   <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="styles.css?v=portfolio-manager" />
   <link rel="stylesheet" href="satisfaction.css?v=shared-love-notes" />
   <link rel="stylesheet" href="lookbook.css?v=showcase" />
-  <link rel="stylesheet" href="nail-3d.css?v=full-copy" />
+  <link rel="stylesheet" href="nail-3d.css?v=gallery" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -49,11 +49,7 @@
     <section class="portfolio" id="portfolio" aria-labelledby="portfolio-title" hidden>
       <div class="portfolio-heading">
         <h2 id="portfolio-title">Nail Art Portfolio</h2>
-        <a href="#booking">Request a set <span data-icon="arrow-up-right"></span></a>
-        <div class="portfolio-browse" hidden>
-          <button type="button" aria-label="Previous design" aria-controls="portfolio-track"><span data-icon="arrow-left"></span></button>
-          <button type="button" aria-label="Next design" aria-controls="portfolio-track"><span data-icon="arrow-right"></span></button>
-        </div>
+        <a href="#booking">Request a set</a>
       </div>
       <div class="portfolio-track" id="portfolio-track" role="group" aria-roledescription="carousel" aria-label="Nail designs">
         <div class="portfolio-reel"></div>
@@ -471,7 +467,7 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=full-copy"></script>
+  <script type="module" src="app.js?v=gallery"></script>
   <script type="module" src="lib/client/nail-3d/showcase.js?v=studio-motion"></script>
 </body>
 </html>
