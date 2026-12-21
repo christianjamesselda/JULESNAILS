@@ -15,7 +15,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=portfolio-manager" />
   <link rel="stylesheet" href="satisfaction.css?v=shared-love-notes" />
-  <link rel="stylesheet" href="lookbook.css?v=prices" />
+  <link rel="stylesheet" href="lookbook.css?v=showcase" />
+  <link rel="stylesheet" href="nail-3d.css" />
 </head>
 <body>
   <header class="topbar" id="top">
@@ -34,12 +35,21 @@
       <div class="studio-hero-copy">
         <h1 id="page-title">Life is better<br /> <em>with pretty nails.</em></h1>
         <p>Bring your ideas to Jules for a nail appointment tailored to you.</p>
+        <div class="hero-actions">
         <a class="button primary studio-book" href="#booking">Book an appointment <span data-icon="arrow-up-right"></span></a>
-      </div>
-      <section class="nail-lookbook" id="nail-lookbook" aria-labelledby="lookbook-title">
-        <h2 id="lookbook-title">Find Your Nail Inspiration</h2>
         <button class="button secondary" id="lookbook-open" type="button" aria-haspopup="dialog" aria-controls="lookbook-gallery">View Nail Lookbook &amp; Prices <span data-icon="arrow-up-right"></span></button>
-      </section>
+        </div>
+      </div>
+      <figure class="hand-stage" aria-label="Jules Nail Studio manicure">
+        <img src="assets/models/hand.webp" alt="A blush rose manicure with reflective gel polish" width="1200" height="1050">
+        <div class="hand-controls" hidden>
+          <button type="button" aria-label="Rotate left" data-turn="-1"><span data-icon="chevron-left"></span></button>
+          <span id="hand-hint">Drag to rotate</span>
+          <button type="button" aria-label="Rotate right" data-turn="1"><span data-icon="chevron-right"></span></button>
+          <button type="button" id="hand-reset">Reset</button>
+          <button type="button" id="hand-pause">Pause</button>
+        </div>
+      </figure>
     </section>
 
     <section class="portfolio" id="portfolio" aria-labelledby="portfolio-title" hidden>
@@ -140,6 +150,7 @@
           </div>
         </form>
         <section id="booking-success" class="success-panel" aria-live="polite" hidden>
+          <div class="hand-success" aria-hidden="true"><img src="assets/models/hand.webp" alt=""></div>
           <span class="success-mark"><span data-icon="circle-check"></span></span>
           <h2 id="booking-success-title" tabindex="-1">Appointment request sent</h2>
           <p id="success-message">Jules will review your request and email you if she can confirm the appointment.</p>
@@ -537,5 +548,6 @@
     </form>
   </dialog>
   <script type="module" src="app.js?v=cancellation-policy"></script>
+  <script type="module" src="lib/client/nail-3d/showcase.js"></script>
 </body>
 </html>
