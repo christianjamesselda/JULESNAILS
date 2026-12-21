@@ -67,25 +67,26 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
     }
   }
 
+  const slotNote = document.getElementById('slot-note');
   async function fillSlots() {
     const selectedDate = dateInput.value;
+    slotNote.textContent = '';
     selectedTime = '';
     timeSlots.replaceChildren();
     if (!selectedDate) {
-      document.getElementById('slot-note').textContent = 'Choose a date to see available times.';
-      timeSlots.innerHTML = '<span class="slot-placeholder">Choose a date first</span>';
+      timeSlots.innerHTML = '<span class="slot-placeholder">Select a date for available times.</span>';
       return;
     }
 
-    timeSlots.innerHTML = '<span class="slot-placeholder">Loading available times…</span>';
-    document.getElementById('slot-note').textContent = 'Checking availability…';
+    timeSlots.innerHTML = '<span class="slot-placeholder">Checking availability…</span>';
+
     try {
       const result = await api(`/api/bookings?date=${encodeURIComponent(selectedDate)}`);
       if (dateInput.value !== selectedDate) return;
       if (!result.slots.length) {
         datePicker.markUnavailable(selectedDate);
-        timeSlots.innerHTML = '<span class="slot-placeholder">No open times on this date</span>';
-        document.getElementById('slot-note').textContent = 'Please choose another date.';
+        slotNote.textContent = 'No openings. Try another date.';
+        timeSlots.replaceChildren();
         return;
       }
       timeSlots.replaceChildren(...result.slots.map(time => {
@@ -99,14 +100,19 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
           timeSlots.querySelectorAll('.time-option').forEach(option => {
             option.setAttribute('aria-pressed', String(option === button));
           });
-          document.getElementById('slot-note').textContent = `${formatTime(time)} selected. Jules will confirm your request by email.`;
+          const day = new Date(selectedDate + 'T12:00:00+08:00').toLocaleDateString('en-PH', {
+            weekday: 'short', month: 'short', day: 'numeric', timeZone: 'Asia/Manila',
+          });
+          const overnight = timeMinutes(time) + appointmentMinutes >= 1440 ? ' (next day)' : '';
+          slotNote.textContent = day + ' · ' + formatTime(time) + ' – ' + formatTime(time, appointmentMinutes) + overnight;
+          revealStudioContent(slotNote, 4);
         });
         return button;
       }));
-      document.getElementById('slot-note').textContent = `${result.slots.length} start times available. Each appointment lasts ${appointmentMinutes / 60} hours.`;
+      slotNote.textContent = '';
     } catch (error) {
       if (dateInput.value !== selectedDate) return;
-      timeSlots.innerHTML = `<span class="slot-placeholder">${escapeHTML(error.message)}</span>`;
+      timeSlots.replaceChildren();
       document.getElementById('slot-note').textContent = error.message;
     }
   }
@@ -967,7 +973,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
     observer.observe(notesWall);
   } else loadNotesWall();
 
-  import('./lib/client/portfolio.js?v=manager').then(({ setupPortfolio }) => {
+  import('./lib/client/portfolio.js?v=studio-motion').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
   }).catch(() => {
