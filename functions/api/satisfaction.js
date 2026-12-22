@@ -114,10 +114,11 @@ export async function onRequest({ request, env }) {
         return deleted ? json({ deleted: true }) : json({ error: 'Review not found.' }, 404);
       }
       if (typeof body.approved !== 'boolean') return json({ error: 'Invalid review update.' }, 400);
-      const [updated] = await sql`UPDATE ${table} SET approved=${body.approved}
+      const confirmed = body.approved && body.permissionConfirmed === true;
+      const [updated] = await sql`UPDATE ${table} SET approved=${body.approved}, consent=consent OR ${confirmed}
         WHERE ${key}=${body.id}::uuid AND submitted_at IS NOT NULL AND rating IS NOT NULL
-          AND (consent OR ${!body.approved}) RETURNING 1`;
-      return updated ? json({ approved: body.approved }) : json({ error: 'This review cannot be published.' }, 409);
+          AND (consent OR ${!body.approved || confirmed}) RETURNING approved, consent`;
+      return updated ? json(updated) : json({ error: 'This review cannot be published.' }, 409);
     }
     const link = typeof body?.token === 'string' ? body.token : '';
     const invited = link.startsWith(invitePrefix);
@@ -141,10 +142,13 @@ export async function onRequest({ request, env }) {
       if (feedback.submitted) return json({ error: alreadySubmitted }, 409);
     }
     const { rating, paper, consent, photo = '', signature = '' } = body;
+    if (body.action === 'submit' && consent !== true) {
+      return json({ error: 'Please check the box to allow Jules to publish your Love Note.' }, 400);
+    }
     const note = typeof body.note === 'string' ? body.note.trim() : '';
     if (body.action !== 'submit' || !Number.isInteger(rating) || rating < 1 || rating > 5 ||
         !note || note.length > 1200 || typeof signature !== 'string' || signature.length > 40 ||
-        !papers.includes(paper) || typeof consent !== 'boolean' ||
+        !papers.includes(paper) ||
         typeof photo !== 'string' || photo.length > 2_000_000 ||
         (photo && (photo.length % 4 !== 3 || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(photo)))) {
       return json({ error: 'Check your rating, note, and optional photo.' }, 400);

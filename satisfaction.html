@@ -64,11 +64,11 @@
       </details>
       <label class="field">Nail photograph (optional)<input type="file" name="photo" accept="image/*"></label>
       <img class="satisfaction-photo" id="review-photo-preview" alt="Attached nail photograph" hidden>
-      <label class="consent"><input type="checkbox" name="consent"><span>Jules may publish my rating, note, signature, and photo on the Love Notes Wall.</span></label>
+      <label class="consent"><input type="checkbox" name="consent" required><span>I agree that Jules may publish my rating, note, signature, and any attached photo on the Love Notes Wall. (Required)</span></label>
       <button class="button primary" type="submit">Send with Love <span data-icon="arrow-right"></span></button>
       <p id="review-submit-status" role="status"></p>
     </form>
   </dialog>
-  <script type="module" src="lib/client/satisfaction.js?v=shared-love-notes"></script>
+  <script type="module" src="lib/client/satisfaction.js?v=required-consent"></script>
 </body>
 </html>

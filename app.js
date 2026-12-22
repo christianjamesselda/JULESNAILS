@@ -379,7 +379,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
     revealStudioContent(page, 4);
     if (tab.dataset.tab === 'portfolio') portfolio?.loadOwner();
     if (tab.dataset.tab === 'reviews') {
-      loadOwnerReviews ??= import('./lib/client/satisfaction.js?v=shared-love-notes').then(({ setupOwnerReviews }) => setupOwnerReviews(auth));
+      loadOwnerReviews ??= import('./lib/client/satisfaction.js?v=review-permission').then(({ setupOwnerReviews }) => setupOwnerReviews(auth));
       loadOwnerReviews.then(load => load()).catch(() => {
         loadOwnerReviews = undefined;
         document.getElementById('owner-review-status').textContent = 'Reviews could not load. Try opening this section again.';
