@@ -101,6 +101,26 @@ export async function handle({ request: req, env, waitUntil }, sql) {
     a = b.action,
     owner = requireAdmin(req, env);
   if (req.headers.has('x-admin-key') && !owner) return denied();
+  if (a === 'guest' && !owner) {
+    const old = req.headers.get('cookie')?.match(/(?:^|; )__Host-jules=([^;]+)/)?.[1];
+    if (old && !b.fresh) {
+      const [known] =
+        await sql`SELECT 1 FROM chat_keys WHERE hash=${await hash(old)} AND session AND expires>now()`;
+      if (known) return json({ ok: true });
+    }
+    if (!(await limit(sql, 'guest:' + req.headers.get('cf-connecting-ip'), 12, 3600))) return busy();
+    const key = crypto.randomUUID(),
+      email = 'guest:' + crypto.randomUUID(),
+      name = 'Guest ' + email.slice(6, 10).toUpperCase();
+    await threadFor(sql, email, name);
+    await sql`INSERT INTO chat_keys(hash,email,name,session,expires) VALUES(${await hash(key)},${email},${name},true,now()+interval '7 days')`;
+    const res = json({ ok: true });
+    res.headers.set(
+      'Set-Cookie',
+      '__Host-jules=' + key + '; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=2592000',
+    );
+    return res;
+  }
   if (a === 'verify') {
     const key = crypto.randomUUID();
     const [r] =
@@ -138,7 +158,25 @@ export async function handle({ request: req, env, waitUntil }, sql) {
       : json({ error: 'Unable to send verification email. Try again later.' }, 503);
   }
   let id = b.id || null;
-  if (!owner) {
+  // A private appointment link only grants its isolated thread, never an email history.
+  let scoped = null;
+  if (b.booking && (!owner || a === 'open')) {
+    if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(b.booking)) return invalid();
+    const [appt] = await sql`SELECT a.id,a.customer_name,t.id linked,v.id verified FROM appointments a
+      LEFT JOIN chat_threads t ON t.email='booking:'||a.id::text
+      LEFT JOIN chat_threads v ON v.email=lower(trim(a.customer_email)) WHERE a.id=${b.booking}`;
+    if (!appt) return denied();
+    scoped = appt.linked;
+    if (!scoped && !appt.verified && (a === 'open' || (a === 'sync' && b.start)))
+      scoped = await threadFor(sql, 'booking:' + appt.id, appt.customer_name);
+    if (scoped) {
+      if (owner) return json({ id: scoped });
+      if (id && id !== scoped) return denied();
+      id = scoped;
+      if (a === 'logout') return denied();
+    }
+  }
+  if (!owner && !scoped) {
     const key = req.headers.get('cookie')?.match(/(?:^|; )__Host-jules=([^;]+)/)?.[1];
     if (!key) return denied();
     const [r] =
@@ -191,14 +229,21 @@ export async function handle({ request: req, env, waitUntil }, sql) {
     await sql`UPDATE chat_config SET welcome=${b.welcome},quick=${JSON.stringify(b.quick)}::jsonb,starters=${JSON.stringify(b.starters)}::jsonb`;
     return json({});
   }
+  const associations = sql`(SELECT c.* FROM chat_bookings c WHERE NOT EXISTS
+    (SELECT FROM chat_threads s WHERE s.email='booking:'||c.id::text)
+    UNION ALL SELECT t.id,a.id,a.booking_kind,a.status,to_char(a.appointment_date,'Mon DD, YYYY'),
+    to_char(a.start_time,'FMHH12:MI AM'),a.created_at FROM appointments a
+    JOIN chat_threads t ON t.email='booking:'||a.id::text)`;
+  const contact = sql`CASE WHEN t.email LIKE 'guest:%' THEN '' WHEN t.email LIKE 'booking:%' THEN
+     (SELECT customer_email FROM appointments WHERE 'booking:'||id::text=t.email) ELSE t.email END`;
   if (owner && a === 'list') {
     return json(
-      await sql`SELECT t.id,t.name,t.email,t.archived,t.updated,m.body,m.id last,m.studio,
+      await sql`SELECT t.id,t.name,${contact} email,t.archived,t.updated,m.body,m.id last,m.studio,
  exists(select from chat_images i where i.thread=t.id and i.message=m.id) photo,
  (select count(*)::int from chat_messages where thread=t.id and not studio and id>p.seen) unread,
- (select json_agg(status order by created_at desc) from chat_bookings where thread=t.id) statuses
+ (select json_agg(status order by created_at desc) from ${associations} bookings where thread=t.id) statuses
  FROM chat_threads t JOIN chat_participants p ON p.thread=t.id AND p.studio
- LEFT JOIN LATERAL (select * from chat_messages where thread=t.id order by id desc limit 1)m ON true ORDER BY t.updated DESC`,
+ LEFT JOIN LATERAL (select * from chat_messages where thread=t.id order by id desc limit 1)m ON true WHERE m.id IS NOT NULL OR t.email NOT LIKE 'guest:%' ORDER BY t.updated DESC`,
     );
   }
   if (!id) return invalid();
@@ -210,7 +255,7 @@ export async function handle({ request: req, env, waitUntil }, sql) {
   }
   if (owner && a === 'reference') {
     const rows =
-      await sql`UPDATE appointments a SET reference_data=i.photo,reference_name='Jules chat.jpg' FROM chat_images i,chat_bookings c WHERE c.id=a.id AND a.id=${b.booking} AND c.thread=${id} AND i.thread=c.thread AND i.id=${b.image} AND i.message IS NOT NULL RETURNING a.id`;
+      await sql`UPDATE appointments a SET reference_data=i.photo,reference_name='Jules chat.jpg' FROM chat_images i,${associations} c WHERE c.id=a.id AND a.id=${b.booking} AND c.thread=${id} AND i.thread=c.thread AND i.id=${b.image} AND i.message IS NOT NULL RETURNING a.id`;
     return rows.length ? json({}) : invalid();
   }
   if (a === 'typing') {
@@ -219,6 +264,8 @@ export async function handle({ request: req, env, waitUntil }, sql) {
     return json({});
   }
   if (a === 'upload') {
+    if (!owner && !(await limit(sql, 'uploads:' + req.headers.get('cf-connecting-ip'), 40, 3600)))
+      return busy();
     if (!(await limit(sql, 'photos' + id + owner, 20))) return busy();
     if (
       !jpeg(b.photo, Math.min(4100000, Math.ceil((maxMB * 1048576 * 4) / 3) + 28), 2200) ||
@@ -261,12 +308,12 @@ export async function handle({ request: req, env, waitUntil }, sql) {
     sql`WITH ack AS (UPDATE chat_participants SET delivered=greatest(delivered,${received}::bigint),seen=greatest(seen,${cursor}::bigint)
  WHERE thread=${id} AND studio=${owner} AND (seen<${cursor} OR delivered<${received}) AND greatest(${received}::bigint,${cursor}::bigint)<=coalesce((select max(id) from chat_messages where thread=${id}),0)
  RETURNING seen)
- SELECT (SELECT secret FROM chat_signing) secret,t.id,t.name,t.email,CASE WHEN ${owner} THEN t.notes END notes,CASE WHEN ${owner} THEN t.archived END archived,p.seen,p.delivered,p.typing>now()-interval '4 seconds' typing,
+ SELECT (SELECT secret FROM chat_signing) secret,t.id,t.name,CASE WHEN ${owner} THEN ${contact} ELSE null END email,t.email LIKE 'guest:%' guest,t.email LIKE 'booking:%' scoped,CASE WHEN ${owner} THEN t.notes END notes,CASE WHEN ${owner} THEN t.archived END archived,p.seen,p.delivered,p.typing>now()-interval '4 seconds' typing,
  (select count(*)::int from chat_messages where thread=t.id and studio<>${owner} and id>coalesce((select seen from ack),(select seen from chat_participants where thread=t.id and studio=${owner}))) unread
  FROM chat_threads t JOIN chat_participants p ON p.thread=t.id AND p.studio<>${owner} WHERE t.id=${id}`,
     sql`SELECT m.*,q.body quote FROM chat_messages m LEFT JOIN chat_messages q ON q.thread=m.thread AND q.id=m.reply WHERE m.thread=${id} AND m.id>${b.after || 0} AND m.id<${b.before || '9223372036854775807'} ORDER BY m.id DESC LIMIT 31`,
     sql`SELECT welcome,starters,CASE WHEN ${owner} THEN quick END quick FROM chat_config`,
-    sql`SELECT * FROM chat_bookings WHERE thread=${id} ORDER BY created_at DESC`,
+    sql`SELECT * FROM ${associations} bookings WHERE thread=${id} ORDER BY created_at DESC`,
     sql`SELECT id,message FROM chat_images WHERE thread=${id} AND message IS NOT NULL ORDER BY created`,
   ]);
   if (!details.length) return denied();

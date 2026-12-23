@@ -143,10 +143,10 @@ npx.cmd web-push generate-vapid-keys
 
 Use two mailboxes you control and separate browser profiles. A live test booking reserves a real slot. Choose an agreed test time and release it afterward.
 
-- [ ] As the client, open **Chat with Jules**, enter a name and email, and open the verification email within 15 minutes.
+- [ ] Tap the chat icon and send a guest message without signing in.
 - [ ] Send a photo and caption. As the owner, open **Messages**, check the unread count and reply.
 - [ ] Return to the client chat. Check the reply, quote it and refresh the page. Confirm the history remains.
-- [ ] Book with the same email. Open the chat link in the booking email and confirm the original conversation and appointment card appear.
+- [ ] Book in the same browser. Open the chat link in the booking email and confirm the original conversation and appointment card appear.
 - [ ] Open **Message Client** from the owner appointment record. Confirm it opens the same conversation.
 - [ ] Leave several messages unread for the configured delay plus one worker check. Expect one grouped email. Read the chat, then check that promptly read messages do not generate another email. Failed deliveries retry after ten minutes.
 - [ ] If push is enabled, put the browser in the background and send another message from the other profile.
@@ -158,8 +158,8 @@ For a staging deployment, use a separate database and change the production link
 
 ## How it works
 
-* The existing booking system has no client login, phone or service field. The verified mailbox is the client identity. Shared mailboxes share history. Each normalized address has one thread. The chat_bookings view joins all its past and future appointments, including completed appointments. Use the same email when booking. The card shows booking kind, date, time and status. Booking IDs alone never authorize chat. An expired session requires fresh verification.
+* The existing booking system has no client login, phone or service field. Guest chats use a browser cookie for seven days. Book in the same browser to retain the conversation with the appointment. Anyone with the private booking link can open this appointment chat. Keep it confidential. Older email histories require verification. Deploy the updated reminder worker before enabling direct chat.
 * The private verification link is single-use for 15 minutes. A secure HttpOnly cookie lasts 30 days. Signing out in client details revokes all chat sessions, pending links and push subscriptions for that mailbox. The dashboard retains the site's existing owner sign-in. Only owners can read private notes or edit replies, the welcome and starters. To change or remove a quick reply, edit or delete its line under Messages → Chat settings.
 * Active chats poll for changes every 2.2 seconds after the previous response, with slower checks when minimized or hidden. No socket service is needed. The latest 30 messages load first. Read receipts advance when the focused chat is at the bottom. Sending a message never edits a booking. Saving a reference explicitly replaces the appointment photo after confirmation. The original message stays in the thread. Chat references are excluded from the booking-status photo response.
 * CHAT_MAX_IMAGES and CHAT_MAX_MB can lower the defaults of 5 images and 10 MB per original on Pages. Browsers convert JPEG, PNG and WebP to JPEG up to 2200 pixels, with separate 300-pixel thumbnails. The API checks normalized JPEG structure, dimensions and size. The original never reaches the server. Images live in Neon as private data URLs. Fetching them requires a matching authenticated participant and a five-minute signed endpoint. Plan for database use and backups, especially for a high volume of photos.
-* Archiving hides a thread from the default inbox. A new message brings it back. There is no existing automatic chat retention period. Sent messages and attachments remain until authorized database deletion. Deleting an appointment removes the association, leaving the thread available. To erase an entire thread, remove related uploads, messages, keys, then the thread in one authorized database transaction. Check separately for copied appointment references and backups.
+* Archiving hides a thread from the default inbox. A new message brings it back. Unbooked guest chats expire after seven days of inactivity once their browser session expires. Booked chats and legacy verified histories remain. Deleting an appointment removes the association, leaving the thread available. To erase an entire thread, remove related uploads, messages, keys, then the thread in one authorized database transaction. Check separately for copied appointment references and backups.
