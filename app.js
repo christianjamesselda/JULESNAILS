@@ -1,5 +1,6 @@
+import { setupVisit, showStatus } from './lib/client/visit.js';
 import { appointmentMinutes, formatTime, timeMinutes } from './lib/time.js?v=3-hour-visits';
-import { setupDatePicker } from './lib/client/date-picker.js?v=studio-4';
+import { setupDatePicker } from './lib/client/date-picker.js?v=petal';
 import { renderIcons, revealStudioContent } from './lib/client/studio-design.js?v=3';
 import { setupOwnerCalendar } from './lib/client/owner-calendar.js?v=2';
 import { compressImage } from './lib/client/compress-image.js?v=1';
@@ -47,6 +48,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
   document.getElementById('share-url').value = location.href.split('#')[0];
   const datePicker = setupDatePicker({ api, input: dateInput, today: manilaDate(new Date()), onSelect: fillSlots });
   renderIcons();
+  const visit = setupVisit(form,api,auth);
   revealStudioContent(document.querySelector('.studio-hero-copy'));
   setupExtraBooking({
     api, auth, today: () => manilaDate(new Date()),
@@ -71,10 +73,11 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
   async function fillSlots() {
     const selectedDate = dateInput.value;
     selectedTime = '';
+    visit.schedule();
     timeSlots.replaceChildren();
     if (!selectedDate) {
-      document.getElementById('slot-note').textContent = 'Choose a date to see available times.';
-      timeSlots.innerHTML = '<span class="slot-placeholder">Choose a date first</span>';
+      document.getElementById('slot-note').textContent = '';
+      timeSlots.replaceChildren();
       return;
     }
 
@@ -97,6 +100,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
         button.textContent = formatTime(time);
         button.addEventListener('click', () => {
           selectedTime = time;
+          visit.schedule(selectedDate,time);
           timeSlots.querySelectorAll('.time-option').forEach(option => {
             option.setAttribute('aria-pressed', String(option === button));
           });
@@ -170,13 +174,15 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
           email: form.elements.email.value.trim(),
           date: bookingDate,
           time: bookingTime,
-          notes: form.elements.notes.value.trim(),
+          notes: visit.notes(),
           photoName: file?.name || '',
           photoData
         })
       });
       form.hidden = true;
+      showStatus(result.status || 'pending');
       successPanel.hidden = false;
+      document.body.classList.add('receipt-view');
       const statusLink = document.getElementById('success-booking-link');
       const changeLink = document.getElementById('success-change-link');
       const cancelLink = document.getElementById('success-cancel-link');
@@ -185,16 +191,15 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
       cancelLink.hidden = !result.id || Date.now() > cancellationDeadline(start);
       if (result.id) {
         statusLink.href = `booking-status.html#${encodeURIComponent(result.id)}`;
-        document.getElementById('chat-success')?.remove();
-        statusLink.insertAdjacentHTML('afterend','<button type="button" id="chat-success" class="button secondary" data-chat>Message Jules</button>');
+        document.getElementById('chat-success').hidden = false;
         document.getElementById('chat-success').dataset.booking = result.id;
         changeLink.href = `${statusLink.href}/change`;
         cancelLink.href = `${statusLink.href}/cancel`;
       }
       revealStudioContent(successPanel);
       const messages = result.receiptSent
-        ? ['We emailed your receipt. Jules will send a separate email if she confirms your appointment.']
-        : ['Your request was saved, but the receipt email could not be sent. Check your email address and contact Jules directly if you need to make sure she received it.'];
+        ? ['We emailed your receipt. Jules will email you again if she confirms your appointment.']
+        : ['We saved your request but couldn’t verify receipt delivery. Keep your private booking link to check for updates.'];
       if (!result.notificationSent) messages.push('Jules’ email alert could not be sent, so please contact her directly about your request.');
       document.getElementById('success-message').textContent = messages.join(' ');
       const date = new Date(`${bookingDate}T12:00:00+08:00`);
@@ -202,10 +207,14 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
       appointment.dateTime = `${bookingDate}T${bookingTime}+08:00`;
       appointment.textContent = `${date.toLocaleDateString(undefined, {
         weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila'
-      })} · ${formatTime(bookingTime)}`;
+      })}`;
+      const startLabel = document.createElement('span');
+      startLabel.textContent = formatTime(bookingTime);
+      appointment.append(startLabel);
       document.getElementById('success-email').textContent = form.elements.email.value.trim();
       datePicker.refresh();
-      document.getElementById('booking-success-title').focus();
+      document.getElementById('booking-success-title').focus({ preventScroll:true });
+      window.scrollTo({top:0,behavior:'instant'});
     } catch (error) {
       showBookingError(error.message);
       if (/time|date|available|booked/i.test(error.message)) {
@@ -380,6 +389,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
     }
     dialog.scrollTo({ top: 0, behavior: 'instant' });
     revealStudioContent(page, 4);
+    if (tab.dataset.tab === 'lookbook') visit.manage();
     if (tab.dataset.tab === 'portfolio') portfolio?.loadOwner();
     if (tab.dataset.tab === 'reviews') {
       loadOwnerReviews ??= import('./lib/client/satisfaction.js?v=review-permission').then(({ setupOwnerReviews }) => setupOwnerReviews(auth));
@@ -394,7 +404,10 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
   document.querySelectorAll('.admin-tab').forEach(tab => tab.addEventListener('click', () => activateAdminTab(tab)));
 
   window.addEventListener('chat-booking', event => openCalendarBooking(event.detail));
+  const search = document.getElementById('client-search');
+  search.addEventListener('input',()=>{bookingPage=0;renderRequestCards()});
   function openCalendarBooking(id) {
+    search.value = '';
     const booking = adminRequests.find(row => row.id === id);
     if (!booking) return;
     const filter = document.getElementById('booking-filter');
@@ -659,7 +672,8 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
   function renderRequestCards() {
     const list = document.getElementById('request-list');
     const filter = document.getElementById('booking-filter');
-    const requests = requestsForFilter(filter.value);
+    const query=search.value.trim().toLowerCase();
+    const requests = requestsForFilter(filter.value).filter(row=>!query || (row.name+' '+row.email).toLowerCase().includes(query));
     const pageCount = Math.ceil(requests.length / bookingsPerPage);
     bookingPage = Math.max(0, Math.min(bookingPage, pageCount - 1));
     document.getElementById('booking-pages').hidden = pageCount < 2;
@@ -667,7 +681,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
     nextBookingPage.disabled = bookingPage >= pageCount - 1;
     document.getElementById('booking-page-status').textContent = pageCount > 1 ? `Page ${bookingPage + 1} of ${pageCount}` : '';
     if (!requests.length) {
-      const empty = filter.value === 'pending' ? 'No bookings need review.'
+      const empty = query ? 'No matches in this filter. Try a different name or email.' : filter.value === 'pending' ? 'No bookings need review.'
         : filter.value === 'client-cancelled' ? 'No bookings have been cancelled by clients.' : `No ${filter.value} bookings yet.`;
       list.innerHTML = `<div class="empty-state">${empty}</div>`;
       return;
@@ -678,7 +692,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
         const readableDate = date.toLocaleDateString(undefined, {
           weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila'
         });
-        const statusText = { pending: 'Needs review', confirmed: 'Confirmed', cancelled: 'Cancelled', completed: 'Completed' }[row.status];
+        const statusText = { pending: 'Awaiting confirmation', confirmed: 'Confirmed', cancelled: 'Cancelled', completed: 'Completed' }[row.status];
         const urgent = row.kind === 'urgent' && row.status === 'pending';
         const duration = row.duration ?? appointmentMinutes;
         const nextDay = timeMinutes(row.time) + duration >= 1440 ? ' next day' : '';
@@ -714,17 +728,29 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
           ${referenceThumbnail(row.photoData)}
           ${review}
           ${completion}
-          <div class="booking-card-actions"><button type="button" class="button secondary" data-message-client="${escapeHTML(row.id)}">Message Client</button>
+          <div class="booking-card-actions">
+            ${row.status==='pending'?actions:''}
+            <button type="button" class="button secondary" data-message-client="${escapeHTML(row.id)}">Message Client</button>
             ${canComplete ? `<button class="button primary booking-card-primary" type="button" data-completion="complete" data-booking="${escapeHTML(row.id)}">Mark completed &amp; email</button>` : ''}
-            ${actions ? `<div class="booking-card-edit">${actions}<button class="button secondary" data-reschedule="${escapeHTML(row.id)}" type="button">Reschedule</button></div>` : ''}
+            <details class="booking-more"><summary aria-label="More actions for ${escapeHTML(row.name)}"><svg width="22" height="20" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="10" r="1.7"/><circle cx="12" cy="10" r="1.7"/><circle cx="19" cy="10" r="1.7"/></svg></summary><div>
+            ${actions ? `<div class="booking-card-edit">${row.status==='confirmed'?actions:''}<button class="button secondary" data-reschedule="${escapeHTML(row.id)}" type="button">Reschedule</button></div>` : ''}
             <div class="booking-card-remove">
               ${actions ? `<button class="button secondary" data-status="cancelled" data-id="${escapeHTML(row.id)}" type="button">${row.status === 'pending' ? 'Decline' : 'Cancel booking'}</button>` : ''}
               <button class="button danger" data-delete-booking="${escapeHTML(row.id)}" type="button"><span data-icon="trash"></span> Delete booking</button>
             </div>
+            </div></details>
           </div>
         </article>`;
       }).join('');
     renderIcons(list);
+    list.querySelectorAll('.booking-more').forEach(menu=>{
+      menu.addEventListener('toggle',()=>{
+        if(menu.open) list.querySelectorAll('.booking-more[open]').forEach(other=>{if(other!==menu) other.open=false});
+      });
+      menu.addEventListener('keydown',event=>{
+        if(event.key==='Escape' && menu.open){event.preventDefault();menu.open=false;menu.querySelector('summary').focus()}
+      });
+    });
     list.querySelectorAll('[data-completion]').forEach(button => button.addEventListener('click', async () => {
       button.disabled = true;
       try {
@@ -804,6 +830,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
     }));
 
     list.querySelectorAll('[data-status]').forEach(button => button.addEventListener('click', async () => {
+        if(button.dataset.status==='cancelled' && !window.confirm(button.textContent.trim()+'? This releases the time slot and emails the client.'))return;
         button.disabled = true;
         try {
           const result = await api('/api/bookings', {
@@ -977,7 +1004,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
     observer.observe(notesWall);
   } else loadNotesWall();
 
-  import('./lib/client/portfolio.js?v=gallery').then(({ setupPortfolio }) => {
+  import('./lib/client/portfolio.js?v=petal').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
   }).catch(() => {

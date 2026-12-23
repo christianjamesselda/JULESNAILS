@@ -1,0 +1,240 @@
+/* Shared controls and type */
+body { -webkit-font-smoothing:antialiased; line-height:1.6; }
+h1,h2,h3,.brand-name {color:var(--burgundy);text-wrap:balance;}
+p {text-wrap:pretty}
+:where(button,a,input,select,summary,textarea):focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+button,a,summary,input,select,textarea {touch-action:manipulation}
+.button, .button.studio-book, .submit-row .button.primary, .lookbook-price-option.button {
+  min-height:46px; border-radius:var(--radius); font:650 clamp(.82rem,1vw,.91rem)/1.4 var(--sans);
+  letter-spacing:.005em; padding:10px 18px;text-align:center;text-wrap:balance;
+}
+.button.primary:hover:not(:disabled){background:var(--deep)}
+.button.secondary {color:var(--burgundy);border-color:var(--line)}
+.button.secondary:hover:not(:disabled) {background:var(--blush);border-color:#d9abbc}
+.button.danger {color:#912d47;background:#fff;border:1px solid #dca6b5}
+.button.danger:hover:not(:disabled){background:#fff0f3}
+:where(button,.button,summary):disabled {cursor:not-allowed}
+.field,.field-title,.admin-label, .booking-panel .field {color:var(--ink);font-size:.88rem;font-weight:600}
+.field input,.field textarea,.field select,.request-toolbar select,#client-search,.admin-label select,.share-card input,.block-date-row input,.lookbook-editor-form :is(input:not([type=checkbox]),select,textarea) {
+  min-width:0;min-height:46px;max-width:100%;border-radius:12px;border:1px solid #d9c4cc;
+  background:var(--paper);color:var(--ink);padding:10px 13px;font:500 .94rem/1.5 var(--sans);
+  transition:border-color var(--ease),box-shadow var(--ease)
+}
+.field input::placeholder,.field textarea::placeholder,#client-search::placeholder {color:#806d75;font-weight:400}
+.field [aria-invalid=true] {border-color:var(--accent)}
+.field-error:not(:empty),.booking-error,.field-hint {display:block;margin-top:6px;font-size:.8rem;font-weight:500}
+.field-error {color:#97264f}
+dialog, .lookbook-dialog, .booking-delete-dialog {border-radius:18px;border-color:var(--line);box-shadow:0 18px 60px #40132222}
+dialog::backdrop {background:#32152366;backdrop-filter:none}
+:where(.empty-state,.notice,.availability-card,.share-card,.booking-error,.review-link-card) {overflow-wrap:anywhere}
+.empty-state,.booking-panel .notice,.availability-card,.share-card {border-radius:var(--radius);background:var(--page);border-color:var(--line);font-size:.84rem;line-height:1.55}
+.empty-state {padding:24px 14px;border-style:solid;color:var(--muted)}
+.muted, .field-hint, .booking-panel .slot-note {color:var(--muted)}
+/* Studio */
+.topbar {min-height:74px;padding:10px var(--gutter);gap:clamp(12px,2.5vw,32px);width:min(100%,calc(1176px + 2 * var(--gutter)))}
+.studio-nav a,.studio-location-link,.footer-contact,#lookbook-open {display:inline-flex;align-items:center;min-height:44px;gap:8px;font-weight:600}
+.owner-link {border:0;padding-inline:8px;color:var(--burgundy);font-size:.84rem}
+.studio-hero,.booking-layout,.portfolio,.studio-location,footer,.home-love-notes {width:min(1176px,100% - 2 * var(--gutter));margin-inline:auto}
+.studio-hero {background:var(--blush);border-radius:18px}
+.studio-hero h1 {font-size:clamp(2.5rem,4.7vw,4.4rem);letter-spacing:-.048em;line-height:1.08}
+.studio-hero-copy > p {line-height:1.65;max-width:35ch}
+.hero-actions {gap:10px 20px;margin-top:22px}
+#lookbook-open {padding:0;border:0;background:transparent;color:var(--accent);font-size:.87rem;cursor:pointer}
+#lookbook-open:hover{text-decoration:underline}
+#portfolio-title,.home-love-notes-heading h2,.booking-intro h2,.studio-location h2 {font:500 clamp(1.8rem,3.5vw,2.95rem)/1.15 var(--serif);letter-spacing:-.035em}
+.portfolio,.home-love-notes,.booking-layout {padding-block:clamp(32px,4.8vw,64px)}
+.portfolio-photo,.portfolio-photo img,.lookbook-view-photo,.lookbook-view-photo img,.lookbook-manager-card,.portfolio-queue-card,.reference-thumb,.lookbook-edit-preview img {border-radius:var(--radius)}
+.portfolio-photo img,.lookbook-view-photo img {object-fit:cover}
+.studio-location {padding-block:32px}
+.studio-location address {font-size:.93rem;line-height:1.65}
+footer {padding-bottom:max(74px,env(safe-area-inset-bottom))}
+.satisfaction-shell {width:min(1088px,100% - 2 * var(--gutter));margin-block:clamp(18px,4vw,54px)}
+.love-notes-heading h1 {letter-spacing:-.045em;line-height:1.1}
+.satisfaction-paper {box-shadow:var(--shadow)}
+/* Visit */
+.booking-panel,.booking-status .booking-panel {border-radius:18px;box-shadow:var(--shadow);border-color:var(--line);background:var(--paper)}
+.booking-intro p {max-width:34ch}
+.booking-duration {font-size:.84rem;font-weight:600}
+.booking-panel .panel-heading h3,.change-form h2 {font:550 clamp(1.45rem,2.5vw,1.95rem)/1.22 var(--serif)}
+.visit-steps {list-style:none;display:flex;gap:8px;padding:0;margin:0 0 15px}
+.visit-steps li {flex:1;border-top:3px solid var(--line);padding-top:7px;font-size:.76rem;color:var(--muted)}
+.visit-steps [aria-current],.visit-steps .done {border-color:var(--accent);color:var(--burgundy);font-weight:700}
+.visit-steps .done{border-color:#cf869e}
+.booking-month {font-weight:650;font-size:1rem}
+.date-arrow,.calendar-days button,.day-toggle,.lookbook-close,.lookbook-menu-trigger {min-height:44px}
+.date-arrow {width:44px}
+.date-strip button {flex-basis:clamp(46px,7vw,62px);min-height:66px}
+.date-strip button span,.calendar-weekdays {font-size:.75rem}
+.date-selection,.calendar-days button[aria-pressed=true]{background:var(--burgundy)}
+.date-strip button[data-availability=unavailable] .date-number,.calendar-days button[data-availability=unavailable] {text-decoration:line-through}
+[data-availability=past]:disabled {opacity:.36}
+.booking-calendar {width:min(368px,100vw - 12px);padding:12px;background:var(--paper);border-color:var(--line);box-shadow:0 10px 40px #551a321d}
+.calendar-days button[data-availability=open][aria-pressed=false]{background:var(--blush);color:var(--burgundy)}
+.time-option {border-radius:12px;font-size:.83rem;font-weight:600;border-color:var(--line)}
+.time-option[aria-pressed=true]{box-shadow:none}
+#time-slots:has(.slot-placeholder) + * {margin-top:0}
+.slot-placeholder {border:0;text-align:left;padding:0;min-height:0}
+.slot-field:has(.time-slots:empty),#slot-note:empty {display:none}
+.booking-panel .slot-note {line-height:1.55}
+#collection-field,#visit-summary {margin:16px 0}
+#collection-field:has(option:checked:not([value=""])) select {border-color:var(--accent);color:var(--burgundy);background:var(--blush)}
+#visit-summary {display:block;background:var(--blush);border-radius:12px;padding:14px;color:var(--burgundy);font-size:.91rem;font-weight:650;overflow-wrap:anywhere}
+.booking-panel .consent {font-weight:500;line-height:1.6}
+.booking-panel .notice {padding:14px}
+.booking-panel .extras summary {min-height:48px}
+#choose-design {margin:12px 0}
+.lookbook-dialog .lookbook-price {color:var(--burgundy);font-weight:650;font-variant-numeric:tabular-nums}
+.lookbook-price-option.button {justify-content:space-between}
+.lookbook-price-details{text-align:left}
+.lookbook-skeleton {border-radius:var(--radius);background:var(--blush)}
+/* Booking receipt & management */
+.receipt-view :is(.topbar,.studio-hero,.portfolio,.home-love-notes,.booking-intro,.panel-heading,#booking-status,.booking-duration) {display:none}
+.receipt-view .booking-layout,.booking-status {
+  display:block;width:min(600px,100% - 2 * var(--gutter));padding:0;
+  margin:clamp(20px,4vh,44px) auto;border:0;
+}
+.receipt-view .booking-panel,.booking-status .booking-panel {padding:clamp(22px,4vw,42px);margin:0}
+.receipt-view .studio-location {max-width:600px}
+.receipt-view .booking-layout {min-height:calc(100svh - 32px)}
+.receipt-brand {display:grid;justify-items:center;text-decoration:none;color:var(--burgundy);font:600 clamp(2.7rem,12vw,3.35rem)/.98 var(--serif);letter-spacing:-.05em;width:min(100%,180px);padding-bottom:18px;margin:0 auto 26px;border-bottom:1px solid #dd94a8}
+.receipt-brand span {font:550 .7rem/1.25 var(--sans);letter-spacing:.31em;text-transform:uppercase;padding-left:.31em;margin-top:8px}
+.status-pill {display:inline-flex;align-items:center;justify-content:center;padding:5px 11px;line-height:1.4;font-size:.75rem;font-weight:650;border-radius:99px;background:var(--accent-pale);color:var(--burgundy);text-align:center}
+.status-pill.confirmed {color:#225c49;background:#e7f4ec}
+.status-pill.completed {color:#4a486f;background:#eeedf9}
+.status-pill.cancelled,.status-pill.declined {color:#814054;background:#f7e8eb}
+.status-pill.rescheduled,.status-pill.change-requested {color:#714623;background:#fff1dc}
+#booking-success-title,#status-title {margin:14px 0 12px;font:500 clamp(2rem,9.6vw,2.75rem)/1.1 var(--serif);color:var(--burgundy);letter-spacing:-.035em;text-align:left;text-wrap:balance}
+#booking-success-title:focus {outline:none}
+#success-message,#booking-state {margin:0;color:var(--muted);font-size:clamp(.95rem,1.8vw,1rem);line-height:1.48}
+.success-summary,.booking-status dl {background:var(--blush);border-radius:16px;margin:22px 0;padding:4px 18px;overflow-wrap:anywhere;font-size:.92rem}
+.booking-status dl {padding:18px;row-gap:12px}
+.success-summary>div {display:grid;grid-template-columns:23px minmax(0,1fr);gap:13px;align-items:center;padding:15px 0}
+.success-summary>div+div {border-top:1px solid #551a3221}
+.success-summary .studio-icon {width:21px;height:21px;color:var(--burgundy)}
+.success-summary time {font-weight:650;color:var(--burgundy)}
+.success-summary time span {display:block;margin-top:1px}
+.success-actions,.booking-status #booking-details>.actions {display:grid;grid-template-columns:1fr;gap:0}
+.success-actions>.button,.booking-status #booking-details>.actions>.button {width:100%;min-height:50px;font-size:.94rem;border-radius:var(--radius);margin-bottom:12px}
+#chat-success,#booking-details [data-chat] {border-color:var(--burgundy);color:var(--burgundy);gap:9px}
+.action-row {display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:10px 1px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:500 .96rem/1.4 var(--sans);text-decoration:none;cursor:pointer}
+.action-row:hover,.action-row[aria-expanded=true]{color:var(--accent)}
+.action-row .studio-icon {width:18px;height:18px;color:var(--muted)}
+.success-panel .studio-location-link,#booking-details>.studio-location-link {font-size:.87rem;color:var(--accent);margin-top:10px;gap:8px}
+.studio-location-link .studio-icon {width:17px;height:17px}
+.change-form {padding-top:20px;border-top:1px solid var(--line)}
+
+#booking-success-title {max-width:17ch}
+.receipt-view .success-actions {margin-top:22px}
+@media(max-width:760px){
+ body.booking-in-view:not(.receipt-view) .topbar {position:sticky;top:0;z-index:80;background:var(--page);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 80px 0 20px;min-height:calc(64px + env(safe-area-inset-top))}
+ .booking-panel :is(button,input,textarea,summary,select){scroll-margin-block:88px 24px}
+}
+@media(max-width:480px){
+ .booking-in-view .studio-nav{display:none}
+ .booking-in-view .owner-link{margin-left:auto}
+}
+#booking-success .success-actions>.button,#booking-details>.actions>.button {font-size:1rem;border-radius:12px;min-height:48px}
+#booking-success #chat-success,#booking-details [data-chat]{background:transparent;border:1.5px solid var(--burgundy)}
+#chat-success .studio-icon,#booking-details [data-chat] .studio-icon {height:22px;width:22px}
+.action-row .studio-icon{color:var(--burgundy);width:21px;height:21px}
+.success-summary time{font-size:1rem;line-height:1.4}
+.success-summary .studio-icon{width:24px;height:24px}
+.success-panel .studio-location-link,#booking-details>.studio-location-link{font-size:.95rem}
+#receipt-status{font-size:.8rem}
+[data-chat-unread]::after{content:attr(data-chat-unread);background:var(--accent);color:white;border-radius:99px;padding:2px 7px;font-size:.75rem}
+/* Owner workspace */
+.admin-sidebar,.admin-drawer,.admin-toolbar {background:#fff5f6}
+.admin-sidebar {padding:24px 14px}
+.admin-navigation {gap:20px}
+.admin-tab {min-height:46px;font-size:.84rem;font-weight:550;gap:11px;border-radius:12px}
+.admin-tab.active {background:var(--accent-pale);color:var(--burgundy);font-weight:700}
+.admin-tab svg {flex-shrink:0}
+.admin-content {padding:34px clamp(20px,3vw,40px)}
+.admin-page {max-width:880px}
+.admin-page>h2,.lookbook-manager-heading h2 {font:500 clamp(1.75rem,3vw,2.25rem)/1.18 var(--serif);letter-spacing:-.035em;margin:0 40px 10px 0}
+.admin-page>.muted {font-size:.88rem;line-height:1.6}
+.admin-page .muted,.stat-card span,.stat-card small {color:var(--muted)}
+.stats-row {margin:20px 0;padding:14px 0;border-color:var(--line)}
+.stat-card {padding:4px 12px}
+.stat-card span {font-size:.68rem;letter-spacing:.08em}
+.stat-card b {font:550 1.9rem/1.2 var(--serif);color:var(--burgundy)}
+.stat-card small {font-size:.74rem}
+.booking-list-controls {display:grid;gap:12px}
+.request-toolbar {display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,38%);align-items:center;gap:10px}
+.request-card {padding-block:20px}
+.request-head strong {font:550 1.27rem/1.3 var(--serif);overflow-wrap:anywhere}
+.request-head .status-pill {flex:none;max-width:50%}
+.request-card>p {font-size:.87rem;color:var(--muted);line-height:1.7;overflow-wrap:anywhere}
+.request-card .button {font-size:.84rem}
+.request-card .booking-card-actions {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.request-card .booking-card-actions>.button {width:auto;flex:1 1 120px;min-width:0}
+.booking-more {margin:0 0 0 auto;display:contents}
+.booking-more summary {width:44px;height:46px;display:grid;place-items:center;cursor:pointer;list-style:none;border:1px solid var(--line);border-radius:12px;color:var(--burgundy)}
+.booking-more summary::-webkit-details-marker {display:none}
+.booking-more[open] summary {background:var(--blush)}
+.booking-more>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:6px;flex:1 0 100%;padding-top:4px}
+.booking-more :is(.booking-card-edit,.booking-card-remove) {display:contents}
+.booking-more>div .button {min-height:44px;padding:6px 9px;gap:4px}
+@container(max-width: 330px){
+ .request-card .booking-card-actions>.button {flex-basis:90px;font-size:.77rem}
+}
+.booking-card-remove .button {color:#85445b}
+.owner-calendar-days button,.day-toggle {border-radius:12px}
+.owner-calendar-toolbar,.lookbook-manager-toolbar {gap:12px}
+.owner-calendar-week {font-size:.8rem}
+.review-link-card,.availability-card,.share-card {background:var(--page)}
+.lookbook-editor-form progress,progress {width:100%;accent-color:var(--accent)}
+.lookbook-toast,.portfolio-toast {border-radius:12px}
+@media(max-width:760px){
+ .studio-hero-copy {padding:28px 20px 0}
+ .studio-hero h1{font-size:clamp(2rem,8.8vw,3.6rem);letter-spacing:-.04em}
+ .studio-hero-copy>p {font-size:.93rem}
+ .studio-hero .hero-actions {justify-content:center;gap:4px 14px;margin-top:18px}
+ .studio-hero .studio-book {width:auto}
+ .topbar{min-height:64px}
+ .booking-in-view .studio-nav a[href="#booking"]{display:none}
+ .studio-nav{gap:14px;white-space:nowrap}
+ .owner-link{flex-shrink:0}
+ .booking-layout>.booking-panel,.booking-status .booking-panel{padding:0;border:0;box-shadow:none;background:transparent}
+ .booking-intro p {max-width:44ch;font-size:.94rem}
+ .booking-layout {gap:26px}
+ .receipt-view .booking-layout,.booking-status{margin-top:16px}
+ .receipt-brand{margin-bottom:24px;padding:6px 0 14px}
+ .receipt-view .studio-location{padding-top:20px}
+ .booking-status dl{font-size:.89rem}
+ .success-summary{padding-inline:15px}
+ .success-panel .studio-location-link{margin-top:7px}
+ .booking-status .actions .button{min-height:46px}
+ .admin-content {padding:20px}
+ .admin-toolbar {background:var(--page)}
+ .admin-drawer {padding-inline:16px}
+ .admin-tab {font-size:.91rem}
+ .stats-row {row-gap:8px}
+ .stat-card {padding:10px}
+ .field input,.field select,.field textarea,#client-search,.request-toolbar select,.lookbook-editor-form :is(input:not([type=checkbox]),select,textarea){font-size:16px}
+ .studio-location .button {width:100%}
+ .studio-location a {text-align:center}
+ .submit-row {padding-bottom:36px}
+}
+@media(max-width:560px){
+ .request-toolbar {grid-template-columns:1fr}
+ .admin-page .request-head {flex-wrap:wrap}
+ .admin-page .request-head strong{font-size:1.13rem}
+ .admin-page .status-pill {max-width:100%}
+ .lookbook-manager-heading{display:grid;grid-template-columns:1fr;gap:10px}
+ .lookbook-manager-heading h2{margin-right:0}
+ .lookbook-manager-toolbar{grid-template-columns:minmax(0,1fr)}
+ .owner-calendar-days,.owner-calendar-week {gap:1px}
+ .booking-status dl {grid-template-columns:auto minmax(0,1fr);column-gap:12px}
+ .booking-status dd {margin:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .button,.action-row,.admin-tab {transition:background-color var(--ease),color var(--ease),border-color var(--ease),transform var(--ease)}
+ .button:active:not(:disabled),.action-row:active {transform:scale(.98)}
+ dialog[open]:not(.admin-drawer),.admin-page.active,.success-panel {animation:studio-in .26s ease-out}
+ @keyframes studio-in{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-iteration-count:1!important}
+}

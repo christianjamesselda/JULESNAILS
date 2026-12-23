@@ -1,7 +1,7 @@
 :host {
-  --rose: #883c59;
-  --line: #eedce1;
-  --petal: #fae3ea;
+  --rose: var(--burgundy,#551a32);
+  --line: #eedde2;
+  --petal: var(--blush,#fbecef);
   display: block;
   color: #523642;
   font:
@@ -459,7 +459,7 @@ i:nth-child(3) {
   height: 54px;
   padding: 0;
   border: 1px solid #ffffffaa;
-  background: #883c59;
+  background: var(--rose);
   color: white;
   box-shadow:
     0 6px 24px #752b4936,
@@ -491,7 +491,7 @@ i:nth-child(3) {
   right: 20px;
   bottom: calc(max(20px, env(safe-area-inset-bottom)) + 66px);
   height: min(600px, calc(var(--vh) - 104px));
-  background: #fff8fa;
+  background: var(--page);
   box-shadow:
     0 12px 55px #69324a24,
     0 1px 8px #69324a0c;
@@ -838,9 +838,41 @@ article h3 {
 :host([compact]) .desk footer {padding-block:4px}
 :host([compact]) .desk [data-quick] {position:absolute;bottom:100%;right:8px;border:1px solid var(--line);font-size:0;gap:0;padding:8px}
 :host([compact]) .desk .history {padding-bottom:44px}
+/* Keep controls reachable inside the booking header and above the keyboard. */
+@media(max-width:760px){
+ :host([docked]) .launch[aria-expanded=false]{top:calc(10px + env(safe-area-inset-top));right:20px;bottom:auto;width:44px;height:44px}
+}
+header button,.bar button,.desk .bar button,[data-quick],.tools button,.suggest button {min-width:44px;min-height:44px}
+.tools button {border-radius:12px}
+.tools svg {width:17px;height:17px}
+.bubble {border:1px solid var(--line);box-shadow:none}
+.bubble.pink {background:var(--petal);border-color:transparent}
+.date,small {color:var(--muted)}
+header,.bar,.desk,.float {color:var(--ink)}
+.toast {border-radius:var(--radius)}
+.desk .suggest button {height:auto;flex-shrink:0}
+@media(max-width:365px){
+ header,.desk header {gap:0;padding-inline:6px}
+ .desk .avatar{display:none}
+ .identity strong {font-size:16px}
+}
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
     transition: none !important;
   }
 }
+
+.message-banner {
+ position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+ width:min(380px,calc(100vw - 28px));z-index:1700;padding:13px 20px;display:grid;gap:4px;
+ background:white;border:1px solid var(--line);box-shadow:0 6px 24px #40132220;
+ color:var(--ink);border-radius:16px;text-align:left;font-size:14px;
+}
+.message-banner b{color:var(--rose)}
+.alerts {width:min(92vw,380px);background:white;border-radius:16px}
+.alerts h2 {font:500 25px/1.2 'Playfair Display',serif;color:var(--rose);margin:0}
+.alerts p {line-height:1.55;margin:16px 0}
+.alerts button {width:100%;min-height:46px;justify-content:center;border-radius:12px}
+@media(prefers-reduced-motion:no-preference){.message-banner{animation:notify-in .2s ease-out}}
+@keyframes notify-in{from{opacity:0;translate:0 -10px}}

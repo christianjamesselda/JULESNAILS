@@ -330,6 +330,6 @@ export async function handle({ request: req, env, waitUntil }, sql) {
     config: config[0],
     bookings,
     media,
-    push: env.VAPID_PUBLIC_KEY,
+    push: env.VAPID_PRIVATE_KEY && env.JULIA_EMAIL ? env.VAPID_PUBLIC_KEY : undefined,
   });
 }

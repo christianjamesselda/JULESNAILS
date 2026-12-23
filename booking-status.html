@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Check my booking | Jules Nail Studio</title>
-  <link rel="stylesheet" href="styles.css?v=aligned" />
+  <link rel="stylesheet" href="styles.css?v=petal" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&amp;family=Playfair+Display:wght@500..700&amp;display=swap" />
   <style>
     .booking-status { width: min(100% - 32px, 620px); margin: clamp(24px, 8vw, 90px) auto; min-width: 0; }
@@ -44,12 +44,14 @@
     }
     @media (max-width: 480px) { .booking-status .actions, .change-form .actions { display: grid; } }
   </style>
+  <link rel="stylesheet" href="/studio.css?v=petal">
+  <link rel="manifest" href="/studio.webmanifest">
 </head>
 <body>
   <main class="booking-status">
-    <a href="/" class="studio-location-link">Jules Nail Studio</a>
+    
     <section class="booking-panel" aria-labelledby="status-title">
-      <h1 id="status-title">Check my booking</h1>
+      <a class="receipt-brand" href="/" aria-label="Jules Nail Studio home">Jules<span>Nail Studio</span></a><span class="status-pill" id="receipt-status" hidden></span><h1 id="status-title">Check my booking</h1>
       <p id="booking-state" role="status">Checking your booking…</p>
       <noscript><p>Enable JavaScript to check your booking, or email Jules for help.</p></noscript>
       <div id="booking-details" hidden>
@@ -57,11 +59,12 @@
         <p id="booking-cancellation-policy" class="notice" hidden></p>
         <p id="booking-change-note" role="status" hidden></p>
         <div class="actions">
-          <button type="button" class="button primary" data-chat>Message Jules</button>
-          <a class="button secondary" href="https://www.google.com/maps/search/?api=1&amp;query=Macky%20Store%2C%20Republic%20Avenue%2C%20Quezon%20City">Open in Google Maps</a>
-          <button id="booking-change" type="button" class="button secondary" aria-expanded="false" aria-controls="booking-change-form" hidden>Request a change</button>
-          <button id="booking-cancel" type="button" class="button secondary" aria-expanded="false" aria-controls="booking-cancel-form" aria-describedby="booking-cancellation-policy" hidden>Cancel booking</button>
+          <button type="button" class="button secondary" data-chat><svg aria-hidden="true" viewBox="0 0 24 24" class="studio-icon" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H10l-5 3v-3a3 3 0 0 1-2-3V7a3 3 0 0 1 3-3Z M8 11h.1m3.9 0h.1m3.9 0h.1"/></svg>Message Jules</button>
+
+          <button id="booking-change" type="button" class="action-row" aria-expanded="false" aria-controls="booking-change-form" hidden>Request a change <span data-icon="chevron-right"></span></button>
+          <button id="booking-cancel" type="button" class="action-row" aria-expanded="false" aria-controls="booking-cancel-form" aria-describedby="booking-cancellation-policy" hidden>Cancel booking <span data-icon="chevron-right"></span></button>
         </div>
+          <a class="studio-location-link" href="https://www.google.com/maps/search/?api=1&amp;query=Macky%20Store%2C%20Republic%20Avenue%2C%20Quezon%20City">View studio location <span data-icon="arrow-right"></span></a>
         <form id="booking-change-form" class="change-form" hidden>
           <h2 id="change-form-title" tabindex="-1">Request a change</h2>
           <p>Change the appointment time, the reference photo, or both. Jules will review your request.</p>
@@ -87,7 +90,7 @@
               <p class="date-status" id="calendar-status" role="status" hidden></p>
             </div>
           </div>
-          <div class="field slot-field"><span class="field-title">Available start times</span><div class="time-slots" id="change-times" role="group" aria-label="Available start times"><span class="slot-placeholder">Choose a date first</span></div></div>
+          <div class="field slot-field"><span class="field-title">Available start times</span><div class="time-slots" id="change-times" role="group" aria-label="Available start times"></div></div>
           <p class="slot-note" id="change-slots" role="status">Choose a new time only if you want to move your appointment.</p>
           <button id="clear-change-time" type="button" class="button secondary" hidden>Keep current date and time</button>
           <p id="change-photo-label">Current reference photo</p>
@@ -113,7 +116,7 @@
       </div>
       <a class="studio-location-link" href="mailto:diegajuliamay@gmail.com">Email Jules for help</a>
     </section>
-  </main>
-  <script type="module" src="lib/client/booking-status-page.js?v=cancellation-policy"></script>
-<script type="module" src="/lib/client/chat.js?v=aligned"></script></body>
+  </main><dialog id="cancel-confirm" class="booking-delete-dialog" aria-labelledby="cancel-question"><h2 id="cancel-question">Cancel this appointment?</h2><p>This releases your time slot. You’ll need a new booking to reserve it again.</p><form method="dialog" class="owner-sign-in-actions"><button class="button secondary" value="keep" autofocus>Keep booking</button><button class="button danger" value="cancel">Yes, cancel</button></form></dialog>
+  <script type="module" src="lib/client/booking-status-page.js?v=petal"></script>
+<script type="module" src="/lib/client/chat.js?v=petal"></script></body>
 </html>

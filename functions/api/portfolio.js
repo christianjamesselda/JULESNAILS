@@ -73,6 +73,17 @@ async function writePortfolio(sql, method, body) {
   if (method === 'PATCH' && typeof body.published !== 'boolean') {
     return json({ error: 'Choose whether the photo should be published.' }, 400);
   }
+  // Refresh the immutable image URL while retaining order and publication settings.
+  if (method === 'PATCH' && body.image !== undefined) {
+    const image = body.image;
+    if (typeof image !== 'string' || image.length > 2_000_000 || image.length % 4 || !jpegPattern.test(image)) {
+      return json({ error: 'Choose a JPEG under 1.5 MB after compression.' }, 400);
+    }
+    const [row] = await sql`UPDATE nail_portfolio SET id=gen_random_uuid(), image_base64=${image},
+      title=${title}, description=${description}, published=${body.published}
+      WHERE id=${body.id}::uuid RETURNING id`;
+    return row ? json(row) : json({ error: 'Photo not found.' }, 404);
+  }
   const rows = method === 'DELETE'
     ? await sql`DELETE FROM nail_portfolio WHERE id = ${body.id}::uuid RETURNING id`
     : await sql`UPDATE nail_portfolio SET title = ${title}, description = ${description},

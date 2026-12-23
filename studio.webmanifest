@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Jules Nail Studio",
+  "short_name": "Jules",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFAF8",
+  "theme_color": "#551A32",
+  "icons": [
+    {
+      "src": "/studio-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
