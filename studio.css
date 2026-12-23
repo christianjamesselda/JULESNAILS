@@ -52,7 +52,7 @@ dialog::backdrop {background:#32152366;backdrop-filter:none}
 body > footer {
   min-height:0;
   padding-block:calc(var(--chat-bottom) + 2px) calc(var(--chat-bottom) + 2px + env(safe-area-inset-bottom));
-  padding-right:max(0px, calc(var(--chat-right) + 58px - var(--gutter) + env(safe-area-inset-right)));
+  padding-right:max(0px, calc(var(--chat-right) + 48px - var(--gutter) + env(safe-area-inset-right)));
 }
 @media (min-width:1350px) { body > footer {padding-right:0} }
 @media (max-width:760px) {
@@ -145,10 +145,6 @@ body > footer {
 @media(max-width:760px){
  body.booking-in-view:not(.receipt-view) .topbar {position:sticky;top:0;z-index:80;background:var(--page);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 20px 0;min-height:calc(64px + env(safe-area-inset-top))}
  .booking-panel :is(button,input,textarea,summary,select){scroll-margin-block:88px 76px}
- /* Leave a clear corner beside the dense policy and booking controls. */
- #booking-form :is(.consent, #booking-cancellation-policy, .submit-row) {
-   margin-right:calc(56px + env(safe-area-inset-right));
- }
  #booking-form .submit-row .button {padding-inline:10px}
 }
 @media(max-width:480px){
