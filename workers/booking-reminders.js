@@ -2,10 +2,12 @@ import { getSql, sendEmail } from '../lib/shared.js';
 import { bookingEmail } from '../lib/booking-email.js';
 import { bookingSchedule } from '../lib/booking-schedule.js';
 
+import { missed } from '../lib/chat-mail.js';
 export default {
   async scheduled(_controller, env) {
     const sql = getSql(env);
     if (!sql) throw new Error('DATABASE_URL is required for booking reminders.');
+    if (_controller.cron === '* * * * *') return missed(sql, env);
     const schedule = await bookingSchedule(sql, env);
     const candidates = await sql`SELECT id FROM appointments
       WHERE status = 'confirmed'

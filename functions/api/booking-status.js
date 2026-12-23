@@ -65,7 +65,7 @@ export async function onRequest({ request, env }) {
       to_char(start_time,'HH24:MI') AS time, reference_name AS "photoName",
       ${schedule.duration('a')} AS duration, ${schedule.kind('a')} AS kind,
       (to_jsonb(a)->>'customer_cancellation_reason' IS NOT NULL) AS "cancelledByCustomer",
-      CASE WHEN ${!body.action} THEN reference_data ELSE '' END AS "photoData"
+      CASE WHEN ${!body.action} AND reference_name <> 'Jules chat.jpg' THEN reference_data ELSE '' END AS "photoData"
       FROM appointments a WHERE id=${id}::uuid`;
     if (!booking) return json({ error: 'This booking could not be found.' }, 404);
     const active = ['pending', 'confirmed'].includes(booking.status);

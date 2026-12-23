@@ -185,6 +185,9 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
       cancelLink.hidden = !result.id || Date.now() > cancellationDeadline(start);
       if (result.id) {
         statusLink.href = `booking-status.html#${encodeURIComponent(result.id)}`;
+        document.getElementById('chat-success')?.remove();
+        statusLink.insertAdjacentHTML('afterend','<button type="button" id="chat-success" class="button secondary" data-chat>Message Jules</button>');
+        document.getElementById('chat-success').dataset.booking = result.id;
         changeLink.href = `${statusLink.href}/change`;
         cancelLink.href = `${statusLink.href}/cancel`;
       }
@@ -390,6 +393,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
   }
   document.querySelectorAll('.admin-tab').forEach(tab => tab.addEventListener('click', () => activateAdminTab(tab)));
 
+  window.addEventListener('chat-booking', event => openCalendarBooking(event.detail));
   function openCalendarBooking(id) {
     const booking = adminRequests.find(row => row.id === id);
     if (!booking) return;
@@ -710,7 +714,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
           ${referenceThumbnail(row.photoData)}
           ${review}
           ${completion}
-          <div class="booking-card-actions">
+          <div class="booking-card-actions"><button type="button" class="button secondary" data-message-client="${escapeHTML(row.id)}">Message Client</button>
             ${canComplete ? `<button class="button primary booking-card-primary" type="button" data-completion="complete" data-booking="${escapeHTML(row.id)}">Mark completed &amp; email</button>` : ''}
             ${actions ? `<div class="booking-card-edit">${actions}<button class="button secondary" data-reschedule="${escapeHTML(row.id)}" type="button">Reschedule</button></div>` : ''}
             <div class="booking-card-remove">

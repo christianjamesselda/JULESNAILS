@@ -7,6 +7,7 @@
     "build:nail-3d": "esbuild scripts/nail-3d-vendor.js --bundle --format=esm --platform=browser --minify --target=es2020 --legal-comments=eof --outfile=lib/vendor/nail-3d.js"
   },
   "dependencies": {
+    "@block65/webcrypto-web-push": "^2.0.0",
     "@neondatabase/serverless": "^1.0.2",
     "embla-carousel": "8.6.0",
     "embla-carousel-auto-scroll": "8.6.0",

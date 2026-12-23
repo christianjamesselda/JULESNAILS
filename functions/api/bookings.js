@@ -20,7 +20,7 @@ async function reviewChange(sql, schedule, env, { id, changeId, action }) {
       RETURNING booking.customer_email AS email`;
     if (!booking) return json({ error: 'This change request has already been reviewed.' }, 409);
     const delivery = await sendEmail(env, booking.email, 'Jules Nail Studio booking change update',
-      'Jules was unable to approve your requested change. Your original appointment details still apply. Check your private booking link for the latest status.');
+      'Jules was unable to approve your requested change. Your original appointment details still apply. Check your private booking link for the latest status. Message Jules: https://julesnails.shop/#chat');
     return json(delivery);
   }
   if (change.date) {
