@@ -732,24 +732,49 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
             ${row.status==='pending'?actions:''}
             <button type="button" class="button secondary" data-message-client="${escapeHTML(row.id)}">Message Client</button>
             ${canComplete ? `<button class="button primary booking-card-primary" type="button" data-completion="complete" data-booking="${escapeHTML(row.id)}">Mark completed &amp; email</button>` : ''}
-            <details class="booking-more"><summary aria-label="More actions for ${escapeHTML(row.name)}"><svg width="22" height="20" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="10" r="1.7"/><circle cx="12" cy="10" r="1.7"/><circle cx="19" cy="10" r="1.7"/></svg></summary><div>
+            <button class="booking-more" type="button" popovertarget="actions-${escapeHTML(row.id)}" aria-label="More actions for ${escapeHTML(row.name)}"><svg width="22" height="20" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="10" r="1.7"/><circle cx="12" cy="10" r="1.7"/><circle cx="19" cy="10" r="1.7"/></svg></button>
+            <div class="booking-options" id="actions-${escapeHTML(row.id)}" popover="auto" role="group" aria-label="Booking actions">
             ${actions ? `<div class="booking-card-edit">${row.status==='confirmed'?actions:''}<button class="button secondary" data-reschedule="${escapeHTML(row.id)}" type="button">Reschedule</button></div>` : ''}
             <div class="booking-card-remove">
               ${actions ? `<button class="button secondary" data-status="cancelled" data-id="${escapeHTML(row.id)}" type="button">${row.status === 'pending' ? 'Decline' : 'Cancel booking'}</button>` : ''}
               <button class="button danger" data-delete-booking="${escapeHTML(row.id)}" type="button"><span data-icon="trash"></span> Delete booking</button>
             </div>
-            </div></details>
+            </div>
           </div>
         </article>`;
       }).join('');
     renderIcons(list);
-    list.querySelectorAll('.booking-more').forEach(menu=>{
-      menu.addEventListener('toggle',()=>{
-        if(menu.open) list.querySelectorAll('.booking-more[open]').forEach(other=>{if(other!==menu) other.open=false});
+    list.querySelectorAll('.booking-options').forEach(menu => {
+      const trigger = menu.previousElementSibling;
+      function positionMenu() {
+        const rect = trigger.getBoundingClientRect();
+        const viewport = window.visualViewport;
+        const top = (viewport?.offsetTop || 0) + 12;
+        const bottom = (viewport?.offsetTop || 0) + (viewport?.height || innerHeight) - 12;
+        const above = rect.top - top - 6;
+        const below = bottom - rect.bottom - 6;
+        const openUp = below < menu.querySelectorAll('button').length * 45 + 14 && above > below;
+        menu.style.right = Math.max(12, document.documentElement.clientWidth - rect.right) + 'px';
+        menu.style.maxHeight = Math.max(44, openUp ? above : below) + 'px';
+        menu.style.top = openUp ? 'auto' : rect.bottom + 6 + 'px';
+        menu.style.bottom = openUp ? document.documentElement.clientHeight - rect.top + 6 + 'px' : 'auto';
+      }
+      menu.addEventListener('beforetoggle', event => {
+        if (event.newState === 'open') positionMenu();
       });
-      menu.addEventListener('keydown',event=>{
-        if(event.key==='Escape' && menu.open){event.preventDefault();menu.open=false;menu.querySelector('summary').focus()}
+      menu.addEventListener('toggle', () => {
+        if (!menu.matches(':popover-open')) return;
+        const controller = new AbortController();
+        const options = {signal: controller.signal, capture: true};
+        menu.addEventListener('beforetoggle', () => controller.abort(), {once:true});
+        window.addEventListener('resize', positionMenu, options);
+        document.addEventListener('scroll', event => {
+          if (!menu.contains(event.target)) menu.hidePopover();
+        }, options);
       });
+      menu.addEventListener('click', event => {
+        if (event.target.closest('button')) menu.hidePopover();
+      }, true);
     });
     list.querySelectorAll('[data-completion]').forEach(button => button.addEventListener('click', async () => {
       button.disabled = true;

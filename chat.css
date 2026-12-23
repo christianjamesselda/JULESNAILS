@@ -59,7 +59,6 @@ select {
 textarea {
   resize: vertical;
 }
-.launch,
 .float,
 .toast {
   position: fixed;
@@ -68,12 +67,6 @@ textarea {
   z-index: 1500;
   box-shadow: 0 10px 45px #6a28452b;
 }
-.launch {
-  border-radius: 32px;
-  padding: 12px 20px;
-  background: #fff6f8;
-}
-.launch b:not(:empty),
 .rose,
 .toast {
   background: var(--rose);
@@ -433,12 +426,6 @@ i:nth-child(3) {
     border-radius: 0;
     padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   }
-  .launch {
-    right: 12px;
-    bottom: calc(76px + env(safe-area-inset-bottom));
-    font-size: 13px;
-    padding: 9px 14px;
-  }
   input,
   textarea,
   select {
@@ -450,43 +437,83 @@ i:nth-child(3) {
   }
 }
 
+/* Floating chat control. Keep the hit area independent of the artwork. */
 .launch {
+  --edge: 28px;
+  position: fixed;
+  z-index: 1500;
+  right: calc(var(--edge) + env(safe-area-inset-right));
+  bottom: calc(var(--edge) + env(safe-area-inset-bottom) + var(--lift, 0px));
   display: grid;
   place-items: center;
-  right: 20px;
-  bottom: max(20px, env(safe-area-inset-bottom));
-  width: 54px;
-  height: 54px;
+  width: 48px;
+  height: 48px;
   padding: 0;
-  border: 1px solid #ffffffaa;
-  background: var(--rose);
-  color: white;
-  box-shadow:
-    0 6px 24px #752b4936,
-    0 1px 4px #60253e22;
+  border: 0;
+  border-radius: 0;
+  transition: none;
+  color: #803650;
+  background: transparent;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
-.launch:hover,
-.send:hover {
-  background: #732e4a;
-}
+.launch:hover { background: transparent; }
+.launch:focus-visible { outline-offset: 2px; }
 .launch svg {
-  width: 25px;
-  height: 25px;
+  width: 36px;
+  height: 36px;
+  pointer-events: none;
+  transition: transform 250ms ease-out;
 }
-.launch[aria-expanded='true'] svg:first-child,
-.launch[aria-expanded='false'] svg:nth-child(2) {
-  display: none;
+.launch :is(.message-mark, .close-mark) {
+  transform-origin: 18px 18px;
+  transition: transform 250ms ease-out, opacity 250ms ease-out;
 }
+.launch .close-mark, .launch[aria-expanded=true] .message-mark {
+  opacity: 0;
+  transform: scale(.65) rotate(-40deg);
+}
+.launch[aria-expanded=true] {
+  bottom: calc(var(--edge) + env(safe-area-inset-bottom));
+}
+.launch[aria-expanded=true] .close-mark {
+  opacity: 1;
+  transform: none;
+}
+.launch[aria-expanded=false] .sparkle {
+  transform-origin: 29px 7px;
+  animation: twinkle 6s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 88%, 100% { transform: none; }
+  92% { transform: scale(.8) rotate(-8deg); }
+  96% { transform: scale(1.08) rotate(6deg); }
+}
+@media (hover: hover) {
+  .launch:hover svg { transform: translateY(-2px) scale(1.08); }
+}
+.launch:active svg { transform: scale(.95); }
 .launch b:not(:empty) {
   position: absolute;
-  right: -4px;
-  top: -5px;
-  background: #fff;
-  color: var(--rose);
-  border: 1px solid var(--line);
-  padding: 1px 6px;
-  font-size: 12px;
+  top: -3px;
+  right: 62%;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 12px;
+  background: #ba405b;
+  color: white;
+  font: 700 11px/18px Manrope, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
+@media (max-width: 760px) {
+  .launch { --edge: 20px; }
+  .launch svg { width: 32px; height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .launch:hover svg, .launch:active svg { transform: none; }
+}
+.send:hover { background: #732e4a; }
 .float {
   right: 20px;
   bottom: calc(max(20px, env(safe-area-inset-bottom)) + 66px);
@@ -656,12 +683,6 @@ article h3 {
   }
 }
 @media (max-width: 600px) {
-  .launch {
-    right: 14px;
-    bottom: calc(14px + env(safe-area-inset-bottom));
-    width: 49px;
-    height: 49px;
-  }
   .float {
     inset: calc(var(--top) + var(--vh) - min(620px, var(--vh) - 88px) - 74px - env(safe-area-inset-bottom))
       10px auto auto;
@@ -769,7 +790,7 @@ article h3 {
     );
   }
   .launch[aria-expanded='true'] {
-    top: calc(var(--top) + var(--vh) - 63px - env(safe-area-inset-bottom));
+    top: calc(var(--top) + var(--vh) - 68px - env(safe-area-inset-bottom));
     bottom: auto;
   }
 }
@@ -822,8 +843,6 @@ article h3 {
 .desk .bar {align-items:center}
 .desk .bar textarea {max-height: min(92px,calc(var(--vh) * .14))}
 .desk .bar button {width:40px;height:40px;padding:0}
-.launch {width:48px;height:48px;border:0;border-radius:50%;box-shadow:0 4px 16px #67264229}
-.launch svg {height:23px;width:23px}
 .float header .avatar {display:none}
 .float .identity {padding-left:4px}
 @container(max-width:580px){
@@ -838,10 +857,6 @@ article h3 {
 :host([compact]) .desk footer {padding-block:4px}
 :host([compact]) .desk [data-quick] {position:absolute;bottom:100%;right:8px;border:1px solid var(--line);font-size:0;gap:0;padding:8px}
 :host([compact]) .desk .history {padding-bottom:44px}
-/* Keep controls reachable inside the booking header and above the keyboard. */
-@media(max-width:760px){
- :host([docked]) .launch[aria-expanded=false]{top:calc(10px + env(safe-area-inset-top));right:20px;bottom:auto;width:44px;height:44px}
-}
 header button,.bar button,.desk .bar button,[data-quick],.tools button,.suggest button {min-width:44px;min-height:44px}
 .tools button {border-radius:12px}
 .tools svg {width:17px;height:17px}

@@ -47,7 +47,15 @@ dialog::backdrop {background:#32152366;backdrop-filter:none}
 .portfolio-photo img,.lookbook-view-photo img {object-fit:cover}
 .studio-location {padding-block:32px}
 .studio-location address {font-size:.93rem;line-height:1.65}
-footer {padding-bottom:max(74px,env(safe-area-inset-bottom))}
+body > footer {
+  min-height:96px;
+  padding:16px max(0px, calc(86px - var(--gutter) + env(safe-area-inset-right))) calc(16px + env(safe-area-inset-bottom)) 0;
+}
+@media (min-width:1350px) { body > footer {padding-right:0} }
+@media (max-width:760px) {
+  body > footer {min-height:88px;gap:6px;padding:12px calc(56px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) 0}
+  body > footer .footer-actions {gap:4px}
+}
 .satisfaction-shell {width:min(1088px,100% - 2 * var(--gutter));margin-block:clamp(18px,4vw,54px)}
 .love-notes-heading h1 {letter-spacing:-.045em;line-height:1.1}
 .satisfaction-paper {box-shadow:var(--shadow)}
@@ -125,9 +133,19 @@ footer {padding-bottom:max(74px,env(safe-area-inset-bottom))}
 
 #booking-success-title {max-width:17ch}
 .receipt-view .success-actions {margin-top:22px}
+@media (min-width:761px) and (max-width:1280px) {
+  .booking-layout .booking-panel:has(#booking-form:not([hidden])) {
+    padding-right:max(clamp(18px,3.5vw,38px),calc(82px - var(--gutter) + env(safe-area-inset-right)));
+  }
+}
 @media(max-width:760px){
- body.booking-in-view:not(.receipt-view) .topbar {position:sticky;top:0;z-index:80;background:var(--page);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 80px 0 20px;min-height:calc(64px + env(safe-area-inset-top))}
- .booking-panel :is(button,input,textarea,summary,select){scroll-margin-block:88px 24px}
+ body.booking-in-view:not(.receipt-view) .topbar {position:sticky;top:0;z-index:80;background:var(--page);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 20px 0;min-height:calc(64px + env(safe-area-inset-top))}
+ .booking-panel :is(button,input,textarea,summary,select){scroll-margin-block:88px 76px}
+ /* Leave a clear corner beside the dense policy and booking controls. */
+ #booking-form :is(.consent, #booking-cancellation-policy, .submit-row) {
+   margin-right:calc(56px + env(safe-area-inset-right));
+ }
+ #booking-form .submit-row .button {padding-inline:10px}
 }
 @media(max-width:480px){
  .booking-in-view .studio-nav{display:none}
@@ -166,19 +184,31 @@ footer {padding-bottom:max(74px,env(safe-area-inset-bottom))}
 .request-head .status-pill {flex:none;max-width:50%}
 .request-card>p {font-size:.87rem;color:var(--muted);line-height:1.7;overflow-wrap:anywhere}
 .request-card .button {font-size:.84rem}
-.request-card .booking-card-actions {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.request-card .booking-card-actions>.button {width:auto;flex:1 1 120px;min-width:0}
-.booking-more {margin:0 0 0 auto;display:contents}
-.booking-more summary {width:44px;height:46px;display:grid;place-items:center;cursor:pointer;list-style:none;border:1px solid var(--line);border-radius:12px;color:var(--burgundy)}
-.booking-more summary::-webkit-details-marker {display:none}
-.booking-more[open] summary {background:var(--blush)}
-.booking-more>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:6px;flex:1 0 100%;padding-top:4px}
-.booking-more :is(.booking-card-edit,.booking-card-remove) {display:contents}
-.booking-more>div .button {min-height:44px;padding:6px 9px;gap:4px}
-@container(max-width: 330px){
- .request-card .booking-card-actions>.button {flex-basis:90px;font-size:.77rem}
+.request-card .booking-card-actions {display:flex;align-items:stretch;gap:8px;flex-wrap:nowrap}
+.request-card .booking-card-actions>.button {width:auto;flex:1 1 0;min-width:0;border-radius:12px}
+.booking-more {
+  flex:none;min-height:46px;width:44px;display:grid;place-items:center;cursor:pointer;
+  padding:0;border:1px solid var(--line);border-radius:12px;color:var(--burgundy);background:var(--paper)
 }
-.booking-card-remove .button {color:#85445b}
+.booking-more:hover,.booking-more:has(+ :popover-open) {background:var(--blush);border-color:#dcadbd}
+.booking-options {
+  position:fixed;inset:auto;margin:0;box-sizing:border-box;width:min(226px,100vw - 24px);
+  padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--paper);
+  box-shadow:0 6px 24px #4013221c;overflow:auto;overscroll-behavior:contain;
+}
+.booking-options :is(.booking-card-edit,.booking-card-remove) {display:block;margin:0}
+.booking-options .button {
+  justify-content:flex-start;text-align:left;display:flex;width:100%;min-height:44px;
+  padding:9px 12px;gap:8px;font-size:.87rem;font-weight:550;border:none;
+  border-radius:9px;background:transparent;box-shadow:none;color:var(--burgundy)
+}
+.booking-options .button:hover {background:var(--blush)}
+.booking-options .booking-card-remove .button {color:#96384c}
+.booking-options .booking-card-edit + .booking-card-remove {border-top:1px solid var(--line)}
+.booking-options .studio-icon {order:1;margin-left:auto;width:17px;height:17px}
+@container(max-width: 330px){
+ .request-card .booking-card-actions>.button {padding-inline:5px;font-size:.77rem}
+}
 .owner-calendar-days button,.day-toggle {border-radius:12px}
 .owner-calendar-toolbar,.lookbook-manager-toolbar {gap:12px}
 .owner-calendar-week {font-size:.8rem}
