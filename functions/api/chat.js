@@ -50,7 +50,9 @@ async function deliverAlert(sql, env, subscription, recipient) {
         subject: 'mailto:' + env.JULIA_EMAIL.trim(),
       },
     );
-    const res = await fetch(subscription.endpoint, { ...payload, redirect: 'error' });
+    // Pages supports manual redirects without a compatibility flag. Never forward
+    // the subscription payload or authorization to a redirect destination.
+    const res = await fetch(subscription.endpoint, { ...payload, redirect: 'manual' });
     if (res.ok) return true;
     console.warn('Chat push rejected', res.status);
     if ([404, 410].includes(res.status)) {
@@ -223,7 +225,7 @@ export async function handle({ request: req, env, waitUntil }, sql) {
       WHERE endpoint=${b.endpoint} AND thread IS NOT DISTINCT FROM ${target}::uuid`;
     if (!row) return json({error:'Please enable notifications again on this device.'}, 404);
     const sent = await deliverAlert(sql, env, row.subscription, owner ? 'test-owner' : 'test-client');
-    return sent ? json({ok:true}) : json({error:'Push delivery failed. Turn notifications off and on again, then retry.'}, 502);
+    return sent ? json({ok:true}) : json({error:'Push delivery failed. Turn notifications off and on again, then retry.'}, 424);
   }
   if (a === 'subscribe') {
     const s = b.subscription;
