@@ -3,3 +3,9 @@
 
 /index
   Cache-Control: no-cache
+
+/booking-status
+  Cache-Control: no-cache
+
+/chat-sw.js
+  Cache-Control: no-cache

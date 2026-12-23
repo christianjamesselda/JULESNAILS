@@ -443,7 +443,7 @@ i:nth-child(3) {
   position: fixed;
   z-index: 1500;
   right: calc(var(--edge) + env(safe-area-inset-right));
-  bottom: calc(var(--edge) + env(safe-area-inset-bottom) + var(--lift, 0px));
+  bottom: calc(var(--edge) + env(safe-area-inset-bottom));
   display: grid;
   place-items: center;
   width: 48px;
@@ -472,9 +472,6 @@ i:nth-child(3) {
 .launch .close-mark, .launch[aria-expanded=true] .message-mark {
   opacity: 0;
   transform: scale(.65) rotate(-40deg);
-}
-.launch[aria-expanded=true] {
-  bottom: calc(var(--edge) + env(safe-area-inset-bottom));
 }
 .launch[aria-expanded=true] .close-mark {
   opacity: 1;
@@ -888,6 +885,6 @@ header,.bar,.desk,.float {color:var(--ink)}
 .alerts {width:min(92vw,380px);background:white;border-radius:16px}
 .alerts h2 {font:500 25px/1.2 'Playfair Display',serif;color:var(--rose);margin:0}
 .alerts p {line-height:1.55;margin:16px 0}
-.alerts button {width:100%;min-height:46px;justify-content:center;border-radius:12px}
+.alerts button {margin-top:6px;width:100%;min-height:46px;justify-content:center;border-radius:12px}
 @media(prefers-reduced-motion:no-preference){.message-banner{animation:notify-in .2s ease-out}}
 @keyframes notify-in{from{opacity:0;translate:0 -10px}}

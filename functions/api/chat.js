@@ -39,25 +39,36 @@ async function mediaUrl(secret, id, owner, expires) {
     encodeURIComponent(btoa(String.fromCharCode(...new Uint8Array(mac))))
   );
 }
+async function deliverAlert(sql, env, subscription, recipient) {
+  try {
+    const payload = await buildPushPayload(
+      { data: recipient, options: { ttl: 3600, urgency: 'high' } },
+      subscription,
+      {
+        publicKey: env.VAPID_PUBLIC_KEY.trim(),
+        privateKey: env.VAPID_PRIVATE_KEY.trim(),
+        subject: 'mailto:' + env.JULIA_EMAIL.trim(),
+      },
+    );
+    const res = await fetch(subscription.endpoint, { ...payload, redirect: 'error' });
+    if (res.ok) return true;
+    console.warn('Chat push rejected', res.status);
+    if ([404, 410].includes(res.status)) {
+      await sql`DELETE FROM chat_push WHERE endpoint=${subscription.endpoint}`;
+    }
+  } catch (error) {
+    console.warn('Chat push failed', error.name);
+  }
+  return false;
+}
+
 async function push(sql, env, id, studio) {
-  if (!env.VAPID_PRIVATE_KEY) return;
-  const subs =
-    await sql`SELECT subscription FROM chat_push WHERE thread IS NOT DISTINCT FROM ${studio ? id : null}::uuid LIMIT 20`;
-  await Promise.allSettled(
-    subs.map(async ({ subscription: s }) => {
-      const payload = await buildPushPayload(
-        { data: studio ? 'client' : 'owner', options: { ttl: 300 } },
-        s,
-        {
-          publicKey: env.VAPID_PUBLIC_KEY,
-          privateKey: env.VAPID_PRIVATE_KEY,
-          subject: 'mailto:' + env.JULIA_EMAIL,
-        },
-      );
-      const res = await fetch(s.endpoint, { ...payload, redirect: 'error' });
-      if ([404, 410].includes(res.status)) await sql`DELETE FROM chat_push WHERE endpoint=${s.endpoint}`;
-    }),
-  );
+  const subs = await sql`SELECT subscription FROM chat_push
+    WHERE thread IS NOT DISTINCT FROM ${studio ? id : null}::uuid`;
+  for (let i = 0; i < subs.length; i += 5) {
+    await Promise.all(subs.slice(i, i + 5).map(({subscription}) =>
+      deliverAlert(sql, env, subscription, studio ? 'client' : 'owner')));
+  }
 }
 // Canvas normalizes all inputs to baseline JPEG. Check segment boundaries and dimensions.
 function jpeg(s, max, edge) {
@@ -200,9 +211,25 @@ export async function handle({ request: req, env, waitUntil }, sql) {
       await sql`SELECT customer_name,lower(trim(customer_email)) email FROM appointments WHERE id=${b.booking}`;
     return r ? json({ id: await threadFor(sql, r.email, r.customer_name) }) : invalid();
   }
+  if (a === 'test-push' || a === 'unsubscribe') {
+    if (typeof b.endpoint !== 'string' || b.endpoint.length > 3000) return invalid();
+    const target = owner ? null : id;
+    if (a === 'unsubscribe') {
+      await sql`DELETE FROM chat_push WHERE endpoint=${b.endpoint} AND thread IS NOT DISTINCT FROM ${target}::uuid`;
+      return json({ok:true});
+    }
+    if (!(await limit(sql, 'push-test:' + b.endpoint, 3))) return busy();
+    const [row] = await sql`SELECT subscription FROM chat_push
+      WHERE endpoint=${b.endpoint} AND thread IS NOT DISTINCT FROM ${target}::uuid`;
+    if (!row) return json({error:'Please enable notifications again on this device.'}, 404);
+    const sent = await deliverAlert(sql, env, row.subscription, owner ? 'test-owner' : 'test-client');
+    return sent ? json({ok:true}) : json({error:'Push delivery failed. Turn notifications off and on again, then retry.'}, 502);
+  }
   if (a === 'subscribe') {
-    const s = b.subscription,
-      url = new URL(s.endpoint);
+    const s = b.subscription;
+    if (!s?.keys?.auth || !s.keys.p256dh || typeof s.endpoint !== 'string') return invalid();
+    let url;
+    try { url = new URL(s.endpoint); } catch { return invalid(); }
     if (
       !/^https:\/\/(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)$/.test(
         url.origin,
@@ -298,7 +325,7 @@ export async function handle({ request: req, env, waitUntil }, sql) {
       return invalid();
     const [r] =
       await sql`SELECT chat_send(${id},${owner},${b.nonce},${b.body.trim()},${b.reply || null},${b.images}::uuid[],${Number(env.CHAT_DELAY_MINUTES) || 5}) mid`;
-    if (r.mid && env.VAPID_PRIVATE_KEY) waitUntil(push(sql, env, id, owner));
+    if (r.mid && env.VAPID_PRIVATE_KEY) waitUntil(push(sql, env, id, owner).catch(e => console.warn('Chat push lookup failed', e.name)));
     return json({ ok: true });
   }
   if (a !== 'sync') return invalid();
@@ -330,6 +357,6 @@ export async function handle({ request: req, env, waitUntil }, sql) {
     config: config[0],
     bookings,
     media,
-    push: env.VAPID_PRIVATE_KEY && env.JULIA_EMAIL ? env.VAPID_PUBLIC_KEY : undefined,
+    push: env.VAPID_PRIVATE_KEY && env.JULIA_EMAIL ? env.VAPID_PUBLIC_KEY?.trim() : undefined,
   });
 }
