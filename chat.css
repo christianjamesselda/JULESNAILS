@@ -439,11 +439,10 @@ i:nth-child(3) {
 
 /* Floating chat control. Keep the hit area independent of the artwork. */
 .launch {
-  --edge: 28px;
   position: fixed;
   z-index: 1500;
-  right: calc(var(--edge) + env(safe-area-inset-right));
-  bottom: calc(var(--edge) + env(safe-area-inset-bottom));
+  right: calc(var(--chat-right, 28px) + env(safe-area-inset-right));
+  bottom: calc(var(--chat-bottom, 12px) + env(safe-area-inset-bottom));
   display: grid;
   place-items: center;
   width: 48px;
@@ -504,7 +503,6 @@ i:nth-child(3) {
   pointer-events: none;
 }
 @media (max-width: 760px) {
-  .launch { --edge: 20px; }
   .launch svg { width: 32px; height: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -787,7 +785,7 @@ article h3 {
     );
   }
   .launch[aria-expanded='true'] {
-    top: calc(var(--top) + var(--vh) - 68px - env(safe-area-inset-bottom));
+    top: calc(var(--top) + var(--vh) - 48px - var(--chat-bottom, 8px) - env(safe-area-inset-bottom));
     bottom: auto;
   }
 }

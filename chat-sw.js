@@ -4,13 +4,11 @@ self.addEventListener('activate', event => event.waitUntil(self.clients.claim())
 
 self.addEventListener('push', event => {
   const type = event.data?.text() || 'client';
-  const test = type.startsWith('test-');
-  const owner = type === 'owner' || type === 'test-owner';
+  const owner = type === 'owner';
   const destination = owner ? 'inbox' : 'chat';
   event.waitUntil(self.registration.showNotification('Jules Nail Studio', {
-    body: test ? 'Test received. Your message alerts are working.' :
-      owner ? 'New client message' : 'Jules sent you a message',
-    tag: 'jules-' + (test ? 'test-' : '') + destination,
+    body: owner ? 'New client message' : 'Jules sent you a message',
+    tag: 'jules-' + destination,
     renotify: true,
     data: destination,
   }));

@@ -213,19 +213,11 @@ export async function handle({ request: req, env, waitUntil }, sql) {
       await sql`SELECT customer_name,lower(trim(customer_email)) email FROM appointments WHERE id=${b.booking}`;
     return r ? json({ id: await threadFor(sql, r.email, r.customer_name) }) : invalid();
   }
-  if (a === 'test-push' || a === 'unsubscribe') {
+  if (a === 'unsubscribe') {
     if (typeof b.endpoint !== 'string' || b.endpoint.length > 3000) return invalid();
-    const target = owner ? null : id;
-    if (a === 'unsubscribe') {
-      await sql`DELETE FROM chat_push WHERE endpoint=${b.endpoint} AND thread IS NOT DISTINCT FROM ${target}::uuid`;
-      return json({ok:true});
-    }
-    if (!(await limit(sql, 'push-test:' + b.endpoint, 3))) return busy();
-    const [row] = await sql`SELECT subscription FROM chat_push
-      WHERE endpoint=${b.endpoint} AND thread IS NOT DISTINCT FROM ${target}::uuid`;
-    if (!row) return json({error:'Please enable notifications again on this device.'}, 404);
-    const sent = await deliverAlert(sql, env, row.subscription, owner ? 'test-owner' : 'test-client');
-    return sent ? json({ok:true}) : json({error:'Push delivery failed. Turn notifications off and on again, then retry.'}, 424);
+    await sql`DELETE FROM chat_push WHERE endpoint=${b.endpoint}
+      AND thread IS NOT DISTINCT FROM ${owner ? null : id}::uuid`;
+    return json({ok:true});
   }
   if (a === 'subscribe') {
     const s = b.subscription;
