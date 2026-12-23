@@ -150,10 +150,48 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:is([type="ch
 .success-panel > p { margin: 0; max-width: 48ch; color: var(--muted); font-size: .9rem; line-height: 1.55; }
 .success-summary { display: grid; gap: 3px; margin-block: 18px; padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--page); color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
 .success-summary time { color: var(--ink); font-weight: 750; }
-.success-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Keep related actions aligned when a deadline hides one of them. */
+.success-actions, .booking-status #booking-details .actions,
+.request-actions, .owner-sign-in-actions, .request-card .booking-card-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  align-items: stretch;
+}
+:is(.success-actions, #booking-details .actions, .request-actions, .owner-sign-in-actions, .booking-card-actions) > .button {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 8px;
+  text-align: center;
+  text-wrap: balance;
+  font-size: .8125rem;
+  line-height: 1.35;
+  gap: 6px;
+  border-radius: 12px;
+}
+:is(.success-actions, #booking-details .actions, .request-actions, .owner-sign-in-actions, .booking-card-actions) > .button:nth-child(odd of .button:not([hidden])):nth-last-child(1 of .button:not([hidden])) {
+  grid-column: 1 / -1;
+}
+#success-change-link, #success-cancel-link, #booking-change, #booking-cancel {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+#success-cancel-link, #booking-cancel { color: #903952; }
+:is(#success-cancel-link,#success-change-link,#booking-cancel,#booking-change):hover { background: var(--page); }
+.success-panel .success-summary { padding: 17px; border-radius: 14px; gap: 5px; border: 0; }
+.success-panel .success-actions + .studio-location-link { margin-top: 8px; display: flex; justify-content: center; border-top: 1px solid var(--line); padding-top: 12px; }
+.request-card .booking-card-actions > :is(.booking-card-edit,.booking-card-remove) {
+  display: grid; grid-column: 1/-1; grid-template-columns: repeat(auto-fit,minmax(min(100%, 9rem),1fr)); gap: 9px; margin: 0;
+}
+.request-card .booking-card-actions > div .button { border-radius:12px; min-height:44px; }
+@media(max-width: 365px) {
+  .success-actions, .booking-status #booking-details .actions, .request-card .booking-card-actions, .request-actions, .owner-sign-in-actions { grid-template-columns: 1fr; }
+}
 .success-panel .studio-location-link { margin-top: 14px; min-height: 44px; align-items: center; }
 @media (max-width: 480px) {
-  .success-actions { display: grid; }
+  .success-actions .button { font-size: 12px; }
 }
 
 footer { width: min(1176px, calc(100% - 64px)); min-height: 82px; margin: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--line); color: var(--ink); font-size: 13px; }
@@ -525,5 +563,39 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
   .date-strip { gap: 6px; }
   .date-arrow { width: 34px; }
 }
-@media(min-width:960px){#admin-dialog:has([data-page="messages"].active){width:min(96vw,1440px);max-width:96vw}#admin-dialog:has([data-page="messages"].active) .admin-content{padding-inline:24px}}
+/* The inbox owns its scroll areas. Keep the composer inside the visual viewport. */
+#admin-dialog:has([data-page="messages"].active) {
+  width: min(96vw,1440px);
+  height: min(86dvh,820px,var(--chat-height,100dvh));
+  max-height: none;
+  overflow: hidden;
+}
+#admin-dialog:has([data-page="messages"].active) .admin-shell {
+  height: 100%; min-height: 0; grid-template-rows: minmax(0,1fr); padding-bottom: 0;
+}
+#admin-dialog:has([data-page="messages"].active) .admin-sidebar { overflow:auto; }
+#admin-dialog .admin-content:has([data-page="messages"].active) {
+  min-height:0; padding: 18px 22px 22px;
+}
+#admin-dialog [data-page="messages"].active {
+  display: grid; grid-template-rows:auto minmax(0,1fr); height:100%; min-height:0;
+}
+#admin-dialog [data-page="messages"] h2 { font-size:27px; margin:0 42px 14px 0; }
+#inbox { min-height:0; min-width:0; }
+#chat-count:not(:empty) { margin-left:auto; background:var(--accent-dark); color:white; border-radius:12px; padding:2px 7px; }
+@media(max-width:760px), (max-height:520px) {
+  #admin-dialog:has([data-page="messages"].active) {
+    inset:var(--chat-offset,0px) 0 auto; margin:0; width:100%; height:var(--chat-height,100dvh);
+  }
+  #admin-dialog .admin-content:has([data-page="messages"].active) { padding:8px 10px max(10px,env(safe-area-inset-bottom)); }
+  #admin-dialog [data-page="messages"] h2 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  #admin-dialog [data-page="messages"].active { grid-template-rows:minmax(0,1fr); }
+}
+@media(max-width:760px) {
+  #admin-dialog:has([data-page="messages"].active) .admin-shell { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
+  #admin-dialog:has([data-page="messages"].active) .admin-toolbar { min-height:46px; padding:2px 10px; }
+}
+@media(min-width:761px) and (max-height:520px) {
+  #admin-dialog .admin-content:has([data-page="messages"].active) { padding-right:68px; }
+}
 @media(max-width:600px){html:has(.chat-open),body:has(.chat-open){overflow:hidden}}

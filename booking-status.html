@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Check my booking | Jules Nail Studio</title>
-  <link rel="stylesheet" href="styles.css?v=uniform-field-focus" />
+  <link rel="stylesheet" href="styles.css?v=aligned" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&amp;family=Playfair+Display:wght@500..700&amp;display=swap" />
   <style>
     .booking-status { width: min(100% - 32px, 620px); margin: clamp(24px, 8vw, 90px) auto; min-width: 0; }
@@ -46,7 +46,7 @@
   </style>
 </head>
 <body>
-  <main class="booking-status"><button type="button" class="button secondary" data-chat>Message Jules</button>
+  <main class="booking-status">
     <a href="/" class="studio-location-link">Jules Nail Studio</a>
     <section class="booking-panel" aria-labelledby="status-title">
       <h1 id="status-title">Check my booking</h1>
@@ -57,9 +57,10 @@
         <p id="booking-cancellation-policy" class="notice" hidden></p>
         <p id="booking-change-note" role="status" hidden></p>
         <div class="actions">
-          <button id="booking-change" type="button" class="button primary" aria-expanded="false" aria-controls="booking-change-form" hidden>Request a change</button>
-          <button id="booking-cancel" type="button" class="button secondary" aria-expanded="false" aria-controls="booking-cancel-form" aria-describedby="booking-cancellation-policy" hidden>Cancel booking</button>
+          <button type="button" class="button primary" data-chat>Message Jules</button>
           <a class="button secondary" href="https://www.google.com/maps/search/?api=1&amp;query=Macky%20Store%2C%20Republic%20Avenue%2C%20Quezon%20City">Open in Google Maps</a>
+          <button id="booking-change" type="button" class="button secondary" aria-expanded="false" aria-controls="booking-change-form" hidden>Request a change</button>
+          <button id="booking-cancel" type="button" class="button secondary" aria-expanded="false" aria-controls="booking-cancel-form" aria-describedby="booking-cancellation-policy" hidden>Cancel booking</button>
         </div>
         <form id="booking-change-form" class="change-form" hidden>
           <h2 id="change-form-title" tabindex="-1">Request a change</h2>
@@ -114,5 +115,5 @@
     </section>
   </main>
   <script type="module" src="lib/client/booking-status-page.js?v=cancellation-policy"></script>
-<script type="module" src="/lib/client/chat.js?v=concierge"></script></body>
+<script type="module" src="/lib/client/chat.js?v=aligned"></script></body>
 </html>

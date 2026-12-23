@@ -806,6 +806,38 @@ article h3 {
   max-height: 50px;
   overflow: auto;
 }
+
+:host(#inbox) .desk {height:100%;min-height:0}
+.desk main {min-height:0;overflow:hidden}
+.desk header,.desk footer {flex:none}
+.desk .history {min-height:0;overflow-y:auto}
+.desk .card:not(:empty) {display:flex;align-items:center;padding:8px 14px;background:#fff9fb}
+.desk .card>div {display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;align-items:center;column-gap:8px}
+.desk .card br {display:none}
+.desk .card button {grid-column:2;grid-row:1/3;align-self:center}
+.desk footer {position:relative;padding:10px 14px}
+.desk .suggest {position:absolute;left:12px;right:12px;bottom:100%;background:white;box-shadow:0 -5px 20px #76315316;border:1px solid var(--line);border-radius:14px;padding:8px;z-index:4}
+.desk .quote button {height:34px;min-height:34px}
+.desk textarea {max-height:min(100px,15dvh)}
+.desk .bar {align-items:center}
+.desk .bar textarea {max-height: min(92px,calc(var(--vh) * .14))}
+.desk .bar button {width:40px;height:40px;padding:0}
+.launch {width:48px;height:48px;border:0;border-radius:50%;box-shadow:0 4px 16px #67264229}
+.launch svg {height:23px;width:23px}
+.float header .avatar {display:none}
+.float .identity {padding-left:4px}
+@container(max-width:580px){
+ .desk header {padding:8px}
+ .desk footer {padding:8px}
+ .desk .identity strong {font-size:16px}
+ .desk .avatar {height:32px;width:32px;font-size:18px}
+ .desk .card button {padding-inline:8px}
+}
+:host([compact]) .desk .card {display:none}
+:host([compact]) .desk header {padding-block:3px}
+:host([compact]) .desk footer {padding-block:4px}
+:host([compact]) .desk [data-quick] {position:absolute;bottom:100%;right:8px;border:1px solid var(--line);font-size:0;gap:0;padding:8px}
+:host([compact]) .desk .history {padding-bottom:44px}
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
