@@ -241,6 +241,10 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
   const drawer = document.getElementById('admin-drawer');
   const menuButton = document.getElementById('admin-menu');
   const ownerNavigation = document.getElementById('admin-navigation');
+  const ownerMenu = ownerNavigation.querySelector('.admin-nav');
+  const ownerTabs = [...ownerMenu.querySelectorAll('.admin-tab')];
+  const shortcuts = ['requests', 'calendar', 'messages', 'portfolio']
+    .map(name => ownerMenu.querySelector(`[data-tab="${name}"]`));
   const compactDashboard = matchMedia('(max-width: 760px)');
   const ownerButton = document.getElementById('admin-open');
   const signInDialog = document.getElementById('owner-sign-in');
@@ -254,19 +258,29 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
   function placeOwnerNavigation() {
     const host = compactDashboard.matches ? drawer : sidebar;
     if (ownerNavigation.parentElement === host) return;
-    const focused = ownerNavigation.contains(document.activeElement) || drawer.open;
+    const focused = ownerNavigation.contains(document.activeElement)
+      || menuButton.parentElement.contains(document.activeElement) || drawer.open;
     if (drawer.open) {
       drawer.close();
       menuButton.setAttribute('aria-expanded', 'false');
     }
     host.append(ownerNavigation);
+    // Move the original controls so deep links, unread counts and active state stay in sync.
+    if (compactDashboard.matches) menuButton.before(...shortcuts);
+    else ownerMenu.append(...ownerTabs);
     if (dialog.open && focused) {
-      const target = compactDashboard.matches ? menuButton : ownerNavigation.querySelector('[aria-current="page"]');
+      const active = ownerTabs.find(tab => tab.classList.contains('active'));
+      const target = compactDashboard.matches && !shortcuts.includes(active) ? menuButton : active;
       target?.focus({ preventScroll: true });
     }
   }
   compactDashboard.addEventListener('change', placeOwnerNavigation);
   placeOwnerNavigation();
+  // Give the conversation the available height when the phone keyboard opens.
+  const viewport = window.visualViewport;
+  viewport?.addEventListener('resize', () => {
+    dialog.classList.toggle('keyboard-open', viewport.scale === 1 && innerHeight - viewport.height > 100);
+  });
   menuButton.addEventListener('click', () => {
     drawer.showModal();
     menuButton.setAttribute('aria-expanded', 'true');
@@ -388,7 +402,10 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
   });
 
   function activateAdminTab(tab, refresh = true) {
-    document.querySelectorAll('.admin-tab').forEach(item => {
+    menuButton.classList.toggle('active', !shortcuts.includes(tab));
+    if (shortcuts.includes(tab)) menuButton.removeAttribute('aria-current');
+    else menuButton.setAttribute('aria-current', 'true');
+    ownerTabs.forEach(item => {
       item.classList.toggle('active', item === tab);
       if (item === tab) item.setAttribute('aria-current', 'page');
       else item.removeAttribute('aria-current');
@@ -416,7 +433,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
     if (tab.dataset.tab === 'calendar') renderRequests();
     if (tab.dataset.tab === 'requests' && refresh) renderRequests();
   }
-  document.querySelectorAll('.admin-tab').forEach(tab => tab.addEventListener('click', () => activateAdminTab(tab)));
+  ownerTabs.forEach(tab => tab.addEventListener('click', () => activateAdminTab(tab)));
 
   window.addEventListener('chat-booking', event => openCalendarBooking(event.detail));
   const search = document.getElementById('client-search');
@@ -538,25 +555,29 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
       await api('/api/bookings', { method: 'DELETE', headers: auth(), body: JSON.stringify({ id }) });
       await renderRequests();
       await refreshBookingAvailability();
-      document.getElementById('booking-filter').focus();
+      focusBookingFilter();
     } catch (error) {
       alert(error.message);
     } finally { setBusy(id, false); }
   });
-  document.getElementById('booking-filter').addEventListener('change', () => {
+  const bookingFilter = document.getElementById('booking-filter');
+  const statusButtons = dialog.querySelectorAll('[data-booking-filter]');
+  statusButtons.forEach(button => button.addEventListener('click', () => {
+    bookingFilter.value = button.dataset.bookingFilter;
+    bookingFilter.dispatchEvent(new Event('change'));
+  }));
+  bookingFilter.addEventListener('change', () => {
     bookingPage = 0;
     renderRequestCards();
   });
   const reviewChanges = document.getElementById('review-changes');
   const cancellationNotice = document.getElementById('client-cancellation-notice');
   const viewCancellations = document.getElementById('view-client-cancellations');
-  viewCancellations.addEventListener('click', () => {
-    const filter = document.getElementById('booking-filter');
-    filter.value = 'client-cancelled';
-    bookingPage = 0;
-    renderRequestCards();
-    filter.focus();
-  });
+  function focusBookingFilter() {
+    const active = dialog.querySelector('[data-booking-filter][aria-pressed="true"]:not([hidden])');
+    if (compactDashboard.matches) (active || search).focus();
+    else bookingFilter.focus();
+  }
   reviewChanges.addEventListener('click', () => {
     document.getElementById('booking-filter').value = 'pending';
     bookingPage = 0;
@@ -659,7 +680,8 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
       document.getElementById('confirmed-count').textContent = adminRequests.filter(row => row.status === 'confirmed').length;
       document.getElementById('cancelled-count').textContent = adminRequests.filter(row => row.status === 'cancelled').length;
       const clientCancellations = requestsForFilter('client-cancelled').length;
-      cancellationNotice.hidden = viewCancellations.hidden = clientCancellations === 0;
+      cancellationNotice.hidden = clientCancellations === 0;
+      document.getElementById('client-cancellation-count').textContent = clientCancellations;
       const message = clientCancellations === 1 ? '1 booking cancelled by a client' : `${clientCancellations} bookings cancelled by clients`;
       if (cancellationNotice.textContent !== message) cancellationNotice.textContent = message;
       document.getElementById('completed-count').textContent = adminRequests.filter(row => row.status === 'completed').length;
@@ -687,7 +709,11 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
 
   function renderRequestCards() {
     const list = document.getElementById('request-list');
-    const filter = document.getElementById('booking-filter');
+    const filter = bookingFilter;
+    statusButtons.forEach(button => {
+      button.setAttribute('aria-pressed', String(filter.value === button.dataset.bookingFilter));
+    });
+    viewCancellations.hidden = cancellationNotice.hidden && filter.value !== 'client-cancelled';
     const query=search.value.trim().toLowerCase();
     const requests = requestsForFilter(filter.value).filter(row=>!query || (row.name+' '+row.email).toLowerCase().includes(query));
     const pageCount = Math.ceil(requests.length / bookingsPerPage);
@@ -798,7 +824,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
           id: row.id, changeId: row.change.id, action: button.dataset.review,
         }) });
         await Promise.all([renderRequests(), refreshBookingAvailability()]);
-        document.getElementById('booking-filter').focus();
+        focusBookingFilter();
         if (!result.emailSent) alert('Your decision was saved. Email delivery could not be verified.');
       } catch (error) {
         status.textContent = error.message;
