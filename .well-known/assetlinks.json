@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "shop.julesnails.studio",
+      "sha256_cert_fingerprints": [
+        "9E:00:D7:DE:44:32:17:90:48:B4:9D:BE:4F:17:E6:90:B5:9E:19:C6:EB:C9:12:89:C9:DB:44:BF:B6:E8:65:7A"
+      ]
+    }
+  }
+]

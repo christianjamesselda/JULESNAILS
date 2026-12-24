@@ -9,9 +9,36 @@
   "theme_color": "#551A32",
   "icons": [
     {
-      "src": "/studio-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "description": "Book a nail appointment, view your visit and message Jules.",
+  "lang": "en",
+  "categories": [
+    "lifestyle",
+    "business"
+  ],
+  "shortcuts": [
+    {
+      "name": "Book a visit",
+      "url": "/#booking"
+    },
+    {
+      "name": "Chat with Jules",
+      "url": "/#chat"
     }
   ]
 }

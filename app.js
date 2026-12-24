@@ -1,3 +1,4 @@
+import { bookingActions, setupBookingActions } from './lib/client/booking-actions.js?v=cards-1';
 import { setupVisit, showStatus } from './lib/client/visit.js';
 import { appointmentMinutes, formatTime, timeMinutes } from './lib/time.js?v=3-hour-visits';
 import { setupDatePicker } from './lib/client/date-picker.js?v=petal';
@@ -19,6 +20,15 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
   let adminRequests = [];
   const needsReview = row => row.status === 'pending' || Boolean(row.change);
   let bookingPage = 0;
+  const pendingUpdates = new Set();
+  function setBusy(id, busy) {
+    if (busy) pendingUpdates.add(id);
+    else pendingUpdates.delete(id);
+    const card = document.querySelector('[data-booking-card="' + CSS.escape(id) + '"]');
+    if (!card) return;
+    card.setAttribute('aria-busy', String(busy));
+    card.querySelectorAll('button').forEach(button => { button.disabled = busy; });
+  }
   const bookingsPerPage = 5;
 
   const api = async (path, options = {}) => {
@@ -364,8 +374,13 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
     signInError.textContent = '';
   });
   document.getElementById('admin-close').addEventListener('click', () => dialog.close());
+  let dismissingBookingMenu = false;
+  dialog.addEventListener('pointerdown', event => {
+    dismissingBookingMenu = event.target === dialog && Boolean(dialog.querySelector('.visit-options:popover-open'));
+  }, true);
   dialog.addEventListener('click', event => {
-    if (event.target === dialog) dialog.close();
+    if (event.target === dialog && !dismissingBookingMenu) dialog.close();
+    dismissingBookingMenu = false;
     const editable = 'input:not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]';
     if (dialog.contains(document.activeElement) && document.activeElement.matches(editable) && !event.target.closest(editable)) {
       document.activeElement.blur();
@@ -518,6 +533,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
     bookingToDelete = undefined;
     deleteBookingDialog.close();
     if (!id || event.submitter?.value !== 'delete') return;
+    setBusy(id, true);
     try {
       await api('/api/bookings', { method: 'DELETE', headers: auth(), body: JSON.stringify({ id }) });
       await renderRequests();
@@ -525,7 +541,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
       document.getElementById('booking-filter').focus();
     } catch (error) {
       alert(error.message);
-    }
+    } finally { setBusy(id, false); }
   });
   document.getElementById('booking-filter').addEventListener('change', () => {
     bookingPage = 0;
@@ -692,15 +708,10 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
         const readableDate = date.toLocaleDateString(undefined, {
           weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila'
         });
-        const statusText = { pending: 'Awaiting confirmation', confirmed: 'Confirmed', cancelled: 'Cancelled', completed: 'Completed' }[row.status];
+        const statusText = { pending: 'Awaiting Confirmation', confirmed: 'Confirmed', cancelled: 'Cancelled', completed: 'Completed', declined: 'Declined' }[row.status];
         const urgent = row.kind === 'urgent' && row.status === 'pending';
         const duration = row.duration ?? appointmentMinutes;
         const nextDay = timeMinutes(row.time) + duration >= 1440 ? ' next day' : '';
-        const actions = row.status === 'pending'
-          ? `<button class="button primary" data-status="confirmed" data-id="${escapeHTML(row.id)}" type="button">Confirm & email</button>`
-          : row.status === 'confirmed'
-            ? `<button class="button secondary" data-status="confirmed" data-id="${escapeHTML(row.id)}" type="button">Resend confirmation</button>`
-            : '';
         const change = row.change;
         const feedback = row.feedback;
         const completion = row.status === 'completed' ? `<section class="availability-card">
@@ -723,61 +734,27 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
         </section>` : '';
         return `<article class="request-card" data-booking-card="${escapeHTML(row.id)}" tabindex="-1" aria-label="Booking for ${escapeHTML(row.name)}">
           <div class="request-head"><strong>${escapeHTML(row.name)}</strong><span class="status-pill ${urgent ? 'urgent-request' : change ? 'change-requested' : escapeHTML(row.status)}">${urgent ? 'Urgent request' : change ? 'Change requested' : statusText}</span></div>
-          <p>${escapeHTML(readableDate)} · ${formatTime(row.time)}–${formatTime(row.time, duration)}${nextDay}<br /><a href="mailto:${encodeURIComponent(row.email)}">${escapeHTML(row.email)}</a>${row.photoName ? `<br />Reference: ${escapeHTML(row.photoName)}` : ''}${row.notes ? `<br />“${escapeHTML(row.notes)}”` : ''}</p>
+          <div class="visit-info">
+            <div><span data-icon="calendar-days"></span><span>${escapeHTML(readableDate)}</span></div>
+            <div><span data-icon="clock"></span><span>${formatTime(row.time)}–${formatTime(row.time, duration)}${nextDay}</span></div>
+            <div><span data-icon="mail"></span><a href="mailto:${encodeURIComponent(row.email)}">${escapeHTML(row.email)}</a></div>
+          </div>
+          ${row.photoName ? '<p>Reference: ' + escapeHTML(row.photoName) + '</p>' : ''}
+          ${row.notes ? '<p>' + escapeHTML(row.notes) + '</p>' : ''}
           ${row.customerCancellationReason ? `<p><strong>Cancelled by client.</strong> Reason: ${escapeHTML(row.customerCancellationReason)}</p>` : ''}
           ${referenceThumbnail(row.photoData)}
           ${review}
           ${completion}
-          <div class="booking-card-actions">
-            ${row.status==='pending'?actions:''}
-            <button type="button" class="button secondary" data-message-client="${escapeHTML(row.id)}">Message Client</button>
-            ${canComplete ? `<button class="button primary booking-card-primary" type="button" data-completion="complete" data-booking="${escapeHTML(row.id)}">Mark completed &amp; email</button>` : ''}
-            <button class="booking-more" type="button" popovertarget="actions-${escapeHTML(row.id)}" aria-label="More actions for ${escapeHTML(row.name)}"><svg width="22" height="20" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="10" r="1.7"/><circle cx="12" cy="10" r="1.7"/><circle cx="19" cy="10" r="1.7"/></svg></button>
-            <div class="booking-options" id="actions-${escapeHTML(row.id)}" popover="auto" role="group" aria-label="Booking actions">
-            ${actions ? `<div class="booking-card-edit">${row.status==='confirmed'?actions:''}<button class="button secondary" data-reschedule="${escapeHTML(row.id)}" type="button">Reschedule</button></div>` : ''}
-            <div class="booking-card-remove">
-              ${actions ? `<button class="button secondary" data-status="cancelled" data-id="${escapeHTML(row.id)}" type="button">${row.status === 'pending' ? 'Decline' : 'Cancel booking'}</button>` : ''}
-              <button class="button danger" data-delete-booking="${escapeHTML(row.id)}" type="button"><span data-icon="trash"></span> Delete booking</button>
-            </div>
-            </div>
-          </div>
+          ${bookingActions(escapeHTML(row.id), escapeHTML(row.name), row.status, canComplete)}
         </article>`;
       }).join('');
     renderIcons(list);
-    list.querySelectorAll('.booking-options').forEach(menu => {
-      const trigger = menu.previousElementSibling;
-      function positionMenu() {
-        const rect = trigger.getBoundingClientRect();
-        const viewport = window.visualViewport;
-        const top = (viewport?.offsetTop || 0) + 12;
-        const bottom = (viewport?.offsetTop || 0) + (viewport?.height || innerHeight) - 12;
-        const above = rect.top - top - 6;
-        const below = bottom - rect.bottom - 6;
-        const openUp = below < menu.querySelectorAll('button').length * 45 + 14 && above > below;
-        menu.style.right = Math.max(12, document.documentElement.clientWidth - rect.right) + 'px';
-        menu.style.maxHeight = Math.max(44, openUp ? above : below) + 'px';
-        menu.style.top = openUp ? 'auto' : rect.bottom + 6 + 'px';
-        menu.style.bottom = openUp ? document.documentElement.clientHeight - rect.top + 6 + 'px' : 'auto';
-      }
-      menu.addEventListener('beforetoggle', event => {
-        if (event.newState === 'open') positionMenu();
-      });
-      menu.addEventListener('toggle', () => {
-        if (!menu.matches(':popover-open')) return;
-        const controller = new AbortController();
-        const options = {signal: controller.signal, capture: true};
-        menu.addEventListener('beforetoggle', () => controller.abort(), {once:true});
-        window.addEventListener('resize', positionMenu, options);
-        document.addEventListener('scroll', event => {
-          if (!menu.contains(event.target)) menu.hidePopover();
-        }, options);
-      });
-      menu.addEventListener('click', event => {
-        if (event.target.closest('button')) menu.hidePopover();
-      }, true);
+    setupBookingActions(list);
+    list.querySelectorAll('[data-booking-card]').forEach(card => {
+      if (pendingUpdates.has(card.dataset.bookingCard)) setBusy(card.dataset.bookingCard, true);
     });
     list.querySelectorAll('[data-completion]').forEach(button => button.addEventListener('click', async () => {
-      button.disabled = true;
+      setBusy(button.dataset.booking, true);
       try {
         const result = await api('/api/bookings', {
           method: 'PATCH', headers: auth(),
@@ -791,7 +768,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
         if (!result.emailSent) alert('The appointment is completed. Email delivery could not be verified. You can retry from Completed.');
         else if (button.dataset.completion === 'resend-completion') alert('Completion email sent.');
       } catch (error) { alert(error.message); }
-      finally { button.disabled = false; }
+      finally { setBusy(button.dataset.booking, false); }
     }));
 
     list.querySelectorAll('[data-reference]').forEach(button => button.addEventListener('click', () => {
@@ -814,8 +791,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
       const row = requests.find(item => item.id === button.dataset.booking);
       const review = button.closest('section');
       const status = review.querySelector('[role="status"]');
-      const buttons = review.querySelectorAll('button');
-      buttons.forEach(item => { item.disabled = true; });
+      setBusy(row.id, true);
       status.textContent = 'Saving your decision…';
       try {
         const result = await api('/api/bookings', { method: 'PATCH', headers: auth(), body: JSON.stringify({
@@ -826,8 +802,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
         if (!result.emailSent) alert('Your decision was saved. Email delivery could not be verified.');
       } catch (error) {
         status.textContent = error.message;
-        buttons.forEach(item => { item.disabled = false; });
-      }
+      } finally { setBusy(row.id, false); }
     }));
 
     list.querySelectorAll('[data-reschedule]').forEach(button => button.addEventListener('click', () => {
@@ -856,7 +831,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
 
     list.querySelectorAll('[data-status]').forEach(button => button.addEventListener('click', async () => {
         if(button.dataset.status==='cancelled' && !window.confirm(button.textContent.trim()+'? This releases the time slot and emails the client.'))return;
-        button.disabled = true;
+        setBusy(button.dataset.id, true);
         try {
           const result = await api('/api/bookings', {
             method: 'PATCH', headers: auth(),
@@ -870,7 +845,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
         } catch (error) {
           alert(error.message);
         } finally {
-          button.disabled = false;
+          setBusy(button.dataset.id, false);
         }
       }));
   }
