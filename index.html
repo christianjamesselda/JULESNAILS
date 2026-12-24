@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#fffaf8" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=appointments-1" />
-  <link rel="modulepreload" href="lib/client/portfolio.js?v=petal" />
+  <link rel="modulepreload" href="app.js?v=studio-home-1" />
+  <link rel="modulepreload" href="lib/client/portfolio.js?v=studio-home-1" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
   <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,25 +18,34 @@
   <link rel="stylesheet" href="lookbook.css?v=showcase" />
   <link rel="stylesheet" href="nail-3d.css?v=mobile-2" />
   <link rel="stylesheet" href="/studio.css?v=appointments-1">
+  <link rel="stylesheet" href="/mobile-home.css?v=1">
   <link rel="manifest" href="/studio.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 </head>
-<body>
+<body class="studio-home">
   <header class="topbar" id="top">
     <a class="studio-logo" href="#top">
       <img src="assets/jules-logo.png" width="2172" height="724" alt="Jules Nail Studio home" />
+      <span class="mobile-brand">Jules<small>Nail Studio</small></span>
     </a>
     <nav class="studio-nav" aria-label="Studio">
       <a id="portfolio-nav-link" href="#portfolio" hidden>Portfolio</a>
       <a href="#booking">Book a visit</a>
     </nav>
-    <button class="owner-link" id="admin-open" type="button"><span data-icon="user"></span> Owner</button>
+    <button class="mobile-alerts" type="button" aria-label="Message notifications" aria-haspopup="dialog" aria-controls="notifications-sheet">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 4-2 5-2 7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1c0-2-2-3-2-7Z"/><path d="M9 17a3 3 0 0 0 6 0"/></svg>
+    </button>
+    <button class="owner-link" id="admin-open" type="button" aria-label="Owner sign-in"><span data-icon="user"></span> <span>Owner</span></button>
   </header>
 
   <main>
     <section class="studio-hero" aria-labelledby="page-title">
+      <picture class="hero-photo">
+        <source media="(max-width:760px)" />
+        <img src="assets/models/hand.webp?v=ivory" alt="" width="1200" height="1050" fetchpriority="high" />
+      </picture>
       <div class="studio-hero-copy">
-        <h1 id="page-title">Life is better<br /> <em>with pretty nails.</em></h1>
+        <h1 id="page-title"><span class="desktop-title">Life is better<br /> <em>with pretty nails.</em></span><span class="mobile-title">Your next nail era.</span></h1>
         <p>Bring your ideas to Jules for a nail appointment tailored to you.</p>
         <div class="hero-actions">
         <a class="button primary studio-book" href="#booking">Book an appointment <span data-icon="arrow-up-right"></span></a>
@@ -50,6 +59,17 @@
       </div>
     </section>
 
+    <section id="explore" class="mobile-explore" aria-label="Explore nail designs">
+      <div id="featured-designs" aria-busy="true">
+        <div class="featured-heading">
+          <h2>Featured designs</h2>
+          <button id="view-designs" type="button" aria-haspopup="dialog" hidden>View all →</button>
+        </div>
+        <div id="featured-list"><span aria-hidden="true"></span><span aria-hidden="true"></span></div>
+        <p id="featured-state" role="status"></p>
+      </div>
+    </section>
+
     <section class="portfolio" id="portfolio" aria-labelledby="portfolio-title" hidden>
       <div class="portfolio-heading">
         <h2 id="portfolio-title">Nail Art Portfolio</h2>
@@ -58,6 +78,8 @@
         <div class="portfolio-reel"></div>
       </div>
     </section>
+
+    <button id="show-manicure" type="button" aria-haspopup="dialog">Explore the 3D manicure <span data-icon="arrow-up-right"></span></button>
 
     <section class="home-love-notes" id="home-love-notes" aria-labelledby="love-notes-heading" aria-roledescription="carousel">
       <div class="home-love-notes-heading">
@@ -179,6 +201,42 @@
 
   </main>
 
+  <nav class="mobile-tabs" aria-label="Customer navigation">
+    <a href="#top" aria-current="location">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/></svg>Home
+    </a>
+    <a href="#explore">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg>Explore
+    </a>
+    <a href="#booking" class="tab-book">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg>Book
+    </a>
+    <button type="button" data-chat id="tab-chat">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8.5 8A9 9 0 0 1 8 19l-5 1.5L4.5 16A8.5 8.5 0 1 1 20 11.5Z"/></svg>Chat
+    </button>
+    <button type="button" aria-controls="bookings-sheet" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></svg>Bookings
+    </button>
+  </nav>
+  <dialog class="mobile-sheet" id="bookings-sheet" aria-labelledby="my-bookings-title">
+    <button class="dialog-close" type="button" aria-label="Close bookings" autofocus><span data-icon="x"></span></button>
+    <h2 id="my-bookings-title">My bookings</h2>
+    <p>Open the private link in your booking email to check your appointment, request a change or cancel.</p>
+    <a class="button primary" id="recent-visit" hidden>Check my booking</a>
+    <button class="button secondary" type="button" data-chat>Ask Jules for help</button>
+  </dialog>
+  <dialog class="mobile-sheet" id="notifications-sheet" aria-labelledby="mobile-alerts-title">
+    <button class="dialog-close" type="button" aria-label="Close notifications" autofocus><span data-icon="x"></span></button>
+    <h2 id="mobile-alerts-title">Notifications</h2>
+    <p id="mobile-inbox-status">Open chat to check for replies from Jules.</p>
+    <p>To manage message alerts, tap the bell in chat. Appointment updates arrive by email.</p>
+    <button class="button primary" type="button" data-chat>Open chat</button>
+  </dialog>
+  <dialog class="mobile-sheet" id="manicure-sheet" aria-labelledby="manicure-title">
+    <button class="dialog-close" type="button" aria-label="Close manicure preview" autofocus><span data-icon="x"></span></button>
+    <h2 id="manicure-title">Rose gel manicure</h2>
+  </dialog>
+
   <footer>
     <a class="footer-contact" href="mailto:diegajuliamay@gmail.com"><span data-icon="mail"></span> Email Jules</a>
     <div class="footer-actions">
@@ -237,12 +295,12 @@
   <dialog class="lookbook-dialog lookbook-lightbox" id="lookbook-lightbox" aria-labelledby="lookbook-photo-title">
     <div class="lookbook-dialog-header">
       <button class="button secondary" type="button" data-close autofocus><span data-icon="arrow-left"></span> Back to designs</button>
-      <p id="lookbook-photo-price" class="lookbook-price"></p>
     </div>
     <figure>
       <img id="lookbook-full-photo" alt="" draggable="false" />
       <figcaption>
         <h2 id="lookbook-photo-title"></h2>
+        <p id="lookbook-photo-price" class="lookbook-price"></p>
         <p id="lookbook-photo-description"></p>
       </figcaption>
     </figure>
@@ -251,6 +309,7 @@
       <p id="lookbook-photo-status" class="lookbook-status" role="status"></p>
       <button type="button" class="button secondary" id="lookbook-next" aria-label="Next photo"><span data-icon="chevron-right"></span></button>
     </div>
+    <button type="button" class="button primary" id="choose-preview">Choose this collection</button>
   </dialog>
   <dialog class="lookbook-dialog lookbook-editor-dialog" id="lookbook-editor" aria-labelledby="lookbook-editor-title">
     <div class="lookbook-dialog-header">
@@ -550,7 +609,8 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=appointments-1"></script>
+  <script type="module" src="app.js?v=studio-home-1"></script>
+  <script type="module" src="lib/client/mobile-home.js?v=1"></script>
   <script type="module" src="lib/client/nail-3d/showcase.js?v=hero-only"></script>
-<script type="module" src="/lib/client/chat.js?v=mobile-2"></script></body>
+<script type="module" src="/lib/client/chat.js?v=studio-home-1"></script></body>
 </html>

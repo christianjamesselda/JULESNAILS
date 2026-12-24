@@ -445,7 +445,7 @@ i:nth-child(3) {
   right: calc(var(--chat-right, 28px) + env(safe-area-inset-right));
   top: var(--launcher-top, auto);
   bottom: var(--launcher-bottom, calc(var(--chat-bottom, 12px) + env(safe-area-inset-bottom)));
-  display: grid;
+  display: var(--mobile-launch, grid);
   place-items: center;
   width: 48px;
   height: 48px;
@@ -888,5 +888,14 @@ header,.bar,.desk,.float {color:var(--ink)}
 .alerts h2 {font:500 25px/1.2 'Playfair Display',serif;color:var(--rose);margin:0}
 .alerts p {line-height:1.55;margin:16px 0}
 .alerts button {margin-top:6px;width:100%;min-height:46px;justify-content:center;border-radius:12px}
+@media (max-width:760px) {
+  :host(.tabbed-chat.chat-open) .float {
+    inset:var(--top) 0 auto;
+    width:100%; height:var(--vh);
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    border:0; border-radius:0;
+  }
+  :host(.tabbed-chat.chat-open) .launch {display:none}
+}
 @media(prefers-reduced-motion:no-preference){.message-banner{animation:notify-in .2s ease-out}}
 @keyframes notify-in{from{opacity:0;translate:0 -10px}}

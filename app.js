@@ -1,5 +1,5 @@
 import { bookingActions, setupBookingActions } from './lib/client/booking-actions.js?v=cards-1';
-import { setupVisit, showStatus } from './lib/client/visit.js';
+import { setupVisit, showStatus } from './lib/client/visit.js?v=studio-home-1';
 import { appointmentMinutes, formatTime, timeMinutes } from './lib/time.js?v=3-hour-visits';
 import { setupDatePicker } from './lib/client/date-picker.js?v=petal';
 import { renderIcons, revealStudioContent } from './lib/client/studio-design.js?v=3';
@@ -1004,7 +1004,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
     observer.observe(notesWall);
   } else loadNotesWall();
 
-  import('./lib/client/portfolio.js?v=petal').then(({ setupPortfolio }) => {
+  import('./lib/client/portfolio.js?v=studio-home-1').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
   }).catch(() => {
