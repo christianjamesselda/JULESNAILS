@@ -222,46 +222,44 @@ footer { width: min(1176px, calc(100% - 64px)); min-height: 82px; margin: auto; 
 
 dialog { width: min(1040px, calc(100vw - 36px)); max-width: none; max-height: min(88dvh, 850px); padding: 0; overflow-y: auto; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); color: var(--ink); box-shadow: 0 24px 90px rgb(0 0 0 / 20%); }
 .owner-sign-in, .booking-delete-dialog { width: min(400px, calc(100% - 32px)); padding: 22px; }
-.owner-sign-in h2, .booking-delete-dialog h2 { margin: 0 0 16px; font-size: 22px; }
+.owner-sign-in h2, .booking-delete-dialog h2 { margin: 0 0 16px; font: 600 clamp(1.4rem, 1rem + 2.4vw, 1.85rem)/1.17 var(--serif); letter-spacing: -.03em; }
 .booking-delete-dialog p { margin: 8px 0; color: var(--muted); overflow-wrap: anywhere; }
 .booking-intro .urgent-booking-trigger { display: flex; width: fit-content; margin-top: 14px; }
 .manual-calendar-trigger { margin: 0 0 14px; }
-.extra-booking-dialog { width: min(540px, calc(100% - 24px)); padding: clamp(14px, 4vw, 24px); }
-.extra-booking-heading { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
-.extra-booking-heading h2 { margin: 0; font: 600 clamp(1.4rem, 5vw, 1.85rem)/1.12 var(--serif); }
-.extra-booking-heading .button { flex: none; min-width: 44px; min-height: 44px; padding: 4px; }
-.extra-booking-dialog .notice { background: var(--page); font-size: .875rem; }
-#extra-booking-form { display: grid; gap: 12px; margin-top: 16px; }
+/* Shared urgent and owner appointment form */
+.extra-booking-dialog {
+  width: min(540px, 100% - 24px);
+  padding: clamp(16px, 5vw, 28px);
+  overscroll-behavior: contain;
+  scroll-padding-block: 18px;
+}
+.extra-booking-heading { display: flex; align-items: start; gap: 12px; justify-content: space-between; }
+.extra-booking-heading h2 { margin: 5px 0 0; }
+#extra-booking-close { flex: none; width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--page); }
+#extra-booking-intro { margin: 8px 0 16px; font-size: .91rem; line-height: 1.55; }
+#urgent-booking-fee {
+  display: flex; align-items: start; gap: 10px; padding: 12px 14px;
+  border-radius: 12px; background: var(--blush); color: var(--burgundy);
+  font-size: .85rem; line-height: 1.55;
+}
+#urgent-booking-fee .studio-icon { width: 17px; height: 17px; margin-top: 2px; }
+#extra-booking-form { display: grid; grid-template-columns: minmax(0,1fr); gap: 18px; margin-top: 22px; }
 #extra-booking-form .field { margin: 0; min-width: 0; }
-#extra-booking-form .field textarea { padding-top: 8px; }
 .extra-booking-owner { min-width: 0; margin: 0; padding: 0; border: 0; }
-.extra-booking-schedule {
+#extra-booking-form :is(.extra-booking-schedule, .two-up) {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-  gap: 10px;
-  padding: clamp(10px, 3vw, 16px);
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--page);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 16px;
+  align-items: end;
 }
-.extra-booking-time-picker { position: relative; display: block; margin-top: 7px; }
-.extra-booking-time-picker input { display: block; margin-top: 0; }
-.extra-booking-time-prompt {
-  display: none;
-  position: absolute;
-  inset-inline-start: 13px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--muted);
-  background: #fff;
-  pointer-events: none;
-}
-.extra-booking-time-picker input:invalid:not(:focus) { color: transparent; }
-.extra-booking-time-picker input:invalid:not(:focus) + .extra-booking-time-prompt { display: block; }
+#urgent-cancellation-policy { margin: 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: .84rem; line-height: 1.6; }
+:is(#urgent-cancellation-policy, #booking-cancellation-policy) strong { display: block; color: var(--burgundy); margin-bottom: 3px; }
+#extra-booking-status:empty, #reschedule-status:empty { margin: 0; }
+#extra-booking-status:not(:empty), #reschedule-status:not(:empty) { margin-top: 16px; color: var(--burgundy); }
+#reschedule-form .field { margin-top: 16px; }
+#reschedule-form .request-actions { display: grid; margin-top: 20px; }
+#extra-booking-link { width: 100%; margin-top: 14px; }
 .status-pill.urgent-request { background: #f9e3ec; color: #891d43; }
-@media (max-width: 450px) {
-  #extra-booking-form .two-up { grid-template-columns: minmax(0, 1fr); }
-}
 .button.danger { color: #891d43; background: #fff2f7; border-color: #ebc2d1; }
 .button.danger:hover { background: #fbdde8; }
 .owner-sign-in input { width: 100%; min-height: 46px; margin-top: 6px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; }
@@ -271,7 +269,7 @@ dialog { width: min(1040px, calc(100vw - 36px)); max-width: none; max-height: mi
 .owner-sign-in-status { color: var(--muted); font-size: .82rem; margin: 8px 0 0; }
 .owner-sign-in-status:empty, .owner-sign-in-error:empty { margin: 0; }
 .owner-sign-in-error { margin: 8px 0; color: #98244c; font-size: 13px; }
-.owner-sign-in-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.owner-sign-in-actions { margin-top: 16px; }
 .portfolio { width: min(1176px, calc(100% - 64px)); margin: 0 auto; padding: clamp(32px, 5vw, 62px) 0; }
 .portfolio-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px 20px; margin-bottom: 18px; }
 .portfolio-heading a { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-size: 13px; font-weight: 800; }
@@ -441,21 +439,6 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
 .block-date-row .admin-label { min-width: 0; max-width: none; margin: 0; }
 .block-date-row input, .block-date-row select { min-width: 0; font-size: 16px; }
 .block-date-row input { margin: 0; }
-.block-date-field { position: relative; display: block; margin-top: 7px; }
-.block-date-placeholder {
-  display: none;
-  position: absolute;
-  inset-inline-start: 13px;
-  top: 50%;
-  transform: translateY(-50%);
-  padding-inline-end: 4px;
-  background: #fff;
-  color: var(--muted);
-  font-size: 16px;
-  pointer-events: none;
-}
-#block-date:invalid:not(:focus) { color: transparent; }
-#block-date:invalid:not(:focus) + .block-date-placeholder { display: block; }
 .block-date-row .button { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
 .blocked-list { margin-top: 12px; display: grid; gap: 6px; }
 .blocked-item { padding: 9px 10px; display: flex; justify-content: space-between; gap: 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: #625a54; font-size: 11px; }

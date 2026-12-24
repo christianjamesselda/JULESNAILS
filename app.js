@@ -5,7 +5,7 @@ import { setupDatePicker } from './lib/client/date-picker.js?v=petal';
 import { renderIcons, revealStudioContent } from './lib/client/studio-design.js?v=3';
 import { setupOwnerCalendar } from './lib/client/owner-calendar.js?v=2';
 import { compressImage } from './lib/client/compress-image.js?v=1';
-import { setupExtraBooking } from './lib/client/extra-booking.js?v=cancellation-policy';
+import { setupExtraBooking } from './lib/client/extra-booking.js?v=appointments-1';
 import { cancellationDeadline } from './lib/booking-cancellation.js';
 
 (() => {

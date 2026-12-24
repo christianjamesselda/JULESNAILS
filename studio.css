@@ -1,4 +1,9 @@
 /* Shared controls and type */
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+:where(h1,h2,h3,p,button,summary,label,dd,.button) { overflow-wrap:anywhere; }
+:where(fieldset,.admin-content,.admin-page,.booking-panel,.studio-hero-copy,.hero-actions) { min-inline-size:0; }
+.button { max-inline-size:100%; white-space:normal; }
+
 body { -webkit-font-smoothing:antialiased; line-height:1.6; }
 h1,h2,h3,.brand-name {color:var(--burgundy);text-wrap:balance;}
 p {text-wrap:pretty}
@@ -17,10 +22,35 @@ button,a,summary,input,select,textarea {touch-action:manipulation}
 .field,.field-title,.admin-label, .booking-panel .field {color:var(--ink);font-size:.88rem;font-weight:600}
 .field input,.field textarea,.field select,.request-toolbar select,#client-search,.admin-label select,.share-card input,.block-date-row input,.lookbook-editor-form :is(input:not([type=checkbox]),select,textarea) {
   min-width:0;min-height:46px;max-width:100%;border-radius:12px;border:1px solid #d9c4cc;
-  background:var(--paper);color:var(--ink);padding:10px 13px;font:500 .94rem/1.5 var(--sans);
+  background:var(--paper);color:var(--ink);padding:10px 13px;font:500 max(1rem,16px)/1.5 var(--sans);
   transition:border-color var(--ease),box-shadow var(--ease)
 }
 .field input::placeholder,.field textarea::placeholder,#client-search::placeholder {color:#806d75;font-weight:400}
+/* Keep native picker controls full width, including Safari's internal date value. */
+:is(.field,.block-date-row) input:is([type=date],[type=time]) {
+  display:block;
+  inline-size:100%;
+  min-inline-size:0;
+  min-block-size:max(48px,3rem);
+  text-align:start;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+input::-webkit-date-and-time-value {text-align:start;min-height:1.5em;margin:0}
+input::-webkit-datetime-edit {padding:0}
+@supports (-webkit-touch-callout:none) {
+  :is(.field,.block-date-row) input:is([type=date],[type=time]) {-webkit-appearance:none}
+}
+.picker-field {display:grid;grid-template-columns:minmax(0,1fr);margin-top:7px}
+.picker-field input,.picker-field .picker-hint {grid-area:1/1;margin:0}
+.picker-field .picker-hint {
+  display:none;align-self:center;pointer-events:none;z-index:1;
+  padding-inline:14px 42px;color:var(--muted);font:500 max(1rem,16px)/1.5 var(--sans);
+}
+.picker-field input:invalid:not(:focus) {color:transparent;-webkit-text-fill-color:transparent}
+.picker-field input:invalid:not(:focus) + .picker-hint {display:block}
+dialog :is(h1,h2)[tabindex="-1"]:focus-visible {outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+html:has(dialog:modal) {overflow:hidden}
 .field [aria-invalid=true] {border-color:var(--accent)}
 .field-error:not(:empty),.booking-error,.field-hint {display:block;margin-top:6px;font-size:.8rem;font-weight:500}
 .field-error {color:#97264f}
@@ -75,14 +105,34 @@ body > footer {
 .booking-month {font-weight:650;font-size:1rem}
 .date-arrow,.calendar-days button,.day-toggle,.lookbook-close,.lookbook-menu-trigger {min-height:44px}
 .date-arrow {width:44px}
-.date-strip button {flex-basis:clamp(46px,7vw,62px);min-height:66px}
+/* Fit complete dates between the arrows, even in a narrow desktop panel. */
+.date-strip {
+  container:dates / inline-size;
+  gap:4px;
+  scroll-snap-type:x mandatory;
+  scroll-padding-inline:2px;
+}
+.date-strip.is-dragging {scroll-snap-type:none}
+.date-strip button {
+  --days:3;
+  flex-basis:calc((100% + 4px) / var(--days) - 4px);
+  min-height:66px;
+  scroll-snap-align:start;
+}
+@container dates (min-width:188px) { .date-strip button {--days:4} }
+@container dates (min-width:236px) { .date-strip button {--days:5} }
+@container dates (min-width:284px) { .date-strip button {--days:6} }
+@container dates (min-width:332px) { .date-strip button {--days:7} }
+@container dates (min-width:476px) { .date-strip button {--days:9} }
+@container dates (min-width:600px) { .date-strip button {--days:11} }
 .date-strip button span,.calendar-weekdays {font-size:.75rem}
 .date-selection,.calendar-days button[aria-pressed=true]{background:var(--burgundy)}
 .date-strip button[data-availability=unavailable] .date-number,.calendar-days button[data-availability=unavailable] {text-decoration:line-through}
 [data-availability=past]:disabled {opacity:.36}
 .booking-calendar {width:min(368px,100vw - 12px);padding:12px;background:var(--paper);border-color:var(--line);box-shadow:0 10px 40px #551a321d}
 .calendar-days button[data-availability=open][aria-pressed=false]{background:var(--blush);color:var(--burgundy)}
-.time-option {border-radius:12px;font-size:.83rem;font-weight:600;border-color:var(--line)}
+.time-slots {grid-template-columns:repeat(auto-fit,minmax(min(100%,5.65rem),1fr))}
+.time-option {white-space:normal;line-height:1.35;border-radius:12px;font-size:.83rem;font-weight:600;border-color:var(--line)}
 .time-option[aria-pressed=true]{box-shadow:none}
 #time-slots:has(.slot-placeholder) + * {margin-top:0}
 .slot-placeholder {border:0;text-align:left;padding:0;min-height:0}
@@ -143,13 +193,21 @@ body > footer {
   }
 }
 @media(max-width:760px){
- body.booking-in-view:not(.receipt-view) .topbar {position:sticky;top:0;z-index:80;background:var(--page);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 20px 0;min-height:calc(64px + env(safe-area-inset-top))}
- .booking-panel :is(button,input,textarea,summary,select){scroll-margin-block:88px 76px}
+ /* Reserve a header slot for the floating chat button while filling out the form. */
+ body.booking-in-view:not(.receipt-view) {
+   --launcher-top:calc(env(safe-area-inset-top) + 8px);
+   --launcher-bottom:auto;
+ }
+ body.booking-in-view:not(.receipt-view) .topbar {
+   position:sticky;top:0;z-index:80;background:var(--page);border-bottom:1px solid var(--line);
+   padding:env(safe-area-inset-top) calc(var(--chat-right) + 64px + env(safe-area-inset-right)) 0 var(--gutter);
+   min-height:calc(64px + env(safe-area-inset-top));
+ }
+ #booking,#booking-form,.booking-panel :is(button,input,textarea,summary,select){scroll-margin-block:calc(80px + env(safe-area-inset-top)) 24px}
  #booking-form .submit-row .button {padding-inline:10px}
 }
 @media(max-width:480px){
- .booking-in-view .studio-nav{display:none}
- .booking-in-view .owner-link{margin-left:auto}
+ .booking-in-view .topbar .studio-nav{display:none}
 }
 #booking-success .success-actions>.button,#booking-details>.actions>.button {font-size:1rem;border-radius:12px;min-height:48px}
 #booking-success #chat-success,#booking-details [data-chat]{background:transparent;border:1.5px solid var(--burgundy)}
@@ -279,15 +337,28 @@ html:has(.visit-options[open]),#admin-dialog:has(.visit-options[open]) {overflow
 .review-link-card,.availability-card,.share-card {background:var(--page)}
 .lookbook-editor-form progress,progress {width:100%;accent-color:var(--accent)}
 .lookbook-toast,.portfolio-toast {border-radius:12px}
-@media(max-width:760px){
- .studio-hero-copy {padding:28px 20px 0}
- .studio-hero h1{font-size:clamp(2rem,8.8vw,3.6rem);letter-spacing:-.04em}
+@media(max-width:840px){
+ .studio-hero {grid-template-columns:minmax(0,1fr)}
+ .studio-hero-copy {padding:clamp(24px,6vw,36px) clamp(14px,4vw,24px) 0}
+ .studio-hero h1{font-size:clamp(1.8rem,.6rem + 6.3vw,3.6rem);letter-spacing:-.04em;line-height:1.14}
  .studio-hero-copy>p {font-size:.93rem}
  .studio-hero .hero-actions {justify-content:center;gap:4px 14px;margin-top:18px}
  .studio-hero .studio-book {width:auto}
- .topbar{min-height:64px}
+}
+@media(max-width:760px){
+ .topbar{min-height:64px;flex-wrap:wrap;row-gap:0}
+ .topbar .studio-nav {gap:clamp(8px,3vw,16px);flex-wrap:wrap;min-width:0;row-gap:0}
+ .topbar .owner-link {margin-inline-start:0}
+ .topbar .studio-nav a {white-space:normal}
+ .booking-panel .extras summary {gap:8px;font-size:.825rem}
+ .extras summary .summary-label {min-width:0;line-height:1.45}
+ .extras summary span:not(.summary-label) {font-size:.75rem}
+ .admin-content .weekday-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .admin-content .day-toggle {font-size:.75rem}
+ .admin-content .availability-card,.admin-content .share-card {padding:14px}
+ .admin-content :is(input,select,textarea) {max-width:100%;min-width:0}
  .booking-in-view .studio-nav a[href="#booking"]{display:none}
- .studio-nav{gap:14px;white-space:nowrap}
+ .studio-nav{gap:14px}
  .owner-link{flex-shrink:0}
  .booking-layout>.booking-panel,.booking-status .booking-panel{padding:0;border:0;box-shadow:none;background:transparent}
  .booking-intro p {max-width:44ch;font-size:.94rem}
@@ -305,10 +376,22 @@ html:has(.visit-options[open]),#admin-dialog:has(.visit-options[open]) {overflow
  .admin-tab {font-size:.91rem}
  .stats-row {row-gap:8px}
  .stat-card {padding:10px}
- .field input,.field select,.field textarea,#client-search,.request-toolbar select,.lookbook-editor-form :is(input:not([type=checkbox]),select,textarea){font-size:16px}
+ .admin-page>h2 {margin-inline-end:0}
  .studio-location .button {width:100%}
  .studio-location a {text-align:center}
  .submit-row {padding-bottom:36px}
+}
+@media(max-width:480px){
+ :root {--gutter:clamp(14px,4.5vw,20px)}
+ .studio-hero .hero-actions {flex-direction:column;align-items:center;gap:6px}
+ .studio-hero .studio-book {width:min(100%,17rem);gap:10px;padding-inline:12px}
+ .topbar .owner-link {padding-inline:4px}
+ .booking-in-view .topbar .owner-link {margin-left:auto}
+}
+@media(max-width:370px){
+ .topbar .owner-link {margin-left:auto}
+ .admin-content {padding:16px}
+ .booking-status dl {row-gap:10px}
 }
 @media(max-width:560px){
  .request-toolbar {grid-template-columns:1fr}
@@ -317,6 +400,8 @@ html:has(.visit-options[open]),#admin-dialog:has(.visit-options[open]) {overflow
  .lookbook-manager-heading h2{margin-right:0}
  .lookbook-manager-toolbar{grid-template-columns:minmax(0,1fr)}
  .owner-calendar-days,.owner-calendar-week {gap:1px}
+ .owner-calendar-week {font-size:clamp(.65rem,3.5vw,.8rem)}
+ .owner-calendar-toolbar h3 {flex-basis:100%}
  .booking-status dl {grid-template-columns:auto minmax(0,1fr);column-gap:12px}
  .booking-status dd {margin:0}
 }

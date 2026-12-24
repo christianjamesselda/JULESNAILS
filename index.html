@@ -6,18 +6,18 @@
   <meta name="theme-color" content="#fffaf8" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=cards-1" />
+  <link rel="modulepreload" href="app.js?v=appointments-1" />
   <link rel="modulepreload" href="lib/client/portfolio.js?v=petal" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
   <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=cards-1" />
+  <link rel="stylesheet" href="styles.css?v=appointments-1" />
   <link rel="stylesheet" href="satisfaction.css?v=shared-love-notes" />
   <link rel="stylesheet" href="lookbook.css?v=showcase" />
-  <link rel="stylesheet" href="nail-3d.css?v=gallery" />
-  <link rel="stylesheet" href="/studio.css?v=cards-1">
+  <link rel="stylesheet" href="nail-3d.css?v=mobile-2" />
+  <link rel="stylesheet" href="/studio.css?v=appointments-1">
   <link rel="manifest" href="/studio.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 </head>
@@ -141,7 +141,7 @@
 
           <label class="consent"><input name="consent" type="checkbox" aria-describedby="booking-cancellation-policy" required /><span>This is a request, not a confirmed appointment. Jules will email you after reviewing it.</span></label>
           <output id="visit-summary" hidden></output>
-          <p class="notice" id="booking-cancellation-policy"><strong>Cancellation policy.</strong> Cancel online at least 2 days (48 hours) before your appointment. For later cancellations, contact Jules.</p>
+          <p class="notice" id="booking-cancellation-policy"><strong>Cancellation policy</strong> Cancel online at least 48 hours before your appointment. After that, contact Jules directly.</p>
 
           <p class="booking-error" id="booking-error" role="alert" tabindex="-1" hidden></p>
           <div class="submit-row">
@@ -391,9 +391,9 @@
             <div class="block-date-row">
               <div class="admin-label">
                 <label for="block-date">Date to block</label>
-                <span class="block-date-field">
+                <span class="picker-field">
                   <input id="block-date" type="date" required />
-                  <span class="block-date-placeholder" aria-hidden="true">Choose a date</span>
+                  <span class="picker-hint" aria-hidden="true">Choose a date</span>
                 </span>
               </div>
               <input id="block-reason" placeholder="Optional note" maxlength="60" aria-label="Note for blocked availability" />
@@ -486,20 +486,19 @@
   </dialog>
   <dialog class="booking-delete-dialog extra-booking-dialog" id="extra-booking-dialog" aria-labelledby="extra-booking-title" aria-describedby="extra-booking-intro">
     <div class="extra-booking-heading">
-      <h2 id="extra-booking-title" tabindex="-1" autofocus>Request an urgent appointment</h2>
-      <button class="button secondary" id="extra-booking-close" type="button" aria-label="Close booking form"><span data-icon="x"></span></button>
+      <h2 id="extra-booking-title">Urgent appointment</h2>
+      <button class="button secondary" id="extra-booking-close" type="button" autofocus aria-label="Close booking form"><span data-icon="x"></span></button>
     </div>
     <p id="extra-booking-intro"></p>
-    <p class="notice" id="urgent-booking-fee" hidden><strong>Urgent appointments have an additional fee.</strong> Contact Jules for the total.</p>
-    <p class="notice" id="urgent-cancellation-policy" hidden><strong>Cancellation policy.</strong> Cancel online at least 2 days (48 hours) before your appointment. For later cancellations, contact Jules.</p>
+    <p id="urgent-booking-fee" hidden><span data-icon="clock"></span><span><strong>An extra fee applies.</strong> Contact Jules for the total.</span></p>
     <form id="extra-booking-form">
       <div class="extra-booking-schedule">
         <label class="field"><span id="extra-booking-date-label">Preferred date</span><input name="date" type="date" required /></label>
         <label class="field">
           <span id="extra-booking-time-label">Preferred time</span>
-          <span class="extra-booking-time-picker">
+          <span class="picker-field">
             <input name="time" type="time" step="60" required />
-            <span class="extra-booking-time-prompt" aria-hidden="true">Choose a time</span>
+            <span class="picker-hint" aria-hidden="true">Choose a time</span>
           </span>
         </label>
       </div>
@@ -520,6 +519,7 @@
           <span id="extra-booking-photo-selection" role="status">No photo selected</span>
         </div>
       </div>
+      <p id="urgent-cancellation-policy" hidden><strong>Cancellation policy</strong> Cancel online at least 48 hours before your appointment. After that, contact Jules directly.</p>
       <button class="button primary" type="submit">Send urgent request</button>
     </form>
     <p id="extra-booking-status" role="status"></p>
@@ -531,7 +531,7 @@
       <p id="reschedule-current"></p>
       <label class="field">New date <input name="date" type="date" required /></label>
       <label class="field" id="reschedule-slot-field">New start time <select name="time" required disabled></select></label>
-      <label class="field" id="reschedule-flex-field" hidden>New start time <input name="flexTime" type="time" required disabled /></label>
+      <label class="field" id="reschedule-flex-field" hidden>New start time <span class="picker-field"><input name="flexTime" type="time" required disabled /><span class="picker-hint" aria-hidden="true">Choose a time</span></span></label>
       <p id="reschedule-status" role="status"></p>
       <div class="request-actions">
         <button class="button secondary" type="button" id="reschedule-close">Close</button>
@@ -550,7 +550,7 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=cards-1"></script>
+  <script type="module" src="app.js?v=appointments-1"></script>
   <script type="module" src="lib/client/nail-3d/showcase.js?v=hero-only"></script>
-<script type="module" src="/lib/client/chat.js?v=rose-4"></script></body>
+<script type="module" src="/lib/client/chat.js?v=mobile-2"></script></body>
 </html>

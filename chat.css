@@ -407,6 +407,7 @@ i:nth-child(3) {
   }
 }
 @media (pointer: coarse) {
+  input, textarea, select {font-size:max(1rem,16px)}
   .tools {
     position: static;
     opacity: 1;
@@ -442,7 +443,8 @@ i:nth-child(3) {
   position: fixed;
   z-index: 1500;
   right: calc(var(--chat-right, 28px) + env(safe-area-inset-right));
-  bottom: calc(var(--chat-bottom, 12px) + env(safe-area-inset-bottom));
+  top: var(--launcher-top, auto);
+  bottom: var(--launcher-bottom, calc(var(--chat-bottom, 12px) + env(safe-area-inset-bottom)));
   display: grid;
   place-items: center;
   width: 48px;
@@ -808,6 +810,8 @@ article h3 {
   display: none;
 }
 :host([compact]) .float {
+  min-height:0;
+  overflow-y:auto;
   top: calc(var(--top) + 6px);
   height: calc(var(--vh) - 12px);
 }
