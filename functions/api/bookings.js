@@ -1,4 +1,3 @@
-import { withHistoryTable } from '../../lib/device-bookings.js';
 import { bookingAlert } from '../../lib/phone-alerts.js';
 import { getSql, json, methodNotAllowed, requireAdmin, getSettings, availableStarts, sendEmail } from '../../lib/shared.js';
 import { bookingEmail, cancellationEmail } from '../../lib/booking-email.js';
@@ -134,11 +133,6 @@ export async function onRequest({ request, env, waitUntil }) {
         if (rescheduleId) [booking] = await sql`SELECT id, ${schedule.duration('a')} AS duration FROM appointments a WHERE id=${rescheduleId}::uuid`;
         return json({ slots: await availableBookingStarts(sql, schedule, date, booking), flexibleBookings: schedule.enabled });
       }
-      const visible = new Set();
-      try {
-        const links = await withHistoryTable(sql, () => sql`SELECT appointment_id FROM device_bookings`);
-        for (const link of links) visible.add(link.appointment_id);
-      } catch (error) { console.warn('Device history unavailable', error.name); }
       const rows = await sql`SELECT id,customer_name AS name,customer_email AS email,to_char(appointment_date,'YYYY-MM-DD') AS date,
         to_char(start_time,'HH24:MI') AS time,notes,reference_name AS "photoName",reference_data AS "photoData",status,created_at AS created,
         ${schedule.duration('a')} AS duration, ${schedule.kind('a')} AS kind,
@@ -147,7 +141,7 @@ export async function onRequest({ request, env, waitUntil }) {
       const changes = new Map((await readBookingChanges(sql)).map(change => [change.appointmentId, change]));
       const feedback = new Map((rows.some(row => row.status === 'completed') ? await readCompletedFeedback(sql) : [])
         .map(review => [review.appointmentId, review]));
-      return json(rows.map(row => ({ ...row, onDevice: visible.has(row.id), change: ['pending', 'confirmed'].includes(row.status) ? changes.get(row.id) : undefined,
+      return json(rows.map(row => ({ ...row, change: ['pending', 'confirmed'].includes(row.status) ? changes.get(row.id) : undefined,
         feedback: feedback.get(row.id) })));
     }
     if (request.method === 'POST') {

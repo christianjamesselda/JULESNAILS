@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fffaf8" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=single-hero" />
+  <link rel="modulepreload" href="app.js?v=history-2" />
   <link rel="modulepreload" href="lib/client/portfolio.js?v=single-hero" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
   <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="lookbook.css?v=showcase" />
   <link rel="stylesheet" href="nail-3d.css?v=mobile-2" />
   <link rel="stylesheet" href="/studio.css?v=appointments-1">
-  <link rel="stylesheet" href="/mobile-home.css?v=single-hero">
+  <link rel="stylesheet" href="/mobile-home.css?v=history-2">
   <link rel="stylesheet" href="/owner-mobile.css?v=1">
   <link rel="manifest" href="/studio.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
@@ -223,7 +223,6 @@
     <div class="history-tools"><span id="history-status" role="status"></span><button type="button" id="history-refresh">Refresh</button></div>
     <ol id="history-list"></ol>
     <p>To change or cancel a visit, use the private link in your booking email.</p>
-    <button type="button" id="history-forget" hidden>Clear history on this device</button>
     <button class="button secondary" type="button" data-chat>Ask Jules for help</button>
   </dialog>
   <dialog class="mobile-sheet" id="notifications-sheet" aria-labelledby="mobile-alerts-title">
@@ -612,7 +611,7 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=single-hero"></script>
-  <script type="module" src="lib/client/mobile-home.js?v=history-1"></script>
+  <script type="module" src="app.js?v=history-2"></script>
+  <script type="module" src="lib/client/mobile-home.js?v=history-2"></script>
 <script type="module" src="/lib/client/chat.js?v=phone-5"></script></body>
 </html>

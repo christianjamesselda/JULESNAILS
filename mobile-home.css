@@ -180,12 +180,12 @@
 }
 
 #extra-booking-link[hidden] + #urgent-history {display:none}
-.history-nav,#history-refresh,#history-forget {
+.history-nav,#history-refresh {
   background:none;border:0;color:var(--burgundy);font:inherit;font-weight:650;cursor:pointer;padding:0;min-height:44px
 }
 #bookings-sheet {max-height:88dvh;overflow-y:auto}
 #bookings-sheet h2 {margin-bottom:4px}
-#bookings-sheet p,.history-tools,#history-forget {font-size:.85rem;line-height:1.5}
+#bookings-sheet p,.history-tools {font-size:.85rem;line-height:1.5}
 .history-tools {display:flex;justify-content:space-between;align-items:center;gap:14px;color:var(--muted)}
 #history-list {margin:0;padding:0;list-style:none;display:grid;gap:10px}
 #history-list li {display:grid;justify-items:start;gap:8px;padding:14px 16px;border-radius:15px;background:#fff;border:1px solid #eedde2;font-size:.94rem}
@@ -193,4 +193,3 @@
 #history-list [data-state=pending] {color:#805014;background:#fff2da}
 #history-list [data-state=confirmed] {color:#245741;background:#e2f3ea}
 #history-list [data-state=completed] {color:#554376;background:#f1ebfb}
-#history-forget {text-decoration:underline;text-underline-offset:3px}
