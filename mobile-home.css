@@ -147,7 +147,6 @@
 .home-love-notes-track > article:not(.is-current):not(.is-lifting) {display:none}
 .home-love-notes-track > article.is-lifting {position:absolute;inset:17px 10px auto}
 .home-love-notes-track > article.satisfaction-paper {min-height:0;aspect-ratio:auto}
-.price-link {display:block;text-align:center;padding:12px;color:var(--burgundy);font-weight:700}
 #estimate {scroll-margin-top:90px;color:#694b46;background:#fffaf6;border:1px solid #ccb2a6;border-radius:14px;padding:0 14px}
 #estimate summary {cursor:pointer;padding:14px 0;font-weight:700}
 #estimate h3 {font:500 1.45rem var(--serif);margin:14px 0 6px}
@@ -155,8 +154,8 @@
 #estimate label span {flex:1}
 #estimate input {width:19px;height:19px;min-height:0;accent-color:var(--burgundy)}
 #estimate select {width:64px;min-height:40px;padding:4px;font-size:16px}
-#estimate footer {position:sticky;bottom:calc(79px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;background:#fffaf6;width:100%;margin:8px 0;padding:8px 0;border-top:1px solid #ccb2a6;font-weight:700}
+#estimate footer {position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;background:#fffaf6;width:100%;margin:8px 0;padding:8px 0;border-top:1px solid #ccb2a6;font-weight:700}
 #estimate button {min-height:42px;background:none;color:inherit;border:none;text-decoration:underline;cursor:pointer}
 
 #estimate :is(input, select) {scroll-margin-block:100px 155px}
-@media(min-width:761px){#estimate footer{bottom:0}}
+#owner-price-preview {margin:12px 0 20px}

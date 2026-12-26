@@ -1,5 +1,5 @@
 import { bookingActions, setupBookingActions } from './lib/client/booking-actions.js?v=cards-1';
-import { setupVisit, showStatus } from './lib/client/visit.js?v=mobile-3';
+import { setupVisit, showStatus } from './lib/client/visit.js?v=owner-preview';
 import { appointmentMinutes, formatTime, timeMinutes } from './lib/time.js?v=3-hour-visits';
 import { setupDatePicker } from './lib/client/date-picker.js?v=petal';
 import { renderIcons, revealStudioContent } from './lib/client/studio-design.js?v=3';
@@ -295,6 +295,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
 
   function openOwnerDashboard() {
     dialog.showModal();
+    if (dialog.querySelector('[data-page="lookbook"].active')) visit.manage();
     document.getElementById('request-list').textContent = 'Loading bookings…';
     renderAdmin().catch(() => {
       document.getElementById('request-list').textContent = 'The dashboard could not load. Please reopen it to try again.';

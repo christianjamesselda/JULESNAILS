@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fffaf8" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=mobile-3" />
+  <link rel="modulepreload" href="app.js?v=owner-preview" />
   <link rel="modulepreload" href="lib/client/portfolio.js?v=studio-home-1" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
   <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="lookbook.css?v=showcase" />
   <link rel="stylesheet" href="nail-3d.css?v=mobile-2" />
   <link rel="stylesheet" href="/studio.css?v=appointments-1">
-  <link rel="stylesheet" href="/mobile-home.css?v=3">
+  <link rel="stylesheet" href="/mobile-home.css?v=4">
   <link rel="stylesheet" href="/owner-mobile.css?v=1">
   <link rel="manifest" href="/studio.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
@@ -61,7 +61,6 @@
     </section>
 
     <section id="explore" class="mobile-explore" aria-label="Explore nail designs">
-      <a class="price-link" href="#estimate">Price list &amp; calculator &nearr;</a>
       <div id="featured-designs" aria-busy="true">
         <div class="featured-heading">
           <h2>Featured designs</h2>
@@ -149,7 +148,6 @@
           </fieldset>
 
           <label hidden class="field" id="collection-field">Design collection (optional)<select id="collection-choice"><option value="">Decide with Jules</option></select><small class="field-hint">Guide prices only. Jules confirms the final price for your design.</small></label>
-          <details id="estimate"><summary>Price list &amp; calculator</summary><div></div></details>
           <details class="extras">
             <summary><span class="summary-label"><span data-icon="image"></span> Add notes or a reference photo</span><span class="summary-end">Optional <span data-icon="chevron-down"></span></span></summary>
             <div class="extras-content">
@@ -490,6 +488,7 @@
             <h2 id="lookbook-manager-title">Lookbook &amp; pricing</h2>
             <button class="button primary" id="lookbook-add-collection" type="button" disabled>Add Collection</button>
           </div>
+          <div id="owner-price-preview"></div>
           <div class="lookbook-manager-toolbar">
             <label class="field">Search collections<input id="lookbook-search" type="search" /></label>
             <label class="field">Price<select id="lookbook-price-filter"><option value="">All prices</option></select></label>
@@ -611,8 +610,7 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=mobile-3"></script>
-  <script type="module" src="lib/client/prices.js"></script>
+  <script type="module" src="app.js?v=owner-preview"></script>
   <script type="module" src="lib/client/mobile-home.js?v=3"></script>
 <script type="module" src="/lib/client/chat.js?v=mobile-3"></script></body>
 </html>
