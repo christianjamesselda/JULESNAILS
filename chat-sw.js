@@ -44,10 +44,14 @@ async function notify(type) {
             : owner
               ? "New client message"
               : "Jules sent you a message",
-      tag: test ? "jules-check-" + destination : "jules-" + destination,
+      tag: test ? "jules-check-" + destination : "jules-" + destination + (mid ? "-" + mid : ""),
       renotify: true,
       data: destination,
     });
+    if (test) {
+      const pages = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const page of pages) page.postMessage({event:"phone-check-received",owner});
+    }
   } catch (error) {
     if (mid) shown.delete(mid);
     throw error;

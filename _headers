@@ -31,3 +31,8 @@
   Content-Disposition: attachment; filename="Jules-Nail-Studio-1.1.0.apk"
   X-Content-Type-Options: nosniff
 
+
+/downloads/jules-nail-studio-1.2.0.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="Jules-Nail-Studio-1.2.0.apk"
+  X-Content-Type-Options: nosniff

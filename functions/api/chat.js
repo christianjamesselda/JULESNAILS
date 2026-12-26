@@ -138,6 +138,21 @@ export async function handle({ request: req, env, waitUntil }, sql) {
       : json({ error: 'Unable to send verification email. Try again later.' }, 503);
   }
   let id = b.id || null;
+  if (a === 'delete-thread') {
+    if (!owner) return denied();
+    if (typeof id !== 'string' || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id) || b.confirm !== id)
+      return invalid();
+    // chat_send takes the same lock. Delete dependent images before messages,
+    // and revoke the chat sessions without touching appointments or feedback.
+    const results = await sql.transaction([
+      sql`SELECT id FROM chat_threads WHERE id=${id} FOR UPDATE`,
+      sql`DELETE FROM chat_images WHERE thread=${id}`,
+      sql`DELETE FROM chat_messages WHERE thread=${id}`,
+      sql`DELETE FROM chat_keys WHERE email=(SELECT email FROM chat_threads WHERE id=${id})`,
+      sql`DELETE FROM chat_threads WHERE id=${id} RETURNING id`,
+    ]);
+    return json({deleted: results[4].length > 0});
+  }
   // A private appointment link only grants its isolated thread, never an email history.
   let scoped = null;
   if (b.booking && (!owner || a === 'open')) {
@@ -147,7 +162,7 @@ export async function handle({ request: req, env, waitUntil }, sql) {
       LEFT JOIN chat_threads v ON v.email=lower(trim(a.customer_email)) WHERE a.id=${b.booking}`;
     if (!appt) return denied();
     scoped = appt.linked;
-    if (!scoped && !appt.verified && (a === 'open' || (a === 'sync' && b.start)))
+    if (!scoped && !appt.verified && (a === 'open' || (a === 'sync' && b.start && !id)))
       scoped = await threadFor(sql, 'booking:' + appt.id, appt.customer_name);
     if (scoped) {
       if (owner) return json({ id: scoped });
@@ -295,7 +310,18 @@ export async function handle({ request: req, env, waitUntil }, sql) {
       return invalid();
     const [r] =
       await sql`SELECT chat_send(${id},${owner},${b.nonce},${b.body.trim()},${b.reply || null},${b.images}::uuid[],${Number(env.CHAT_DELAY_MINUTES) || 5}) mid`;
-    if (r.mid && env.VAPID_PRIVATE_KEY) waitUntil(push(sql, env, id, owner, b.body.trim(), r.mid).catch(e => console.warn('Chat push lookup failed', e.name)));
+    if (r.mid && env.VAPID_PRIVATE_KEY) {
+      const sending = push(sql, env, id, owner, b.body.trim(), r.mid).catch(e => {
+        console.warn('Chat push lookup failed', e.name);
+        return 'failed';
+      });
+      waitUntil(sending);
+      if (owner) {
+        // Do not block a saved reply on a slow or unavailable push provider.
+        const phone = await Promise.race([sending, new Promise(resolve => setTimeout(() => resolve('pending'), 1500))]);
+        return json({ok:true, phone});
+      }
+    }
     return json({ ok: true });
   }
   if (a !== 'sync') return invalid();

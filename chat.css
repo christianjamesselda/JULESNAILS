@@ -911,3 +911,5 @@ header,.bar,.desk,.float {color:var(--ink)}
 
 .phone-prompt {margin:4px 12px;padding:8px 12px;font-size:13px;font-weight:650;background:var(--petal);flex:none}
 .alerts [data-check-phone]{background:var(--petal);font-weight:700}
+
+.desk [data-delete-thread] {display:block;width:100%;min-height:44px;margin:14px 0 4px;border-color:#e2b7be;color:#9b2037;background:#fff7f8;font-weight:700}
