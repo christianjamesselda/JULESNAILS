@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#fffaf8" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=owner-preview" />
-  <link rel="modulepreload" href="lib/client/portfolio.js?v=studio-home-1" />
+  <link rel="modulepreload" href="app.js?v=gallery-5" />
+  <link rel="modulepreload" href="lib/client/portfolio.js?v=gallery-5" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
   <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="lookbook.css?v=showcase" />
   <link rel="stylesheet" href="nail-3d.css?v=mobile-2" />
   <link rel="stylesheet" href="/studio.css?v=appointments-1">
-  <link rel="stylesheet" href="/mobile-home.css?v=4">
+  <link rel="stylesheet" href="/mobile-home.css?v=5">
   <link rel="stylesheet" href="/owner-mobile.css?v=1">
   <link rel="manifest" href="/studio.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
@@ -53,11 +53,7 @@
         <button id="lookbook-open" type="button" aria-haspopup="dialog" hidden>Lookbook &amp; prices <span data-icon="arrow-right"></span></button>
         </div>
       </div>
-      <div class="hand-feature">
-      <figure class="hand-stage" aria-label="Jules Nail Studio manicure">
-        <img src="assets/jules-logo.png" alt="Jules Nail Studio" width="1200" height="1050">
-      </figure>
-      </div>
+      <div class="hero-gallery" role="group" aria-label="Featured manicures" hidden></div>
     </section>
 
     <section id="explore" class="mobile-explore" aria-label="Explore nail designs">
@@ -610,7 +606,7 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=owner-preview"></script>
+  <script type="module" src="app.js?v=gallery-5"></script>
   <script type="module" src="lib/client/mobile-home.js?v=3"></script>
 <script type="module" src="/lib/client/chat.js?v=alerts-4"></script></body>
 </html>

@@ -35,7 +35,7 @@
     background:var(--page);
   }
   #top .studio-nav, #top .studio-logo img, #top .owner-link > span,
-  .studio-hero .desktop-title, .studio-hero-copy > p, .studio-hero .hand-feature,
+  .studio-hero .desktop-title, .studio-hero-copy > p,
   .studio-hero #lookbook-open, .studio-hero .studio-book .studio-icon {display:none}
   #top .studio-logo { margin-right:auto; display:grid; align-items:center; width:auto; min-height:48px; overflow:visible }
   .mobile-brand { display:block; font:500 1.78rem/1.04 var(--serif); letter-spacing:.06em; color:#492b36 }
@@ -159,3 +159,24 @@
 
 #estimate :is(input, select) {scroll-margin-block:100px 155px}
 #owner-price-preview {margin:12px 0 20px}
+
+@media (min-width:761px) {
+  .studio-hero {grid-template-columns:45% minmax(0,1fr);text-align:left}
+  .studio-hero-copy {padding:clamp(26px,3.5vw,48px) clamp(18px,2.3vw,32px) clamp(26px,3.5vw,48px) clamp(26px,3.5vw,48px)}
+  .studio-hero .studio-hero-copy h1 {font-size:clamp(34px,4.45vw,60px);line-height:1.1}
+  .studio-hero-copy > p {margin-inline:0}
+  .studio-hero .hero-actions {justify-content:flex-start}
+  .hero-gallery:not([hidden]) {
+    align-self:stretch;display:grid;grid-template-columns:1.8fr 1fr;
+    grid-template-rows:repeat(2,minmax(0,1fr));gap:7px;
+    min-height:clamp(315px,36vw,438px);
+  }
+  .hero-tile {position:relative;overflow:hidden;padding:0;border:0;background:transparent;cursor:zoom-in}
+  .hero-tile:first-child,.hero-tile:nth-child(2):last-child {grid-row:span 2}
+  .hero-tile:only-child {grid-column:span 2}
+  .hero-tile:focus-visible {outline:3px solid white;outline-offset:-5px;z-index:1}
+  .hero-tile img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .studio-hero:has(.hero-gallery[hidden]) .studio-hero-copy {grid-column:1/-1;text-align:center}
+  .studio-hero:has(.hero-gallery[hidden]) p {margin-inline:auto}
+  .studio-hero:has(.hero-gallery[hidden]) .hero-actions {justify-content:center}
+}
