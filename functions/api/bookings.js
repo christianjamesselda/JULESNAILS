@@ -1,3 +1,4 @@
+import { bookingAlert } from '../../lib/phone-alerts.js';
 import { getSql, json, methodNotAllowed, requireAdmin, getSettings, availableStarts, sendEmail } from '../../lib/shared.js';
 import { bookingEmail, cancellationEmail } from '../../lib/booking-email.js';
 import { completeAppointment, readCompletedFeedback } from '../../lib/appointment-feedback.js';
@@ -100,7 +101,7 @@ async function reschedule(sql, schedule, env, { id, date, time, originalDate, or
   }
 }
 
-export async function onRequest({ request, env }) {
+export async function onRequest({ request, env, waitUntil }) {
   try {
     const url = new URL(request.url);
     const verifyOwner = request.method === 'GET' && url.searchParams.get('verify-owner') === '1';
@@ -152,11 +153,16 @@ export async function onRequest({ request, env }) {
     }
     if (request.method === 'PATCH') {
       const update = await request.json();
+      const notify = response => {
+        if (response.ok && env.VAPID_PRIVATE_KEY && waitUntil)
+          waitUntil(bookingAlert(sql, env, update.id).catch(e => console.warn('Booking alert failed', e.name)));
+        return response;
+      };
       if (['complete', 'resend-completion'].includes(update?.action)) {
-        return await completeAppointment(sql, env, update.id, update.action === 'resend-completion');
+        return notify(await completeAppointment(sql, env, update.id, update.action === 'resend-completion'));
       }
-      if (update?.action === 'reschedule') return await reschedule(sql, schedule, env, update);
-      if (['approve-change', 'decline-change'].includes(update?.action)) return await reviewChange(sql, schedule, env, update);
+      if (update?.action === 'reschedule') return notify(await reschedule(sql, schedule, env, update));
+      if (['approve-change', 'decline-change'].includes(update?.action)) return notify(await reviewChange(sql, schedule, env, update));
       const { id,status } = update;
       if (!/^[0-9a-f-]{36}$/i.test(String(id)) || !['confirmed','cancelled'].includes(status)) return json({ error: 'Invalid booking update.' }, 400);
       const rows = await scheduleWrite(sql, sql`UPDATE appointments a SET status=${status}
@@ -175,7 +181,7 @@ export async function onRequest({ request, env }) {
       const email = cancelled ? cancellationEmail(b) : bookingEmail({ ...b, id }, true);
       const subject = cancelled ? 'Your Jules Nail Studio booking was cancelled' : 'Your Jules Nail Studio appointment is confirmed';
       const delivery = await sendEmail(env, b.email, subject, email.text, email.html);
-      return json({ status, ...delivery });
+      return notify(json({ status, ...delivery }));
     }
     if (request.method === 'DELETE') {
       const body = await request.json().catch(() => null);

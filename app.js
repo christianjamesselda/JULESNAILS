@@ -1,5 +1,5 @@
 import { bookingActions, setupBookingActions } from './lib/client/booking-actions.js?v=cards-1';
-import { setupVisit, showStatus } from './lib/client/visit.js?v=studio-home-1';
+import { setupVisit, showStatus } from './lib/client/visit.js?v=mobile-3';
 import { appointmentMinutes, formatTime, timeMinutes } from './lib/time.js?v=3-hour-visits';
 import { setupDatePicker } from './lib/client/date-picker.js?v=petal';
 import { renderIcons, revealStudioContent } from './lib/client/studio-design.js?v=3';

@@ -890,12 +890,21 @@ header,.bar,.desk,.float {color:var(--ink)}
 .alerts button {margin-top:6px;width:100%;min-height:46px;justify-content:center;border-radius:12px}
 @media (max-width:760px) {
   :host(.tabbed-chat.chat-open) .float {
-    inset:var(--top) 0 auto;
-    width:100%; height:var(--vh);
+    inset:calc(var(--top) + var(--vh) * .12) 0 auto; margin-inline:auto;
+    width:min(420px,94%); height:min(620px,calc(var(--vh) * .76));
     padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-    border:0; border-radius:0;
+    border:0; border-radius:20px;
   }
   :host(.tabbed-chat.chat-open) .launch {display:none}
 }
 @media(prefers-reduced-motion:no-preference){.message-banner{animation:notify-in .2s ease-out}}
 @keyframes notify-in{from{opacity:0;translate:0 -10px}}
+
+@media(max-width:760px){
+ :host(.tabbed-chat.chat-open)::before {content:"";position:fixed;inset:0;z-index:1499;background:#41132938;backdrop-filter:blur(6px)}
+ :host(.tabbed-chat.chat-open[compact]) .float {top:calc(var(--top) + 6px);height:calc(var(--vh) - 12px)}
+ .float header,.float footer {padding:7px;gap:3px}
+ .float header strong {font-size:15px}
+ .float .history {padding:8px 10px}
+ .float .suggest {padding:4px}
+}

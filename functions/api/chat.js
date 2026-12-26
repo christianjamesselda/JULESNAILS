@@ -1,6 +1,6 @@
 import { getSql, json, requireAdmin } from '../../lib/shared.js';
 import { chatMail } from '../../lib/chat-mail.js';
-import { buildPushPayload } from '@block65/webcrypto-web-push';
+import { push } from '../../lib/phone-alerts.js';
 
 const hash = async (s) =>
   Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), (x) =>
@@ -38,39 +38,6 @@ async function mediaUrl(secret, id, owner, expires) {
     '&signature=' +
     encodeURIComponent(btoa(String.fromCharCode(...new Uint8Array(mac))))
   );
-}
-async function deliverAlert(sql, env, subscription, recipient) {
-  try {
-    const payload = await buildPushPayload(
-      { data: recipient, options: { ttl: 3600, urgency: 'high' } },
-      subscription,
-      {
-        publicKey: env.VAPID_PUBLIC_KEY.trim(),
-        privateKey: env.VAPID_PRIVATE_KEY.trim(),
-        subject: 'mailto:' + env.JULIA_EMAIL.trim(),
-      },
-    );
-    // Pages supports manual redirects without a compatibility flag. Never forward
-    // the subscription payload or authorization to a redirect destination.
-    const res = await fetch(subscription.endpoint, { ...payload, redirect: 'manual' });
-    if (res.ok) return true;
-    console.warn('Chat push rejected', res.status);
-    if ([404, 410].includes(res.status)) {
-      await sql`DELETE FROM chat_push WHERE endpoint=${subscription.endpoint}`;
-    }
-  } catch (error) {
-    console.warn('Chat push failed', error.name);
-  }
-  return false;
-}
-
-async function push(sql, env, id, studio) {
-  const subs = await sql`SELECT subscription FROM chat_push
-    WHERE thread IS NOT DISTINCT FROM ${studio ? id : null}::uuid`;
-  for (let i = 0; i < subs.length; i += 5) {
-    await Promise.all(subs.slice(i, i + 5).map(({subscription}) =>
-      deliverAlert(sql, env, subscription, studio ? 'client' : 'owner')));
-  }
 }
 // Canvas normalizes all inputs to baseline JPEG. Check segment boundaries and dimensions.
 function jpeg(s, max, edge) {
