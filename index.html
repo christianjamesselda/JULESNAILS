@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fffaf8" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=gallery-5" />
+  <link rel="modulepreload" href="app.js?v=history-1" />
   <link rel="modulepreload" href="lib/client/portfolio.js?v=gallery-5" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
   <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="lookbook.css?v=showcase" />
   <link rel="stylesheet" href="nail-3d.css?v=mobile-2" />
   <link rel="stylesheet" href="/studio.css?v=appointments-1">
-  <link rel="stylesheet" href="/mobile-home.css?v=5">
+  <link rel="stylesheet" href="/mobile-home.css?v=history-1">
   <link rel="stylesheet" href="/owner-mobile.css?v=1">
   <link rel="manifest" href="/studio.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
@@ -32,6 +32,7 @@
     <nav class="studio-nav" aria-label="Studio">
       <a id="portfolio-nav-link" href="#portfolio" hidden>Portfolio</a>
       <a href="#booking">Book a visit</a>
+      <button type="button" class="history-nav" data-history aria-haspopup="dialog">Bookings</button>
     </nav>
     <button class="mobile-alerts" type="button" aria-label="Message notifications" aria-haspopup="dialog" aria-controls="notifications-sheet">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 4-2 5-2 7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1c0-2-2-3-2-7Z"/><path d="M9 17a3 3 0 0 0 6 0"/></svg>
@@ -178,6 +179,7 @@
           </div>
           <div class="success-actions">
             <a class="button primary" id="success-booking-link" hidden>Check my booking</a>
+            <button type="button" class="button secondary" data-history>View my bookings</button>
             <button type="button" id="chat-success" class="button secondary" data-chat hidden><svg aria-hidden="true" viewBox="0 0 24 24" class="studio-icon" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H10l-5 3v-3a3 3 0 0 1-2-3V7a3 3 0 0 1 3-3Z M8 11h.1m3.9 0h.1m3.9 0h.1"/></svg>Message Jules</button>
             <a class="action-row" id="success-change-link" hidden>Request a change <span data-icon="chevron-right"></span></a>
             <a class="action-row" id="success-cancel-link" hidden>Cancel booking <span data-icon="chevron-right"></span></a>
@@ -217,8 +219,11 @@
   <dialog class="mobile-sheet" id="bookings-sheet" aria-labelledby="my-bookings-title">
     <button class="dialog-close" type="button" aria-label="Close bookings" autofocus><span data-icon="x"></span></button>
     <h2 id="my-bookings-title">My bookings</h2>
-    <p>Open the private link in your booking email to check your appointment, request a change or cancel.</p>
-    <a class="button primary" id="recent-visit" hidden>Check my booking</a>
+    <p class="history-caption">Recent visits on this device &middot; Philippine time</p>
+    <div class="history-tools"><span id="history-status" role="status"></span><button type="button" id="history-refresh">Refresh</button></div>
+    <ol id="history-list"></ol>
+    <p>To change or cancel a visit, use the private link in your booking email.</p>
+    <button type="button" id="history-forget" hidden>Clear history on this device</button>
     <button class="button secondary" type="button" data-chat>Ask Jules for help</button>
   </dialog>
   <dialog class="mobile-sheet" id="notifications-sheet" aria-labelledby="mobile-alerts-title">
@@ -580,6 +585,7 @@
     </form>
     <p id="extra-booking-status" role="status"></p>
     <a class="button secondary" id="extra-booking-link" hidden>Check my booking</a>
+    <button type="button" class="button secondary" id="urgent-history" data-history>View my bookings</button>
   </dialog>
   <dialog class="booking-delete-dialog" id="reschedule-dialog" aria-labelledby="reschedule-title">
     <form id="reschedule-form">
@@ -606,7 +612,7 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=gallery-5"></script>
-  <script type="module" src="lib/client/mobile-home.js?v=3"></script>
+  <script type="module" src="app.js?v=history-1"></script>
+  <script type="module" src="lib/client/mobile-home.js?v=history-1"></script>
 <script type="module" src="/lib/client/chat.js?v=alerts-4"></script></body>
 </html>

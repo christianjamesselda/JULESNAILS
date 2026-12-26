@@ -1,4 +1,4 @@
-import { bookingActions, setupBookingActions } from './lib/client/booking-actions.js?v=cards-1';
+import { bookingActions, setupBookingActions } from './lib/client/booking-actions.js?v=history-1';
 import { setupVisit, showStatus } from './lib/client/visit.js?v=owner-preview';
 import { appointmentMinutes, formatTime, timeMinutes } from './lib/time.js?v=3-hour-visits';
 import { setupDatePicker } from './lib/client/date-picker.js?v=petal';
@@ -772,7 +772,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
           ${referenceThumbnail(row.photoData)}
           ${review}
           ${completion}
-          ${bookingActions(escapeHTML(row.id), escapeHTML(row.name), row.status, canComplete)}
+          ${bookingActions(escapeHTML(row.id), escapeHTML(row.name), row.status, canComplete, row.onDevice)}
         </article>`;
       }).join('');
     renderIcons(list);
@@ -847,6 +847,16 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
       document.getElementById('reschedule-current').textContent = `${bookingToMove.name} · ${bookingToMove.date} at ${formatTime(bookingToMove.time)}`;
       rescheduleDialog.showModal();
       loadRescheduleTimes();
+    }));
+
+    list.querySelectorAll('[data-hide-visit]').forEach(button => button.addEventListener('click', async () => {
+      const id = button.dataset.hideVisit;
+      if (!window.confirm("Remove this visit from the client's Bookings list? The appointment, email link and studio record will stay active. This cannot be undone.")) return;
+      button.disabled = true;
+      try {
+        await api('/api/my-bookings', {method:'DELETE', headers:auth(), body:JSON.stringify({id})});
+        await renderRequests();
+      } catch (error) { button.disabled = false; alert(error.message); }
     }));
 
     list.querySelectorAll('[data-delete-booking]').forEach(button => button.addEventListener('click', () => {
