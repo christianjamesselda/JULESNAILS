@@ -200,7 +200,7 @@ export async function handle({ request: req, env, waitUntil }, sql) {
       JSON.stringify(s).length > 3000
     )
       return invalid();
-    await sql`INSERT INTO chat_push VALUES(${s.endpoint},${JSON.stringify(s)}::jsonb,${owner ? null : id}) ON CONFLICT(endpoint) DO UPDATE SET subscription=excluded.subscription,thread=excluded.thread`;
+    await sql`INSERT INTO chat_push VALUES(${s.endpoint},${JSON.stringify({...s, preview:b.preview === true})}::jsonb,${owner ? null : id}) ON CONFLICT(endpoint) DO UPDATE SET subscription=excluded.subscription,thread=excluded.thread`;
     return json({});
   }
   if (owner && a === 'config') return json((await sql`SELECT * FROM chat_config`)[0]);
@@ -286,7 +286,7 @@ export async function handle({ request: req, env, waitUntil }, sql) {
       return invalid();
     const [r] =
       await sql`SELECT chat_send(${id},${owner},${b.nonce},${b.body.trim()},${b.reply || null},${b.images}::uuid[],${Number(env.CHAT_DELAY_MINUTES) || 5}) mid`;
-    if (r.mid && env.VAPID_PRIVATE_KEY) waitUntil(push(sql, env, id, owner).catch(e => console.warn('Chat push lookup failed', e.name)));
+    if (r.mid && env.VAPID_PRIVATE_KEY) waitUntil(push(sql, env, id, owner, b.body.trim()).catch(e => console.warn('Chat push lookup failed', e.name)));
     return json({ ok: true });
   }
   if (a !== 'sync') return invalid();
