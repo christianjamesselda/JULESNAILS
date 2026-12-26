@@ -1,6 +1,6 @@
 import { getSql, json, requireAdmin } from '../../lib/shared.js';
 import { chatMail } from '../../lib/chat-mail.js';
-import { push } from '../../lib/phone-alerts.js';
+import { push, deliverAlert } from '../../lib/phone-alerts.js';
 
 const hash = async (s) =>
   Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), (x) =>
@@ -180,6 +180,15 @@ export async function handle({ request: req, env, waitUntil }, sql) {
       await sql`SELECT customer_name,lower(trim(customer_email)) email FROM appointments WHERE id=${b.booking}`;
     return r ? json({ id: await threadFor(sql, r.email, r.customer_name) }) : invalid();
   }
+  if (a === 'phone-check') {
+    if (typeof b.endpoint !== 'string' || b.endpoint.length > 3000) return invalid();
+    const [row] = await sql`SELECT subscription FROM chat_push WHERE endpoint=${b.endpoint}
+      AND thread IS NOT DISTINCT FROM ${owner ? null : id}::uuid`;
+    if (!row) return json({result:'expired'});
+    if (!(await limit(sql, 'phone-check:' + b.endpoint, 3, 300))) return busy();
+    const result = await deliverAlert(sql,env,row.subscription,owner ? 'check-owner' : 'check-client');
+    return json({result});
+  }
   if (a === 'unsubscribe') {
     if (typeof b.endpoint !== 'string' || b.endpoint.length > 3000) return invalid();
     await sql`DELETE FROM chat_push WHERE endpoint=${b.endpoint}
@@ -286,7 +295,7 @@ export async function handle({ request: req, env, waitUntil }, sql) {
       return invalid();
     const [r] =
       await sql`SELECT chat_send(${id},${owner},${b.nonce},${b.body.trim()},${b.reply || null},${b.images}::uuid[],${Number(env.CHAT_DELAY_MINUTES) || 5}) mid`;
-    if (r.mid && env.VAPID_PRIVATE_KEY) waitUntil(push(sql, env, id, owner, b.body.trim()).catch(e => console.warn('Chat push lookup failed', e.name)));
+    if (r.mid && env.VAPID_PRIVATE_KEY) waitUntil(push(sql, env, id, owner, b.body.trim(), r.mid).catch(e => console.warn('Chat push lookup failed', e.name)));
     return json({ ok: true });
   }
   if (a !== 'sync') return invalid();

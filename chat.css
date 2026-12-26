@@ -908,3 +908,6 @@ header,.bar,.desk,.float {color:var(--ink)}
  .float .history {padding:8px 10px}
  .float .suggest {padding:4px}
 }
+
+.phone-prompt {margin:4px 12px;padding:8px 12px;font-size:13px;font-weight:650;background:var(--petal);flex:none}
+.alerts [data-check-phone]{background:var(--petal);font-weight:700}
