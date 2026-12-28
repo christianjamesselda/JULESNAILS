@@ -206,11 +206,6 @@
 .studio-install:hover b {text-decoration:underline}
 .receipt-view main > .studio-install {display:none}
 .success-panel .studio-install {width:100%}
-.inspo-field {margin:16px 0; padding:15px; background:#fff8fa; border:1px dashed #d6acba; border-radius:16px}
-.inspo-field .button {cursor:pointer; min-height:44px}
-#reference-photo {position:absolute;width:1px;height:1px;clip-path:inset(50%);padding:0;overflow:hidden}
-#reference-photo:focus-visible + label {outline:2px solid #551a32;outline-offset:2px}
-#file-name {overflow-wrap:anywhere; min-width:0; flex:1 1 135px}
 .deposit-preview {margin:0 0 20px;padding:16px;border:1px solid #edd9df;border-radius:16px;background:white;color:#551a32}
 .deposit-preview summary {cursor:pointer;font-weight:700}
 .deposit-preview summary small {display:inline-block;padding:4px 10px;background:#fbecef;border-radius:20px;margin-left:6px}

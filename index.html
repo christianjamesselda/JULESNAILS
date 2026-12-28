@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="lookbook.css?v=showcase" />
   <link rel="stylesheet" href="nail-3d.css?v=mobile-2" />
   <link rel="stylesheet" href="/studio.css?v=appointments-1">
-  <link rel="stylesheet" href="/mobile-home.css?v=booking-9">
+  <link rel="stylesheet" href="/mobile-home.css?v=photo-11">
   <link rel="stylesheet" href="/owner-mobile.css?v=1">
   <link rel="manifest" href="/studio.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
@@ -160,18 +160,16 @@
             </div>
           </fieldset>
 
-          <div class="inspo-field">
-            <label class="field" for="reference-photo">Reference photo (optional)</label>
-            <div class="extra-booking-file-picker">
-              <input id="reference-photo" name="reference" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="file-name" />
-              <label class="button secondary" for="reference-photo"><span data-icon="image"></span> Choose photo</label>
-              <small id="file-name" class="field-hint" role="status">JPG, PNG, or WebP. Maximum 8 MB.</small>
-            </div>
-          </div>
           <details class="extras">
-            <summary><span class="summary-label">Notes for Jules</span><span class="summary-end">Optional <span data-icon="chevron-down"></span></span></summary>
+            <summary><span class="summary-label"><span data-icon="image"></span> Add notes or a reference photo</span><span class="summary-end">Optional <span data-icon="chevron-down"></span></span></summary>
             <div class="extras-content">
-              <textarea name="notes" aria-label="Notes for Jules" rows="3" maxlength="700" placeholder="Colors, shape, length, or anything Jules should know"></textarea>
+              <label class="field">Notes for Jules
+                <textarea name="notes" rows="3" maxlength="700" placeholder="Colors, shape, length, or anything Jules should know"></textarea>
+              </label>
+              <label class="field photo-field">Reference photo
+                <input name="reference" type="file" accept="image/jpeg,image/png,image/webp" />
+                <small id="file-name" class="field-hint">JPG, PNG, or WebP. Maximum 8 MB.</small>
+              </label>
             </div>
           </details>
 
