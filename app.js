@@ -1,7 +1,7 @@
 import { bookingActions, setupBookingActions } from './lib/client/booking-actions.js?v=history-2';
 import { setupVisit, showStatus } from './lib/client/visit.js?v=booking-9';
 import { appointmentMinutes, formatTime, timeMinutes } from './lib/time.js?v=3-hour-visits';
-import { setupDatePicker } from './lib/client/date-picker.js?v=petal';
+import { setupDatePicker } from './lib/client/date-picker.js?v=startup-10';
 import { renderIcons, revealStudioContent } from './lib/client/studio-design.js?v=3';
 import { setupOwnerCalendar } from './lib/client/owner-calendar.js?v=2';
 import { compressImage } from './lib/client/compress-image.js?v=1';
@@ -33,6 +33,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
 
   const api = async (path, options = {}) => {
     const response = await fetch(path, {
+      ...(!options.method || options.method === 'GET' ? {signal:AbortSignal.timeout(20000)} : {}),
       ...options,
       headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers }
     });
@@ -70,14 +71,6 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
     },
   });
 
-  async function loadSettings() {
-    try {
-      settings = await api('/api/availability');
-      document.getElementById('service-status').hidden = true;
-    } catch {
-      document.getElementById('service-status').hidden = false;
-    }
-  }
 
   const slotNote = document.getElementById('slot-note');
   async function fillSlots() {
@@ -1091,7 +1084,6 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
     }
   });
 
-  loadSettings();
   const notesWall = document.getElementById('home-love-notes');
   const loadNotesWall = () => import('./lib/client/home-love-notes.js?v=shared-love-notes').then(({ setupHomeLoveNotes }) =>
     setupHomeLoveNotes(notesWall)).catch(() => {
@@ -1106,7 +1098,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
     observer.observe(notesWall);
   } else loadNotesWall();
 
-  import('./lib/client/portfolio.js?v=booking-9').then(({ setupPortfolio }) => {
+  import('./lib/client/portfolio.js?v=startup-10').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
   }).catch(() => {

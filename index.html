@@ -6,13 +6,23 @@
   <meta name="theme-color" content="#fffaf8" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=booking-9" />
-  <link rel="modulepreload" href="lib/client/portfolio.js?v=booking-9" />
+  <script type="module" src="/app.js?v=startup-10"></script>
+  <link rel="modulepreload" href="lib/client/booking-actions.js?v=history-2" />
+  <link rel="modulepreload" href="lib/client/visit.js?v=booking-9" />
+  <link rel="modulepreload" href="lib/client/lookbook-elements.js?v=3" />
+  <link rel="modulepreload" href="lib/time.js?v=3-hour-visits" />
+  <link rel="modulepreload" href="lib/client/date-picker.js?v=startup-10" />
+  <link rel="modulepreload" href="lib/client/studio-design.js?v=3" />
+  <link rel="modulepreload" href="lib/client/owner-calendar.js?v=2" />
+  <link rel="modulepreload" href="lib/client/compress-image.js?v=1" />
+  <link rel="modulepreload" href="lib/client/extra-booking.js?v=appointments-1" />
+  <link rel="modulepreload" href="lib/booking-cancellation.js" />
+  <link rel="modulepreload" href="lib/client/portfolio.js?v=startup-10" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
   <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;family=Manrope:wght@400..800&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="styles.css?v=appointments-1" />
   <link rel="stylesheet" href="satisfaction.css?v=shared-love-notes" />
   <link rel="stylesheet" href="lookbook.css?v=showcase" />
@@ -26,7 +36,7 @@
 <body class="studio-home">
   <header class="topbar" id="top">
     <a class="studio-logo" href="#top">
-      <img src="assets/jules-logo.png" width="2172" height="724" alt="Jules Nail Studio home" />
+      <img src="assets/jules-logo.png" width="2172" height="724" loading="lazy" alt="Jules Nail Studio home" />
       <span class="mobile-brand">Jules<small>Nail Studio</small></span>
     </a>
     <nav class="studio-nav" aria-label="Studio">
@@ -44,7 +54,7 @@
     <section class="studio-hero" aria-labelledby="page-title">
       <picture class="hero-photo">
         <source media="(max-width:760px)" />
-        <img src="assets/jules-logo.png" alt="" width="1200" height="1050" fetchpriority="high" />
+        <img src="assets/jules-logo.png" alt="" width="1200" height="1050" loading="lazy" fetchpriority="low" />
       </picture>
       <div class="studio-hero-copy">
         <h1 id="page-title"><span class="desktop-title">Life is better<br /> <em>with pretty nails.</em></span><span class="mobile-title studio-sr-only">Jules Nail Studio</span></h1>
@@ -641,7 +651,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="app.js?v=history-2"></script>
   <script type="module" src="lib/client/mobile-home.js?v=history-2"></script>
 <script type="module" src="/lib/client/chat.js?v=details-8"></script></body>
 </html>
