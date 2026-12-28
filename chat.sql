@@ -36,11 +36,7 @@ CREATE TABLE chat_signing (secret uuid NOT NULL DEFAULT gen_random_uuid());
 INSERT INTO chat_signing DEFAULT VALUES;
 REVOKE ALL ON chat_signing FROM PUBLIC;
 CREATE TABLE chat_config (id boolean PRIMARY KEY CHECK(id), welcome text, starters jsonb, quick jsonb);
-INSERT INTO chat_config VALUES(true,$$Hi, lovely! ♡
-
-Welcome to Jules Nail Studio!
-
-Have a nail design in mind? Feel free to send your inspiration photos or ask me anything about your appointment. I'll get back to you as soon as I can.$$,
+INSERT INTO chat_config VALUES(true,$$Hi, lovely! ♡ How can I help you today?$$,
  '["Can you recreate this design?","How much would this cost?","Are you available on my preferred date?","What should I prepare before my appointment?"]',
  $$["Hi lovely! Thank you for reaching out to Jules Nail Studio. How can I help you today?","Feel free to send your nail inspiration so I can check the design and give you an estimated price.","Yes, we can do that design! I'll help you choose the best option for your nails.","Your appointment is confirmed. See you soon, lovely!","Thank you for your patience! I'll get back to you as soon as possible."]$$);
 REVOKE ALL ON chat_config,chat_messages,chat_images,chat_keys,chat_threads,chat_participants,chat_bookings,chat_limits FROM PUBLIC;

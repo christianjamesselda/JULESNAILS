@@ -2,6 +2,14 @@ import { getSql, json, requireAdmin } from '../../lib/shared.js';
 import { chatMail } from '../../lib/chat-mail.js';
 import { push, deliverAlert } from '../../lib/phone-alerts.js';
 
+// Use the shorter greeting on existing installations without changing custom copy.
+function chatConfig(config) {
+  const original = "Hi, lovely! ♡ Welcome to Jules Nail Studio! Have a nail design in mind? Feel free to send your inspiration photos or ask me anything about your appointment. I'll get back to you as soon as I can.";
+  if (config?.welcome?.trim().replace(/\s+/g, ' ') === original)
+    return { ...config, welcome: 'Hi, lovely! ♡ How can I help you today?' };
+  return config;
+}
+
 const hash = async (s) =>
   Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), (x) =>
     x.toString(16).padStart(2, '0'),
@@ -230,7 +238,7 @@ export async function handle({ request: req, env, waitUntil }, sql) {
     if (!saved.length) return json({error:'This subscription belongs to a different conversation.'},409);
     return json({});
   }
-  if (owner && a === 'config') return json((await sql`SELECT * FROM chat_config`)[0]);
+  if (owner && a === 'config') return json(chatConfig((await sql`SELECT * FROM chat_config`)[0]));
   if (owner && a === 'settings') {
     if (
       typeof b.welcome !== 'string' ||
@@ -353,7 +361,7 @@ export async function handle({ request: req, env, waitUntil }, sql) {
     mediaUrl: await mediaUrl(secret, id, owner, Date.now() + 300000),
     rows: rows.slice(0, 30).reverse(),
     more: rows.length > 30,
-    config: config[0],
+    config: chatConfig(config[0]),
     bookings,
     media,
     push: env.VAPID_PRIVATE_KEY && env.JULIA_EMAIL ? env.VAPID_PUBLIC_KEY?.trim() : undefined,

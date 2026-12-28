@@ -354,7 +354,7 @@ dialog::backdrop {
 .typing {
   padding: 6px 18px;
 }
-i {
+.typing i {
   display: inline-block;
   background: var(--rose);
   border-radius: 100%;
@@ -363,10 +363,10 @@ i {
   margin: 2px;
   animation: pulse 0.85s infinite alternate;
 }
-i:nth-child(2) {
+.typing i:nth-child(2) {
   animation-delay: 0.18s;
 }
-i:nth-child(3) {
+.typing i:nth-child(3) {
   animation-delay: 0.35s;
 }
 @keyframes pulse {
@@ -910,6 +910,84 @@ header,.bar,.desk,.float {color:var(--ink)}
 }
 
 .phone-prompt {margin:4px 12px;padding:8px 12px;font-size:13px;font-weight:650;background:var(--petal);flex:none}
-.alerts [data-check-phone]{background:var(--petal);font-weight:700}
 
-.desk [data-delete-thread] {display:block;width:100%;min-height:44px;margin:14px 0 4px;border-color:#e2b7be;color:#9b2037;background:#fff7f8;font-weight:700}
+
+/* Conversation details */
+article {
+  flex: none;
+  width: clamp(256px, 28%, 310px);
+  padding: 0 16px 20px;
+  background: #fffafb;
+  scrollbar-width: thin;
+  box-shadow: -6px 0 24px #54192d0d;
+}
+article div, article label, article button, article h3, article h4 {margin: 0}
+article .detail-head, article .contact, article .client-notes div, article .client-notes div label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+article .detail-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  justify-content: space-between;
+  background: #fffafb;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+article h3 {font: 600 21px/1.25 'Playfair Display',serif; color: var(--rose)}
+article [data-info] {border-radius: 50%; padding: 0; width: 42px; height: 42px; display:grid; place-items:center}
+article .contact {padding: 16px 0}
+.contact > span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  font: 600 19px 'Playfair Display',serif;
+  color: var(--rose);
+  background: var(--petal);
+}
+article small, article p, .alerts small {display:block; color:#785a67; font-size:12px; line-height:1.5}
+article p {margin: 10px 2px 0}
+article .options {border:1px solid var(--line); border-radius:16px; background:white; overflow:hidden}
+.options button {
+  display:flex;
+  align-items:center;
+  text-align:left;
+  gap:10px;
+  border:none;
+  border-radius:0;
+  width:100%;
+  min-height:48px;
+  padding:10px 12px;
+  line-height:1.4;
+}
+.options button + button {border-top:1px solid var(--line)}
+.options button span {flex:1}
+.options svg {width:18px; height:18px; flex:none}
+.options svg:last-child {width:15px; color:#91647a}
+.options i {width:36px; height:22px; background:#c8b7bf; padding:3px; border-radius:16px; flex:none}
+.options i::before {content:''; display:block; width:16px; height:16px; background:white; border-radius:50%}
+.options [aria-checked=true] i {background:var(--rose)}
+.options [aria-checked=true] i::before {margin-left:auto}
+article .client-notes, article .shared, article .actions, article .appointments {margin-top:18px}
+article h4, .client-notes > label {font-size:13px; color:var(--rose); font-weight:700}
+.client-notes textarea {font-weight:400; margin:8px 0; border-radius:12px}
+.client-notes div {justify-content:space-between; font-size:13px}
+.client-notes input {margin:0; width:17px; height:17px; min-height:17px}
+.client-notes button {min-width:76px; min-height:44px}
+article .photos {display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px}
+article .thumb img {width:100%; height:auto; aspect-ratio:1; object-fit:cover}
+.shared p {margin-top:3px}
+.appointments div {padding:10px 0; font-size:13px}
+.appointments button, .appointments a {display:block; margin-top:6px}
+.options [data-delete-thread], .options [data-end] {color:#a12741}
+.alerts small {margin:8px 2px}
+.settings h2 {font:600 24px 'Playfair Display',serif; color:var(--rose); margin:0 0 18px}
+.settings label {font-size:13px; font-weight:700}
+.settings textarea {font-weight:400; min-height:72px; max-height:18dvh}
+.settings button {min-height:44px; margin:4px 6px 0 0}
+.settings [data-config], .client-notes .rose:hover {color:white; background:var(--rose)}
