@@ -224,7 +224,10 @@ export async function handle({ request: req, env, waitUntil }, sql) {
       JSON.stringify(s).length > 3000
     )
       return invalid();
-    await sql`INSERT INTO chat_push VALUES(${s.endpoint},${JSON.stringify({...s, preview:b.preview === true})}::jsonb,${owner ? null : id}) ON CONFLICT(endpoint) DO UPDATE SET subscription=excluded.subscription,thread=excluded.thread`;
+    const saved = await sql`INSERT INTO chat_push VALUES(${s.endpoint},${JSON.stringify({...s, preview:b.preview === true})}::jsonb,${owner ? null : id})
+      ON CONFLICT(endpoint) DO UPDATE SET subscription=excluded.subscription
+      WHERE chat_push.thread IS NOT DISTINCT FROM excluded.thread RETURNING endpoint`;
+    if (!saved.length) return json({error:'This subscription belongs to a different conversation.'},409);
     return json({});
   }
   if (owner && a === 'config') return json((await sql`SELECT * FROM chat_config`)[0]);
