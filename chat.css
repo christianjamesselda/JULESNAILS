@@ -7,8 +7,9 @@
   font:
     14px/1.52 Manrope,
     sans-serif;
-  container-type: inline-size;
 }
+/* A containment boundary can trap fixed chat controls below the viewport. */
+:host(#inbox) {container-type:inline-size}
 * {
   box-sizing: border-box;
   min-width: 0;
@@ -991,3 +992,25 @@ article .thumb img {width:100%; height:auto; aspect-ratio:1; object-fit:cover}
 .settings textarea {font-weight:400; min-height:72px; max-height:18dvh}
 .settings button {min-height:44px; margin:4px 6px 0 0}
 .settings [data-config], .client-notes .rose:hover {color:white; background:var(--rose)}
+
+@media (max-width:760px) {
+  :host(.tabbed-chat.chat-open) {
+    position:fixed;
+    inset:0;
+    z-index:1500;
+    isolation:isolate;
+  }
+  .float .history {overflow-anchor:none; overscroll-behavior:contain}
+  .float header,.float footer {flex:none}
+  .float main {min-height:0}
+  .float [data-hide] {touch-action:manipulation}
+  @supports (-webkit-touch-callout:none) {
+    :host(.tabbed-chat.chat-open)::before {
+      -webkit-backdrop-filter:none;
+      backdrop-filter:none;
+      background:rgba(59,23,40,.33);
+    }
+    .float {animation:none}
+    .float textarea, .float input {font-size:16px}
+  }
+}

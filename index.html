@@ -6,7 +6,9 @@
   <meta name="theme-color" content="#fffaf8" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <script type="module" src="/app.js?v=visits-13"></script>
+  <script type="module" src="/app.js?v=chat-15"></script>
+  <link rel="modulepreload" href="/lib/client/conversation.js?v=chat-15" />
+  <link rel="preload" href="/chat.css?v=chat-15" as="style" />
   <link rel="modulepreload" href="lib/client/booking-actions.js?v=history-2" />
   <link rel="modulepreload" href="lib/client/visit.js?v=booking-9" />
   <link rel="modulepreload" href="lib/client/lookbook-elements.js?v=3" />
@@ -17,7 +19,7 @@
   <link rel="modulepreload" href="lib/client/compress-image.js?v=1" />
   <link rel="modulepreload" href="lib/client/extra-booking.js?v=appointments-1" />
   <link rel="modulepreload" href="lib/booking-cancellation.js" />
-  <link rel="modulepreload" href="lib/client/portfolio.js?v=startup-10" />
+  <link rel="modulepreload" href="lib/client/portfolio.js?v=chat-15" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
   <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -232,9 +234,9 @@
     <a href="#booking" class="tab-book">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg>Book
     </a>
-    <button type="button" data-chat id="tab-chat">
+    <a href="#chat" data-chat id="tab-chat" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8.5 8A9 9 0 0 1 8 19l-5 1.5L4.5 16A8.5 8.5 0 1 1 20 11.5Z"/></svg>Chat
-    </button>
+    </a>
     <a href="#bookings" aria-controls="bookings-sheet" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></svg>Bookings
     </a>
@@ -660,6 +662,6 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="lib/client/mobile-home.js?v=visits-14"></script>
-<script type="module" src="/lib/client/chat.js?v=details-8"></script></body>
+  <script type="module" src="lib/client/mobile-home.js?v=chat-15"></script>
+<script type="module" src="/lib/client/chat.js?v=chat-15"></script></body>
 </html>
