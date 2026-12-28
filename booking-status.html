@@ -44,7 +44,7 @@
     }
     @media (max-width: 480px) { .booking-status .actions, .change-form .actions { display: grid; } }
   </style>
-  <link rel="stylesheet" href="/studio.css?v=appointments-1">
+  <link rel="stylesheet" href="/studio.css?v=visits-13">
   <link rel="manifest" href="/studio.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 </head>
@@ -52,6 +52,10 @@
   <main class="booking-status">
     
     <section class="booking-panel" aria-labelledby="status-title">
+      <nav class="visit-nav" aria-label="Booking navigation">
+            <a href="/"><span data-icon="arrow-left"></span> Dashboard</a>
+            <a href="/#bookings">My bookings <span data-icon="calendar-days"></span></a>
+          </nav>
       <a class="receipt-brand" href="/" aria-label="Jules Nail Studio home">Jules<span>Nail Studio</span></a><span class="status-pill" id="receipt-status" hidden></span><h1 id="status-title">Check my booking</h1>
       <p id="booking-state" role="status">Checking your booking…</p>
       <noscript><p>Enable JavaScript to check your booking, or email Jules for help.</p></noscript>

@@ -229,6 +229,26 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
     }
   });
 
+  for (const home of document.querySelectorAll('[data-dashboard]')) {
+    home.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      home.closest('dialog')?.close();
+      if (!successPanel.hidden) {
+        successPanel.hidden = true;
+        document.body.classList.remove('receipt-view');
+        form.reset();
+        form.hidden = false;
+        form.elements.reference.dispatchEvent(new Event('change'));
+        datePicker.clear();
+        fillSlots();
+      }
+      history.replaceState(null, '', location.pathname + location.search);
+      document.querySelector('.studio-logo').focus({preventScroll:true});
+      window.scrollTo({top:0,behavior:'instant'});
+    });
+  }
+
   const dialog = document.getElementById('admin-dialog');
   const installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)');
   const showInstall = () => {
