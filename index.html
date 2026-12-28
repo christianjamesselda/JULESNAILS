@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="lookbook.css?v=showcase" />
   <link rel="stylesheet" href="nail-3d.css?v=mobile-2" />
   <link rel="stylesheet" href="/studio.css?v=appointments-1">
-  <link rel="stylesheet" href="/mobile-home.css?v=photo-11">
+  <link rel="stylesheet" href="/mobile-home.css?v=receipt-12">
   <link rel="stylesheet" href="/owner-mobile.css?v=1">
   <link rel="manifest" href="/studio.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
@@ -192,6 +192,11 @@
             <div><span data-icon="calendar-days"></span><time id="success-appointment"></time></div>
             <div><span data-icon="mail"></span><span id="success-email"></span></div>
           </div>
+          <a class="receipt-download" href="/install" target="_blank" rel="noopener">
+            <img src="/assets/icon-192.png" width="36" height="36" alt="" />
+            <span>Download the app<small>Track bookings and chat with Jules</small></span>
+            <span data-icon="arrow-up-right"></span>
+          </a>
           <div class="success-actions">
             <a class="button primary" id="success-booking-link" hidden>Check my booking</a>
             <button type="button" class="button secondary" data-history>View my bookings</button>
@@ -199,11 +204,6 @@
             <a class="action-row" id="success-change-link" hidden>Request a change <span data-icon="chevron-right"></span></a>
             <a class="action-row" id="success-cancel-link" hidden>Cancel booking <span data-icon="chevron-right"></span></a>
           </div>
-          <a class="studio-install" href="/install" hidden>
-        <img src="/assets/icon-192.png" width="40" height="40" alt="" />
-        <span><strong>Book faster next time</strong><small>Keep bookings and chat with Jules in one app.</small></span>
-        <b>Get the app <span aria-hidden="true">&rarr;</span></b>
-      </a>
           <a class="studio-location-link" href="#location">View studio location <span data-icon="arrow-right"></span></a>
         </section>
       </div>
@@ -623,6 +623,11 @@
     <p id="extra-booking-status" role="status"></p>
     <a class="button secondary" id="extra-booking-link" hidden>Check my booking</a>
     <button type="button" class="button secondary" id="urgent-history" data-history>View my bookings</button>
+    <a class="receipt-download" href="/install" target="_blank" rel="noopener">
+            <img src="/assets/icon-192.png" width="36" height="36" alt="" />
+            <span>Download the app<small>Track bookings and chat with Jules</small></span>
+            <span data-icon="arrow-up-right"></span>
+          </a>
   </dialog>
   <dialog class="booking-delete-dialog" id="reschedule-dialog" aria-labelledby="reschedule-title">
     <form id="reschedule-form">

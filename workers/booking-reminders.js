@@ -32,7 +32,7 @@ export default {
 
       // Keep the claim if delivery is uncertain so a later cron run cannot send a duplicate.
       const message = bookingEmail(booking, true, true);
-      const result = await sendEmail(env, booking.email, 'Reminder: Your Jules Nail Studio appointment', message.text, message.html);
+      const result = await sendEmail(env, booking.email, 'Appointment reminder', message.text, message.html);
       if (result.emailSent) {
         await sql`UPDATE booking_reminders SET sent_at = now() WHERE appointment_id = ${id}::uuid`;
       } else {

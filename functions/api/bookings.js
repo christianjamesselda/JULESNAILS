@@ -20,8 +20,8 @@ async function reviewChange(sql, schedule, env, { id, changeId, action }) {
       WHERE change.id=${changeId}::uuid AND change.appointment_id=booking.id AND booking.status IN ('pending','confirmed')
       RETURNING booking.customer_email AS email`;
     if (!booking) return json({ error: 'This change request has already been reviewed.' }, 409);
-    const delivery = await sendEmail(env, booking.email, 'Jules Nail Studio booking change update',
-      'Jules was unable to approve your requested change. Your original appointment details still apply. Check your private booking link for the latest status. Message Jules: https://julesnails.shop/#chat');
+    const delivery = await sendEmail(env, booking.email, 'Booking change declined',
+      'Jules could not approve the change. Your original booking still applies.\n\nMessage Jules: https://julesnails.shop/#chat');
     return json(delivery);
   }
   if (change.date) {
@@ -58,7 +58,7 @@ async function reviewChange(sql, schedule, env, { id, changeId, action }) {
     if (!rows.length) return json({ error: 'The requested slot or original booking changed. No changes were applied.' }, 409);
     const booking = rows[0];
     const message = bookingEmail(booking, booking.status === 'confirmed', false, change.date ? 'schedule' : 'photo');
-    const delivery = await sendEmail(env, booking.email, 'Your Jules Nail Studio booking change was approved', message.text, message.html);
+    const delivery = await sendEmail(env, booking.email, 'Booking change approved', message.text, message.html);
     return json(delivery);
   } catch (error) {
     if (error?.code === '23505') return json({ error: 'The requested slot is already booked. No changes were applied.' }, 409);
@@ -93,7 +93,7 @@ async function reschedule(sql, schedule, env, { id, date, time, originalDate, or
     if (!rows.length) return json({ error: 'The slot was taken or the booking changed. Close this window and refresh booking requests.' }, 409);
     const booking = rows[0];
     const email = bookingEmail({ ...booking, date, time }, booking.status === 'confirmed', false, true);
-    const delivery = await sendEmail(env, booking.email, 'Your Jules Nail Studio booking time has changed', email.text, email.html);
+    const delivery = await sendEmail(env, booking.email, 'New appointment time', email.text, email.html);
     return json({ status: booking.status, ...delivery });
   } catch (error) {
     if (error?.code === '23505') return json({ error: 'That slot was just booked. Choose another time.' }, 409);
@@ -179,7 +179,7 @@ export async function onRequest({ request, env, waitUntil }) {
       const b = rows[0];
       const cancelled = status === 'cancelled';
       const email = cancelled ? cancellationEmail(b) : bookingEmail({ ...b, id }, true);
-      const subject = cancelled ? 'Your Jules Nail Studio booking was cancelled' : 'Your Jules Nail Studio appointment is confirmed';
+      const subject = cancelled ? 'Appointment cancelled' : 'Appointment confirmed';
       const delivery = await sendEmail(env, b.email, subject, email.text, email.html);
       return notify(json({ status, ...delivery }));
     }

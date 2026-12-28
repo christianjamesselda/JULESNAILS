@@ -37,9 +37,9 @@ async function cancelBooking(sql, env, id, booking, body) {
   const [customer] = rows;
   const email = cancellationEmail(customer);
   const [receipt, owner] = await Promise.all([
-    sendEmail(env, customer.email, 'Your Jules Nail Studio booking was cancelled', email.text, email.html),
-    sendEmail(env, env.JULIA_EMAIL || 'diegajuliamay@gmail.com', 'A client cancelled a Jules Nail Studio booking',
-      `${customer.name} cancelled their appointment for ${customer.date} at ${formatTime(customer.time)}.\n\nReason: ${reason}`),
+    sendEmail(env, customer.email, 'Appointment cancelled', email.text, email.html),
+    sendEmail(env, env.JULIA_EMAIL || 'diegajuliamay@gmail.com', 'Client cancellation',
+      `${customer.name} cancelled the appointment on ${customer.date} at ${formatTime(customer.time)}.\n\nReason: ${reason}`),
   ]);
   return json({ status: 'cancelled', receiptSent: receipt.emailSent, notificationSent: owner.emailSent });
 }
@@ -121,8 +121,8 @@ export async function onRequest({ request, env }) {
       rows = await save();
     }
     if (!rows.length) return json({ error: 'A change is already pending or the booking was updated. Refresh the page.' }, 409);
-    await sendEmail(env, env.JULIA_EMAIL || 'diegajuliamay@gmail.com', 'Jules Nail Studio booking change request',
-      `A client requested a change for ${booking.date} at ${formatTime(booking.time)}. Open Booking requests in the owner dashboard to review it.`);
+    await sendEmail(env, env.JULIA_EMAIL || 'diegajuliamay@gmail.com', 'Booking change request',
+      `Change requested for ${booking.date} at ${formatTime(booking.time)}. Review in Booking requests.`);
     return json({ pending: true }, 201);
   } catch {
     return json({ error: 'Booking status is temporarily unavailable.' }, 503);

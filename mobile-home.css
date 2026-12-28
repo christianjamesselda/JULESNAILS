@@ -205,7 +205,7 @@
 .studio-install b {font-size:13px;white-space:nowrap}
 .studio-install:hover b {text-decoration:underline}
 .receipt-view main > .studio-install {display:none}
-.success-panel .studio-install {width:100%}
+
 .deposit-preview {margin:0 0 20px;padding:16px;border:1px solid #edd9df;border-radius:16px;background:white;color:#551a32}
 .deposit-preview summary {cursor:pointer;font-weight:700}
 .deposit-preview summary small {display:inline-block;padding:4px 10px;background:#fbecef;border-radius:20px;margin-left:6px}
@@ -220,6 +220,32 @@
   .studio-install:not([hidden]) {width:min(100% - 2 * var(--home-edge),600px);font-size:13px;gap:10px;padding:10px 12px;margin-top:10px}
   .studio-install img {width:34px;height:34px}
   .studio-install b {font-size:12px}
-  .success-panel .studio-install:not([hidden]) {width:100%}
+
 }
 @media (max-width:370px) { .studio-install img {display:none} }
+
+.receipt-download {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:#651f3d;
+  color:#fff;
+  font:700 1rem/1.35 var(--sans);
+  padding:12px 14px;
+  border-radius:14px;
+  text-align:left;
+  text-decoration:none;
+  margin:14px 0;
+}
+.receipt-download img {border-radius:10px;flex:none}
+.receipt-download small {display:block;font:500 .77rem/1.4 var(--sans);color:#ffeaf1;margin-top:2px}
+.receipt-download > span:last-child {margin-left:auto}
+.receipt-download:hover {background:#50152f;color:white}
+#extra-booking-link[hidden] ~ .receipt-download {display:none}
+@media (max-width:760px) {
+  #booking-success .receipt-brand {font-size:2rem;padding-bottom:10px;margin-bottom:14px}
+  #booking-success-title {margin:10px 0;font-size:1.85rem}
+  #booking-success .success-summary {margin:14px 0;padding-inline:12px}
+  #booking-success .success-summary>div {padding:10px 0}
+  #booking-success .success-actions {margin-top:14px}
+}
