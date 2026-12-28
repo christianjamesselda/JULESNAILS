@@ -171,8 +171,7 @@
     margin:clamp(12px,1.35vw,20px);margin-left:0;
     min-height:clamp(300px,35vw,430px);
   }
-  .hero-tile {position:relative;overflow:hidden;border-radius:clamp(19px,2.1vw,29px);padding:0;border:0;background:transparent;cursor:zoom-in}
-  .hero-tile:focus-visible {outline:3px solid white;outline-offset:-5px;z-index:1}
+  .hero-tile {position:relative;overflow:hidden;border-radius:clamp(19px,2.1vw,29px);padding:0;border:0;background:transparent;cursor:default}
   .hero-tile img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .studio-hero:has(.hero-gallery[hidden]) .studio-hero-copy {grid-column:1/-1;text-align:center}
   .studio-hero:has(.hero-gallery[hidden]) p {margin-inline:auto}
@@ -193,3 +192,39 @@
 #history-list [data-state=pending] {color:#805014;background:#fff2da}
 #history-list [data-state=confirmed] {color:#245741;background:#e2f3ea}
 #history-list [data-state=completed] {color:#554376;background:#f1ebfb}
+
+.studio-install:not([hidden]) {
+  display:flex; align-items:center; gap:14px; width:min(100% - 36px,660px);
+  margin:16px auto 0; padding:13px 16px; color:var(--burgundy,#551a32);
+  background:#fff7f9; border:1px solid #f0dce3; border-radius:18px;
+  text-align:left; text-decoration:none; line-height:1.4; font-size:14px;
+}
+.studio-install img {border-radius:11px;flex:none}
+.studio-install > span {flex:1}
+.studio-install small {display:block;margin-top:2px;font-size:12px;color:#76515e}
+.studio-install b {font-size:13px;white-space:nowrap}
+.studio-install:hover b {text-decoration:underline}
+.receipt-view main > .studio-install {display:none}
+.success-panel .studio-install {width:100%}
+.inspo-field {margin:16px 0; padding:15px; background:#fff8fa; border:1px dashed #d6acba; border-radius:16px}
+.inspo-field .button {cursor:pointer; min-height:44px}
+#reference-photo {position:absolute;width:1px;height:1px;clip-path:inset(50%);padding:0;overflow:hidden}
+#reference-photo:focus-visible + label {outline:2px solid #551a32;outline-offset:2px}
+#file-name {overflow-wrap:anywhere; min-width:0; flex:1 1 135px}
+.deposit-preview {margin:0 0 20px;padding:16px;border:1px solid #edd9df;border-radius:16px;background:white;color:#551a32}
+.deposit-preview summary {cursor:pointer;font-weight:700}
+.deposit-preview summary small {display:inline-block;padding:4px 10px;background:#fbecef;border-radius:20px;margin-left:6px}
+.deposit-preview .field {margin:12px 0}
+.deposit-preview input {max-width:100%}
+.deposit-preview p,.deposit-preview output {font-size:14px;line-height:1.5}
+.deposit-sample {display:grid;gap:12px;margin-top:18px;background:#fff7f9;padding:16px;border-radius:14px}
+.deposit-sample img:not([hidden]) {display:block;width:min(100%,220px);margin:12px auto;max-height:260px;object-fit:contain}
+.deposit-sample output:empty {display:none}
+.deposit-sample [type=checkbox] {width:18px;height:18px;vertical-align:middle;accent-color:#551a32}
+@media (max-width:760px) {
+  .studio-install:not([hidden]) {width:min(100% - 2 * var(--home-edge),600px);font-size:13px;gap:10px;padding:10px 12px;margin-top:10px}
+  .studio-install img {width:34px;height:34px}
+  .studio-install b {font-size:12px}
+  .success-panel .studio-install:not([hidden]) {width:100%}
+}
+@media (max-width:370px) { .studio-install img {display:none} }

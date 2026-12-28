@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#fffaf8" />
   <meta name="description" content="Request an appointment at Jules Nail Studio." />
   <title>Jules Nail Studio | Book an appointment</title>
-  <link rel="modulepreload" href="app.js?v=history-2" />
-  <link rel="modulepreload" href="lib/client/portfolio.js?v=single-hero" />
+  <link rel="modulepreload" href="app.js?v=booking-9" />
+  <link rel="modulepreload" href="lib/client/portfolio.js?v=booking-9" />
   <link rel="modulepreload" href="lib/vendor/studio.js?v=4" />
   <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="lookbook.css?v=showcase" />
   <link rel="stylesheet" href="nail-3d.css?v=mobile-2" />
   <link rel="stylesheet" href="/studio.css?v=appointments-1">
-  <link rel="stylesheet" href="/mobile-home.css?v=history-2">
+  <link rel="stylesheet" href="/mobile-home.css?v=booking-9">
   <link rel="stylesheet" href="/owner-mobile.css?v=1">
   <link rel="manifest" href="/studio.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
@@ -56,6 +56,12 @@
       </div>
       <div class="hero-gallery" role="group" aria-label="Featured manicure" hidden></div>
     </section>
+
+    <a class="studio-install" href="/install" hidden>
+        <img src="/assets/icon-192.png" width="40" height="40" alt="" />
+        <span><strong>Book faster next time</strong><small>Keep bookings and chat with Jules in one app.</small></span>
+        <b>Get the app <span aria-hidden="true">&rarr;</span></b>
+      </a>
 
     <section id="explore" class="mobile-explore" aria-label="Explore nail designs">
       <div id="featured-designs" aria-busy="true">
@@ -144,23 +150,24 @@
             </div>
           </fieldset>
 
-          <label hidden class="field" id="collection-field">Design collection (optional)<select id="collection-choice"><option value="">Decide with Jules</option></select><small class="field-hint">Guide prices only. Jules confirms the final price for your design.</small></label>
+          <div class="inspo-field">
+            <label class="field" for="reference-photo">Reference photo (optional)</label>
+            <div class="extra-booking-file-picker">
+              <input id="reference-photo" name="reference" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="file-name" />
+              <label class="button secondary" for="reference-photo"><span data-icon="image"></span> Choose photo</label>
+              <small id="file-name" class="field-hint" role="status">JPG, PNG, or WebP. Maximum 8 MB.</small>
+            </div>
+          </div>
           <details class="extras">
-            <summary><span class="summary-label"><span data-icon="image"></span> Add notes or a reference photo</span><span class="summary-end">Optional <span data-icon="chevron-down"></span></span></summary>
+            <summary><span class="summary-label">Notes for Jules</span><span class="summary-end">Optional <span data-icon="chevron-down"></span></span></summary>
             <div class="extras-content">
-              <label class="field">Notes for Jules
-                <textarea name="notes" rows="3" maxlength="700" placeholder="Colors, shape, length, or anything Jules should know"></textarea>
-              </label>
-              <label class="field photo-field">Reference photo
-                <input name="reference" type="file" accept="image/jpeg,image/png,image/webp" />
-                <small id="file-name" class="field-hint">JPG, PNG, or WebP. Maximum 8 MB.</small>
-              </label>
+              <textarea name="notes" aria-label="Notes for Jules" rows="3" maxlength="700" placeholder="Colors, shape, length, or anything Jules should know"></textarea>
             </div>
           </details>
 
           <label class="consent"><input name="consent" type="checkbox" aria-describedby="booking-cancellation-policy" required /><span>This is a request, not a confirmed appointment. Jules will email you after reviewing it.</span></label>
           <output id="visit-summary" hidden></output>
-          <p class="notice" id="booking-cancellation-policy"><strong>Cancellation policy</strong> Cancel online at least 48 hours before your appointment. After that, contact Jules directly.</p>
+          <p class="notice" id="booking-cancellation-policy"><strong>Cancellation policy</strong> Cancel online at least 48 hours ahead. Otherwise, message Jules.</p>
 
           <p class="booking-error" id="booking-error" role="alert" tabindex="-1" hidden></p>
           <div class="submit-row">
@@ -184,6 +191,11 @@
             <a class="action-row" id="success-change-link" hidden>Request a change <span data-icon="chevron-right"></span></a>
             <a class="action-row" id="success-cancel-link" hidden>Cancel booking <span data-icon="chevron-right"></span></a>
           </div>
+          <a class="studio-install" href="/install" hidden>
+        <img src="/assets/icon-192.png" width="40" height="40" alt="" />
+        <span><strong>Book faster next time</strong><small>Keep bookings and chat with Jules in one app.</small></span>
+        <b>Get the app <span aria-hidden="true">&rarr;</span></b>
+      </a>
           <a class="studio-location-link" href="#location">View studio location <span data-icon="arrow-right"></span></a>
         </section>
       </div>
@@ -283,7 +295,7 @@
     </div>
     <div id="lookbook-designs-view" hidden>
       <p id="lookbook-gallery-description"></p>
-      <button type="button" class="button primary" id="choose-design">Choose this collection</button>
+      <button type="button" class="button primary" id="choose-design">Book an appointment</button>
       <div class="lookbook-photo-grid" id="lookbook-photos"></div>
       <p id="lookbook-gallery-status" class="lookbook-status" role="status"></p>
       <button class="button secondary" id="lookbook-more" type="button" hidden>Load more designs</button>
@@ -306,7 +318,7 @@
       <p id="lookbook-photo-status" class="lookbook-status" role="status"></p>
       <button type="button" class="button secondary" id="lookbook-next" aria-label="Next photo"><span data-icon="chevron-right"></span></button>
     </div>
-    <button type="button" class="button primary" id="choose-preview">Choose this collection</button>
+    <button type="button" class="button primary" id="choose-preview">Book an appointment</button>
   </dialog>
   <dialog class="lookbook-dialog lookbook-editor-dialog" id="lookbook-editor" aria-labelledby="lookbook-editor-title">
     <div class="lookbook-dialog-header">
@@ -489,6 +501,24 @@
             <button class="button primary" id="lookbook-add-collection" type="button" disabled>Add Collection</button>
           </div>
           <div id="owner-price-preview"></div>
+          <details class="deposit-preview">
+            <summary>QR downpayment <small>Owner test only</small></summary>
+            <p>Try the optional payment step. No money is collected, and no slot is held or confirmed.</p>
+            <label class="field">Downpayment amount (PHP)<input type="number" min="1" step="0.01" placeholder="Enter amount" /></label>
+            <label class="field">Your QR image<input type="file" accept="image/jpeg,image/png,image/webp" /></label>
+            <small>This image stays on this device until you close the preview.</small>
+            <div class="deposit-sample">
+              <strong>Booking preview</strong>
+              <label><input type="checkbox" /> Add a downpayment (optional)</label>
+              <div hidden>
+                <b></b>
+                <img alt="Owner QR preview" hidden />
+                <p>Test only. Do not send money.</p>
+              </div>
+              <button class="button secondary" type="button">Continue without payment</button>
+              <output role="status"></output>
+            </div>
+          </details>
           <div class="lookbook-manager-toolbar">
             <label class="field">Search collections<input id="lookbook-search" type="search" /></label>
             <label class="field">Price<select id="lookbook-price-filter"><option value="">All prices</option></select></label>
@@ -579,7 +609,7 @@
           <span id="extra-booking-photo-selection" role="status">No photo selected</span>
         </div>
       </div>
-      <p id="urgent-cancellation-policy" hidden><strong>Cancellation policy</strong> Cancel online at least 48 hours before your appointment. After that, contact Jules directly.</p>
+      <p id="urgent-cancellation-policy" hidden><strong>Cancellation policy</strong> Cancel online at least 48 hours ahead. Otherwise, message Jules.</p>
       <button class="button primary" type="submit">Send urgent request</button>
     </form>
     <p id="extra-booking-status" role="status"></p>

@@ -1,5 +1,5 @@
 import { bookingActions, setupBookingActions } from './lib/client/booking-actions.js?v=history-2';
-import { setupVisit, showStatus } from './lib/client/visit.js?v=owner-preview';
+import { setupVisit, showStatus } from './lib/client/visit.js?v=booking-9';
 import { appointmentMinutes, formatTime, timeMinutes } from './lib/time.js?v=3-hour-visits';
 import { setupDatePicker } from './lib/client/date-picker.js?v=petal';
 import { renderIcons, revealStudioContent } from './lib/client/studio-design.js?v=3';
@@ -237,6 +237,74 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
   });
 
   const dialog = document.getElementById('admin-dialog');
+  const installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)');
+  const showInstall = () => {
+    const inApp = installed.matches || navigator.standalone || document.referrer.startsWith('android-app://');
+    document.querySelectorAll('.studio-install').forEach(link => { link.hidden = !!inApp; });
+  };
+  showInstall();
+  installed.addEventListener('change', showInstall);
+  window.addEventListener('appinstalled', () => {
+    document.querySelectorAll('.studio-install').forEach(link => { link.hidden = true; });
+  });
+
+  // The owner can try both paths locally. No payment or appointment API is used.
+  function setupDepositPreview(panel) {
+    const amount = panel.querySelector('[type=number]');
+    const file = panel.querySelector('[type=file]');
+    const optional = panel.querySelector('[type=checkbox]');
+    const qr = panel.querySelector('img');
+    const step = qr.parentElement;
+    const submit = panel.querySelector('button');
+    const status = panel.querySelector('output');
+    let imageURL;
+    function update() {
+      step.hidden = !optional.checked;
+      const valid = amount.value && amount.validity.valid;
+      step.querySelector('b').textContent = valid
+        ? 'Downpayment ' + amount.valueAsNumber.toLocaleString('en-PH', {style:'currency',currency:'PHP'})
+        : 'Enter a downpayment amount above.';
+      submit.textContent = optional.checked ? 'Simulate downpayment' : 'Continue without payment';
+      submit.disabled = optional.checked && (!valid || qr.hidden);
+      status.textContent = optional.checked && qr.hidden ? 'Choose a QR image to test this step.' : '';
+    }
+    function clearImage() {
+      if (imageURL) URL.revokeObjectURL(imageURL);
+      imageURL = null;
+      qr.hidden = true;
+      qr.removeAttribute('src');
+    }
+    file.onchange = () => {
+      clearImage();
+      update();
+      const photo = file.files[0];
+      if (!photo) return;
+      if (!['image/png','image/jpeg','image/webp'].includes(photo.type) || photo.size > 8 * 1024 * 1024) {
+        status.textContent = 'Choose a JPG, PNG or WebP up to 8 MB.';
+        return;
+      }
+      imageURL = URL.createObjectURL(photo);
+      qr.src = imageURL;
+    };
+    qr.onload = () => { qr.hidden = false; update(); };
+    qr.onerror = () => { clearImage(); update(); status.textContent = 'Cannot open this image.'; };
+    optional.onchange = amount.oninput = update;
+    submit.onclick = () => {
+      status.textContent = optional.checked
+        ? 'Test complete. A payment would need verification. No booking was made.'
+        : 'Test complete. The request would go to Jules without payment.';
+    };
+    const reset = () => {
+      clearImage();
+      file.value = amount.value = '';
+      optional.checked = false;
+      update();
+    };
+    panel.ontoggle = () => { if (!panel.open) reset(); };
+    dialog.addEventListener('close', () => { panel.open = false; reset(); });
+  }
+  setupDepositPreview(dialog.querySelector('.deposit-preview'));
+
   const sidebar = document.getElementById('admin-sidebar');
   const drawer = document.getElementById('admin-drawer');
   const menuButton = document.getElementById('admin-menu');
@@ -916,9 +984,17 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
     }
   }
 
+  let rollover;
   function renderBlockedDates() {
+    const today = manilaDate(new Date());
+    document.getElementById('block-date').min = today;
+    clearTimeout(rollover);
+    const midnight = Date.parse(today + 'T00:00:00+08:00') + 86400000;
+    rollover = setTimeout(renderBlockedDates, Math.max(1000, midnight - Date.now() + 100));
     const list = document.getElementById('blocked-dates');
-    const blocks = [...settings.blocked, ...(settings.timeBlocks || [])];
+    const blocks = [...settings.blocked, ...(settings.timeBlocks || [])]
+      .filter(item => item.date >= today)
+      .sort((a,b) => a.date.localeCompare(b.date) || (a.start || '').localeCompare(b.start || ''));
     list.innerHTML = blocks.length
       ? blocks.map((item, index) => `<div class="blocked-item"><span>${escapeHTML(item.date)} · ${item.start ? `${formatTime(item.start)}–${formatTime(item.end)}` : 'Full day'}${item.note ? ` · ${escapeHTML(item.note)}` : ''}</span><button data-unblock="${index}" type="button">Remove</button></div>`).join('')
       : '<p class="muted small">No availability blocked.</p>';
@@ -960,11 +1036,10 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
   });
 
   document.getElementById('block-date-btn').addEventListener('click', async event => {
-    const date = document.getElementById('block-date').value;
-    if (!date) {
-      document.getElementById('block-date').reportValidity();
-      return;
-    }
+    const field = document.getElementById('block-date');
+    field.min = manilaDate(new Date());
+    if (!field.reportValidity()) return;
+    const date = field.value;
     if (!settings || settings.blocked.some(item => item.date === date)) {
       alert('Choose a date that is not already blocked.');
       return;
@@ -1031,7 +1106,7 @@ import { cancellationDeadline } from './lib/booking-cancellation.js';
     observer.observe(notesWall);
   } else loadNotesWall();
 
-  import('./lib/client/portfolio.js?v=single-hero').then(({ setupPortfolio }) => {
+  import('./lib/client/portfolio.js?v=booking-9').then(({ setupPortfolio }) => {
     portfolio = setupPortfolio({ api, auth, compressImage });
     if (dialog.open && document.querySelector('[data-page="portfolio"]').classList.contains('active')) portfolio.loadOwner();
   }).catch(() => {
